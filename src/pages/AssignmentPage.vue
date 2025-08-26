@@ -131,7 +131,7 @@
           <el-col :span="24">
             <div class="form-actions">
               <el-button type="primary" @click="submitAssignment" :loading="isSubmitting">
-                {{ isSubmitting ? '发布中...' : '发布作业' }}
+                {{ isSubmitting ? (editingAssignmentId ? '更新中...' : '发布中...') : (editingAssignmentId ? '更新作业' : '发布作业') }}
               </el-button>
               <el-button @click="resetForm">重置</el-button>
             </div>
@@ -168,8 +168,8 @@
         </el-table-column>
         <el-table-column label="操作">
           <template #default="scope">
-            <el-button size="small" type="primary" link>编辑</el-button>
-            <el-button size="small" type="danger" link>删除</el-button>
+            <el-button size="small" type="primary" link @click="editAssignment(scope.row)">编辑</el-button>
+            <el-button size="small" type="danger" link @click="deleteAssignment(scope.row)">删除</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -200,6 +200,9 @@ const assignmentForm = reactive({
   description: '',
   attachments: [] as UploadUserFile[]
 })
+
+// 编辑状态
+const editingAssignmentId = ref<string | null>(null)
 
 // 表单验证规则
 const assignmentRules = {
@@ -330,30 +333,52 @@ const submitAssignment = async () => {
       isSubmitting.value = true
       // 模拟提交作业
       setTimeout(() => {
-        // 创建新的作业对象
-        const newAssignment: Assignment = {
-          id: Date.now().toString(),
-          title: assignmentForm.title,
-          type: assignmentForm.type,
-          classId: assignmentForm.classId,
-          deadline: assignmentForm.deadline,
-          maxScore: assignmentForm.maxScore,
-          description: assignmentForm.description,
-          status: AssignmentStatus.PUBLISHED,
-          files: [],
-          createdAt: new Date(),
-          teacherId: 'teacher-1' // 在实际应用中，这应该从用户信息中获取
+        if (editingAssignmentId.value) {
+          // 更新现有作业
+          const index = publishedAssignments.value.findIndex(item => item.id === editingAssignmentId.value)
+          if (index !== -1) {
+            publishedAssignments.value[index] = {
+              ...publishedAssignments.value[index],
+              title: assignmentForm.title,
+              type: assignmentForm.type,
+              classId: assignmentForm.classId,
+              deadline: assignmentForm.deadline,
+              maxScore: assignmentForm.maxScore,
+              description: assignmentForm.description,
+              updatedAt: new Date()
+            }
+            ElMessage.success('作业更新成功')
+          }
+          editingAssignmentId.value = null
+        } else {
+          // 创建新的作业对象
+          const newAssignment: Assignment = {
+            id: Date.now().toString(),
+            title: assignmentForm.title,
+            type: assignmentForm.type,
+            classId: assignmentForm.classId,
+            deadline: assignmentForm.deadline,
+            maxScore: assignmentForm.maxScore,
+            description: assignmentForm.description,
+            status: AssignmentStatus.PUBLISHED,
+            files: [],
+            createdAt: new Date(),
+            teacherId: 'teacher-1' // 在实际应用中，这应该从用户信息中获取
+          }
+          
+          // 将新作业添加到已发布作业列表的开头
+          publishedAssignments.value.unshift(newAssignment)
+          
+          ElMessage.success('作业发布成功')
         }
         
-        // 将新作业添加到已发布作业列表的开头
-        publishedAssignments.value.unshift(newAssignment)
-        
-        ElMessage.success('作业发布成功')
         // 重置表单
         resetForm()
         isSubmitting.value = false
       }, 1000)
     } else {
+      // 添加调试信息
+      console.log('表单验证失败:', assignmentForm)
       ElMessage.error('请完善表单信息')
     }
   })
@@ -365,6 +390,49 @@ const resetForm = () => {
     assignmentFormRef.value.resetFields()
     assignmentForm.attachments = []
   }
+  editingAssignmentId.value = null
+}
+
+// 编辑作业
+const editAssignment = (assignment: Assignment) => {
+  // 填充表单数据
+  assignmentForm.title = assignment.title || ''
+  assignmentForm.type = assignment.type || AssignmentType.HOMEWORK
+  assignmentForm.classId = assignment.classId || ''
+  assignmentForm.deadline = assignment.deadline || ''
+  assignmentForm.maxScore = assignment.maxScore || 100
+  assignmentForm.description = assignment.description || ''
+  assignmentForm.attachments = [] // 附件需要单独处理
+  
+  // 设置编辑状态
+  editingAssignmentId.value = assignment.id
+  
+  // 切换到上传标签页
+  activeTab.value = 'upload'
+  
+  ElMessage.info('已加载作业信息，可进行编辑')
+}
+
+// 删除作业
+const deleteAssignment = (assignment: Assignment) => {
+  ElMessageBox.confirm(
+    `确定要删除作业 "${assignment.title}" 吗？此操作不可撤销。`,
+    '删除确认',
+    {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning',
+    }
+  ).then(() => {
+    // 从已发布作业列表中移除
+    const index = publishedAssignments.value.findIndex(item => item.id === assignment.id)
+    if (index !== -1) {
+      publishedAssignments.value.splice(index, 1)
+      ElMessage.success('作业删除成功')
+    }
+  }).catch(() => {
+    ElMessage.info('已取消删除')
+  })
 }
 </script>
 
