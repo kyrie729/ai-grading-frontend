@@ -1,0 +1,44 @@
+# AI批阅系统前端 预发布环境 Docker Compose配置
+
+version: '3.8'
+
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        BUILD_ENV: staging
+    container_name: ai-grading-frontend-staging
+    ports:
+      - "8080:80"
+    environment:
+      - VITE_API_BASE_URL=https://staging-api.ai-grading.com/api
+      - VITE_CDN_BASE_URL=https://cdn-staging.ai-grading.com
+      - VITE_APP_TITLE=AI批阅系统 (预发布)
+      - VITE_APP_ENV=staging
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx.default.conf:/etc/nginx/conf.d/default.conf:ro
+      - staging_logs:/var/log/nginx
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - ai-grading-staging-network
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.ai-grading-staging.rule=Host(`staging.ai-grading.com`)"
+      - "traefik.http.routers.ai-grading-staging.tls=true"
+      - "traefik.http.routers.ai-grading-staging.tls.certresolver=letsencrypt"
+
+volumes:
+  staging_logs:
+
+networks:
+  ai-grading-staging-network:
+    driver: bridge

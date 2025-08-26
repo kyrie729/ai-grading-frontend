@@ -1,0 +1,239 @@
+<template>
+  <div class="statistics-page">
+    <!-- 作业统计 -->
+    <div class="section">
+      <h2 class="section-title">作业统计</h2>
+
+      <!-- 筛选区域 -->
+      <div class="filter-container">
+        <div class="filter-item">
+          <label>作业布置时间：</label>
+          <el-date-picker
+            v-model="dateRange"
+            type="daterange"
+            range-separator=" - "
+            start-placeholder="开始时间"
+            end-placeholder="结束时间"
+            value-format="YYYY-MM-DD"
+            format="YYYY-MM-DD"
+            style="width: 300px;"
+          />
+        </div>
+        <div class="filter-item">
+          <label>作业类型：</label>
+          <el-select v-model="assignmentType" placeholder="全部" style="width: 180px;">
+            <el-option label="全部" value="all" />
+            <el-option label="数学" value="math" />
+            <el-option label="语文" value="chinese" />
+            <el-option label="英语" value="english" />
+          </el-select>
+        </div>
+        <div class="filter-item">
+          <label>排序：</label>
+          <el-select v-model="sortField" placeholder="试题正确率" style="width: 180px;">
+            <el-option label="试题正确率" value="correctRate" />
+            <el-option label="平均分" value="averageScore" />
+            <el-option label="作业及时提交率" value="submitRate" />
+          </el-select>
+        </div>
+        <div class="filter-item">
+          <label>排序类型：</label>
+          <el-select v-model="sortOrder" placeholder="升序" style="width: 180px;">
+            <el-option label="升序" value="asc" />
+            <el-option label="降序" value="desc" />
+          </el-select>
+        </div>
+        <div class="filter-item">
+          <el-button type="primary" @click="queryData" style="margin-right: 8px;">
+            <i class="el-icon-search"></i> 查询
+          </el-button>
+          <el-button @click="resetFilters">
+            <i class="el-icon-refresh"></i> 重置
+          </el-button>
+        </div>
+      </div>
+
+      <!-- 作业统计表格 -->
+      <el-table :data="assignmentStats" border style="width: 100%" :header-cell-style="{ background: '#e6f7ff', color: '#303133', fontWeight: '500' }">
+        <el-table-column prop="index" label="序号" width="60" align="center" />
+        <el-table-column prop="studentName" label="学生姓名" align="center" />
+        <el-table-column prop="correctRate" label="试题正确率" align="center" />
+        <el-table-column prop="averageScore" label="平均分" align="center" />
+        <el-table-column prop="submitRate" label="作业及时提交率" align="center" />
+        <el-table-column prop="completedCount" label="完成作业次数" align="center" />
+        <el-table-column prop="uncompletedCount" label="未完成作业次数" align="center" />
+        <el-table-column prop="avgTime" label="平均作业完成时间(分钟)" align="center" />
+        <el-table-column prop="errorCount" label="错题" align="center" />
+        <el-table-column label="操作" align="center">
+          <template #default="{ row }">
+            <a href="#" class="detail-link" @click.prevent="viewDetail(row)">详情</a>
+          </template>
+        </el-table-column>
+      </el-table>
+    </div>
+
+    <!-- 自主学练 -->
+    <div class="section">
+      <h2 class="section-title">自主学练</h2>
+      <el-table :data="selfStudyStats" border style="width: 100%" :header-cell-style="{ background: '#e6f7ff', color: '#303133', fontWeight: '500' }">
+        <el-table-column prop="index" label="序号" width="60" align="center" />
+        <el-table-column prop="studentName" label="学生姓名" align="center" />
+        <el-table-column prop="subject" label="科目" align="center" />
+        <el-table-column prop="practiceCount" label="训练次数" align="center" />
+        <el-table-column prop="questionCount" label="做题量(道)" align="center" />
+        <el-table-column prop="accuracyRate" label="正确率" align="center" />
+        <el-table-column prop="difficulty" label="整体难度" align="center" />
+        <el-table-column prop="videoCount" label="学习视频(个)" align="center" />
+        <el-table-column prop="studyTime" label="学练时长(分)" align="center" />
+        <el-table-column prop="todayStudyTime" label="今日学练时长(分)" align="center" />
+        <el-table-column label="操作" align="center">
+          <template #default="{ row }">
+            <a href="#" class="detail-link" @click.prevent="viewDetail(row)">详情</a>
+          </template>
+        </el-table-column>
+      </el-table>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { ref, onMounted } from 'vue'
+import { ElMessage } from 'element-plus'
+import { useRouter } from 'vue-router'
+const router = useRouter()
+
+// 筛选条件
+const dateRange = ref<[string, string]>(['', ''])
+const assignmentType = ref('all')
+const sortField = ref('correctRate')
+const sortOrder = ref('desc')
+
+// 模拟数据
+const assignmentStats = ref([
+  { index: 1, studentName: '小优-高中生', correctRate: '-', averageScore: '-', submitRate: '0.00%', completedCount: 0, uncompletedCount: 7, avgTime: 0, errorCount: 0 },
+  { index: 2, studentName: '', correctRate: '-', averageScore: '-', submitRate: '0.00%', completedCount: 0, uncompletedCount: 1, avgTime: 0, errorCount: 0 },
+  { index: 3, studentName: '小优-初中生', correctRate: '10.12%', averageScore: '3.42', submitRate: '42.00%', completedCount: 5, uncompletedCount: 18, avgTime: 12, errorCount: 96 },
+  { index: 4, studentName: '小优-小学', correctRate: '16.37%', averageScore: '5.35', submitRate: '65.00%', completedCount: 9, uncompletedCount: 10, avgTime: 17, errorCount: 99 }
+])
+
+const selfStudyStats = ref([
+  { index: 1, studentName: '小优-高中生', subject: '数学', practiceCount: 46, questionCount: 327, accuracyRate: '69.57%', difficulty: '较易', videoCount: 40, studyTime: 154, todayStudyTime: 20 },
+  { index: 2, studentName: '小优-小学...', subject: '数学', practiceCount: 155, questionCount: 966, accuracyRate: '52.33%', difficulty: '较易', videoCount: 365, studyTime: 1925, todayStudyTime: 0 },
+  { index: 3, studentName: '小优-初中生', subject: '数学', practiceCount: 434, questionCount: 2253, accuracyRate: '47.80%', difficulty: '较易', videoCount: 1040, studyTime: 5458, todayStudyTime: 0 }
+])
+
+// 查询数据
+const queryData = () => {
+  ElMessage.success('查询成功！')
+}
+
+// 重置筛选
+const resetFilters = () => {
+  dateRange.value = ['', '']
+  assignmentType.value = 'all'
+  sortField.value = 'correctRate'
+  sortOrder.value = 'desc'
+  ElMessage.info('已重置筛选条件')
+}
+
+// 查看详情
+const viewDetail = (row: any) => {
+  router.push(`/student-detail/${row.studentName}`)
+}
+</script>
+
+<style scoped>
+.statistics-page {
+  padding: 24px;
+  max-width: 1200px;
+  margin: 0 auto;
+  background-color: #f5f7fa;
+}
+
+.section {
+  margin-bottom: 32px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+}
+
+.section-title {
+  padding: 16px 24px;
+  font-size: 18px;
+  font-weight: 600;
+  color: #303133;
+  border-bottom: 1px solid #e4e7ed;
+}
+
+.filter-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 16px 24px;
+  background: #f0f2f5;
+}
+
+.filter-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 200px;
+}
+
+.filter-item label {
+  font-weight: 500;
+  color: #606266;
+}
+
+.el-date-editor,
+.el-select,
+.el-button {
+  width: 180px;
+}
+
+/* 操作链接样式 */
+.detail-link {
+  color: #409eff;
+  text-decoration: none;
+  font-size: 12px;
+}
+
+.detail-link:hover {
+  text-decoration: underline;
+}
+
+/* 表格列头样式 */
+.el-table th {
+  background-color: #e6f7ff;
+  color: #303133;
+  font-weight: 500;
+}
+
+.el-table .cell {
+  font-size: 14px;
+  text-align: center;
+}
+
+/* 按钮图标 */
+.el-button i {
+  margin-right: 4px;
+}
+
+@media (max-width: 768px) {
+  .filter-container {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .filter-item {
+    width: 100%;
+  }
+
+  .el-date-editor,
+  .el-select,
+  .el-button {
+    width: 100%;
+  }
+}
+</style>
