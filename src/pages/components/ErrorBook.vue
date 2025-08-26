@@ -6,9 +6,17 @@
         <el-button @click="refreshData" :loading="loading">
           刷新
         </el-button>
-        <el-button type="primary" @click="exportErrorBook">
-          导出错题本
-        </el-button>
+        <el-dropdown @command="handleExport">
+          <el-button type="primary">
+            导出错题本<i class="el-icon-arrow-down el-icon--right"></i>
+          </el-button>
+          <template #dropdown>
+            <el-dropdown-menu>
+              <el-dropdown-item command="pdf">导出为PDF</el-dropdown-item>
+              <el-dropdown-item command="word">导出为Word</el-dropdown-item>
+            </el-dropdown-menu>
+          </template>
+        </el-dropdown>
       </div>
     </div>
 
@@ -447,6 +455,8 @@
 import { computed, onMounted, ref } from 'vue'
 import { useErrorQuestionStore } from '@/stores/errorQuestion'
 import type { ErrorQuestion } from '@/types'
+import { ErrorBookExportService } from '@/services/errorBookExport'
+import { ElMessage } from 'element-plus'
 import { 
   Document, 
   Check, 
@@ -567,8 +577,34 @@ const generateStudyPlan = () => {
   console.log('生成学习计划')
 }
 
-const exportErrorBook = () => {
-  console.log('导出错题本')
+// 导出处理函数
+const handleExport = async (format: 'pdf' | 'word') => {
+  try {
+    ElMessage.info('正在生成文件...')
+    
+    // 获取所有错题数据
+    const allErrorQuestions = filteredErrors.value
+    
+    if (allErrorQuestions.length === 0) {
+      ElMessage.warning('暂无错题可导出')
+      return
+    }
+    
+    let blob: Blob
+    if (format === 'pdf') {
+      blob = await ErrorBookExportService.generateErrorBookPDF(allErrorQuestions)
+    } else {
+      blob = await ErrorBookExportService.generateErrorBookWord(allErrorQuestions)
+    }
+    
+    const filename = ErrorBookExportService.generateFilename('error-book', format)
+    ErrorBookExportService.downloadFile(blob, filename)
+    
+    ElMessage.success('导出成功')
+  } catch (error) {
+    console.error('导出失败:', error)
+    ElMessage.error('导出失败，请重试')
+  }
 }
 
 // 辅助方法
