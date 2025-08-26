@@ -32,15 +32,15 @@
     </div>
 
     <!-- 主要内容区域 -->
-    <el-row :gutter="20">
-      <!-- 左侧：上传区域 -->
-      <el-col :span="isMobile ? 24 : 12">
-        <el-card class="upload-section custom-card" shadow="never">
-          <template #header>
-            <div class="card-header">
-              <span>上传文件</span>
-            </div>
-          </template>
+    <el-card class="main-section custom-card" shadow="never">
+      <template #header>
+        <div class="card-header">
+          <span>扫描与识别</span>
+        </div>
+      </template>
+      <el-tabs v-model="activeTab" class="main-tabs">
+        <!-- 上传标签页 -->
+        <el-tab-pane label="文件上传" name="upload">
           <div class="upload-container" @drop="handleDrop" @dragover="handleDragOver">
             <input
               type="file"
@@ -79,71 +79,61 @@
               </el-button>
             </div>
           </div>
-        </el-card>
-      </el-col>
+        </el-tab-pane>
 
-      <!-- 右侧：识别与抽取结果 -->
-      <el-col :span="isMobile ? 24 : 12">
-        <el-card class="result-section custom-card" shadow="never">
-          <template #header>
-            <div class="card-header">
-              <span>结果展示</span>
+        <!-- 识别结果标签页 -->
+        <el-tab-pane label="识别结果" name="recognized">
+          <div v-if="recognizedResults.length === 0" class="preview-placeholder">
+            <el-icon class="placeholder-icon"><Document /></el-icon>
+            <p>暂无识别结果</p>
+            <p class="hint">请先上传文件并等待识别完成</p>
+          </div>
+          <div v-else class="result-content">
+            <div v-for="(result, index) in recognizedResults" :key="index" class="result-item">
+              <h4>识别结果 {{ index + 1 }}</h4>
+              <el-input
+                v-model="result.text"
+                type="textarea"
+                :rows="6"
+                class="editable-result"
+                placeholder="请输入识别结果内容"
+              />
+              <div class="result-actions">
+                <el-button 
+                  type="primary" 
+                  size="small" 
+                  @click="confirmEdit(index)"
+                  class="confirm-button"
+                >
+                  确定
+                </el-button>
+              </div>
+              <div class="result-meta">
+                <span>时间：{{ result.time }}</span>
+              </div>
             </div>
-          </template>
-          <el-tabs v-model="activeTab" class="result-tabs">
-            <el-tab-pane label="识别结果" name="recognized">
-              <div v-if="recognizedResults.length === 0" class="preview-placeholder">
-                <el-icon class="placeholder-icon"><Document /></el-icon>
-                <p>暂无识别结果</p>
-                <p class="hint">请先上传文件并等待识别完成</p>
-              </div>
-              <div v-else class="result-content">
-                <div v-for="(result, index) in recognizedResults" :key="index" class="result-item">
-                  <h4>识别结果 {{ index + 1 }}</h4>
-                  <el-input
-                    v-model="result.text"
-                    type="textarea"
-                    :rows="6"
-                    class="editable-result"
-                    placeholder="请输入识别结果内容"
-                  />
-                  <div class="result-actions">
-                    <el-button 
-                      type="primary" 
-                      size="small" 
-                      @click="confirmEdit(index)"
-                      class="confirm-button"
-                    >
-                      确定
-                    </el-button>
-                  </div>
-                  <div class="result-meta">
-                    <span>时间：{{ result.time }}</span>
-                  </div>
-                </div>
-              </div>
-            </el-tab-pane>
+          </div>
+        </el-tab-pane>
 
-            <el-tab-pane label="抽取结果" name="extracted">
-              <div v-if="extractedResults.length === 0" class="preview-placeholder">
-                <el-icon class="placeholder-icon"><Document /></el-icon>
-                <p>暂无抽取结果</p>
-                <p class="hint">请先在“识别结果”中查看并编辑</p>
+        <!-- 抽取结果标签页 -->
+        <el-tab-pane label="抽取结果" name="extracted">
+          <div v-if="extractedResults.length === 0" class="preview-placeholder">
+            <el-icon class="placeholder-icon"><Document /></el-icon>
+            <p>暂无抽取结果</p>
+            <p class="hint">请先在"识别结果"中查看并编辑</p>
+          </div>
+          <div v-else class="result-content">
+            <div v-for="(result, index) in extractedResults" :key="index" class="result-item">
+              <h4>抽取结果 {{ index + 1 }}</h4>
+              <pre class="result-text">{{ result.text }}</pre>
+              <div class="result-meta">
+                <span>时间：{{ result.time }}</span>
               </div>
-              <div v-else class="result-content">
-                <div v-for="(result, index) in extractedResults" :key="index" class="result-item">
-                  <h4>抽取结果 {{ index + 1 }}</h4>
-                  <pre class="result-text">{{ result.text }}</pre>
-                  <div class="result-meta">
-                    <span>时间：{{ result.time }}</span>
-                  </div>
-                </div>
-              </div>
-            </el-tab-pane>
-          </el-tabs>
-        </el-card>
-      </el-col>
-    </el-row>
+            </div>
+          </div>
+        </el-tab-pane>
+      </el-tabs>
+    </el-card>
   </div>
 </template>
 
@@ -170,7 +160,7 @@ const recognizedResults = ref<Array<{ text: string; time: string }>>([])
 const extractedResults = ref<Array<{ text: string; time: string }>>([])
 
 // 当前激活的标签页
-const activeTab = ref('recognized')
+const activeTab = ref('upload')
 
 // 确认编辑并传递到抽取结果
 function confirmEdit(index: number) {
@@ -379,22 +369,20 @@ onMounted(() => {
   box-sizing: border-box;
 }
 
-/* 结果展示区域 */
-.result-section {
+/* 主要区域 */
+.main-section {
   min-height: 500px;
-  height: 100%;
-  box-sizing: border-box;
 }
 
-.result-tabs {
+.main-tabs {
   height: 100%;
 }
 
-.result-tabs :deep(.el-tabs__content) {
+.main-tabs :deep(.el-tabs__content) {
   height: calc(100% - 60px);
 }
 
-.result-tabs :deep(.el-tab-pane) {
+.main-tabs :deep(.el-tab-pane) {
   height: 100%;
 }
 
