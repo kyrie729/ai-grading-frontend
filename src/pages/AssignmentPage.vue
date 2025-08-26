@@ -270,43 +270,53 @@ const handleRemove: UploadProps['onRemove'] = (uploadFile, uploadFiles) => {
 }
 
 // 获取作业类型标签
-const getAssignmentTypeTag = (type: string) => {
-  const typeMap: Record<string, string> = {
-    homework: 'primary',
-    exercise: 'success',
-    test: 'warning',
-    exam: 'danger'
+const getAssignmentTypeTag = (type: AssignmentType) => {
+  const typeMap: Record<AssignmentType, string> = {
+    [AssignmentType.HOMEWORK]: 'primary',
+    [AssignmentType.EXERCISE]: 'success',
+    [AssignmentType.TEST]: 'warning',
+    [AssignmentType.EXAM]: 'danger',
+    [AssignmentType.ESSAY]: 'info'
   }
   return typeMap[type] || 'info'
 }
 
 // 获取作业类型名称
-const getAssignmentTypeName = (type: string) => {
-  const typeMap: Record<string, string> = {
-    homework: '家庭作业',
-    exercise: '课堂练习',
-    test: '测试',
-    exam: '考试'
+const getAssignmentTypeName = (type: AssignmentType) => {
+  const typeMap: Record<AssignmentType, string> = {
+    [AssignmentType.HOMEWORK]: '家庭作业',
+    [AssignmentType.EXERCISE]: '课堂练习',
+    [AssignmentType.TEST]: '测试',
+    [AssignmentType.EXAM]: '考试',
+    [AssignmentType.ESSAY]: '作文'
   }
   return typeMap[type] || '未知'
 }
 
 // 获取作业状态标签
-const getAssignmentStatusTag = (status: string) => {
-  const statusMap: Record<string, string> = {
-    draft: 'info',
-    published: 'success',
-    closed: 'warning'
+const getAssignmentStatusTag = (status: AssignmentStatus) => {
+  const statusMap: Record<AssignmentStatus, string> = {
+    [AssignmentStatus.DRAFT]: 'info',
+    [AssignmentStatus.PUBLISHED]: 'success',
+    [AssignmentStatus.CLOSED]: 'warning',
+    [AssignmentStatus.UPLOADING]: 'info',
+    [AssignmentStatus.UPLOADED]: 'info',
+    [AssignmentStatus.GRADING]: 'info',
+    [AssignmentStatus.COMPLETED]: 'success'
   }
   return statusMap[status] || 'info'
 }
 
 // 获取作业状态名称
-const getAssignmentStatusName = (status: string) => {
-  const statusMap: Record<string, string> = {
-    draft: '草稿',
-    published: '已发布',
-    closed: '已关闭'
+const getAssignmentStatusName = (status: AssignmentStatus) => {
+  const statusMap: Record<AssignmentStatus, string> = {
+    [AssignmentStatus.DRAFT]: '草稿',
+    [AssignmentStatus.PUBLISHED]: '已发布',
+    [AssignmentStatus.CLOSED]: '已关闭',
+    [AssignmentStatus.UPLOADING]: '上传中',
+    [AssignmentStatus.UPLOADED]: '已上传',
+    [AssignmentStatus.GRADING]: '批改中',
+    [AssignmentStatus.COMPLETED]: '已完成'
   }
   return statusMap[status] || '未知'
 }
@@ -320,6 +330,24 @@ const submitAssignment = async () => {
       isSubmitting.value = true
       // 模拟提交作业
       setTimeout(() => {
+        // 创建新的作业对象
+        const newAssignment: Assignment = {
+          id: Date.now().toString(),
+          title: assignmentForm.title,
+          type: assignmentForm.type,
+          classId: assignmentForm.classId,
+          deadline: assignmentForm.deadline,
+          maxScore: assignmentForm.maxScore,
+          description: assignmentForm.description,
+          status: AssignmentStatus.PUBLISHED,
+          files: [],
+          createdAt: new Date(),
+          teacherId: 'teacher-1' // 在实际应用中，这应该从用户信息中获取
+        }
+        
+        // 将新作业添加到已发布作业列表的开头
+        publishedAssignments.value.unshift(newAssignment)
+        
         ElMessage.success('作业发布成功')
         // 重置表单
         resetForm()
