@@ -49,6 +49,10 @@
               <el-icon><ChatDotRound /></el-icon>
               <span>智能学习助手</span>
             </el-menu-item>
+            <el-menu-item index="/assignment">
+              <el-icon><DocumentAdd /></el-icon>
+              <span>布置作业</span>
+            </el-menu-item>
             
           </el-menu>
         </div>
@@ -89,7 +93,8 @@ import {
   ChatDotRound,
   Setting,
   ArrowDown,
-  Camera
+  Camera,
+  DocumentAdd
 } from '@element-plus/icons-vue'
 import { useResponsive } from '@/composables/useResponsive'
 

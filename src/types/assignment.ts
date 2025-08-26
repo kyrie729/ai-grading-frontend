@@ -7,7 +7,8 @@ export enum AssignmentType {
   HOMEWORK = 'homework',
   TEST = 'test', 
   EXAM = 'exam',
-  ESSAY = 'essay'
+  ESSAY = 'essay',
+  EXERCISE = 'exercise'
 }
 
 // 作业状态枚举
@@ -15,7 +16,10 @@ export enum AssignmentStatus {
   UPLOADING = 'uploading',
   UPLOADED = 'uploaded',
   GRADING = 'grading',
-  COMPLETED = 'completed'
+  COMPLETED = 'completed',
+  DRAFT = 'draft',
+  PUBLISHED = 'published',
+  CLOSED = 'closed'
 }
 
 // 作业接口
@@ -32,6 +36,7 @@ export interface Assignment {
   maxScore: number
   classId: string
   teacherId: string
+  deadline?: string
 }
 
 // 作业创建参数
@@ -41,6 +46,7 @@ export interface CreateAssignmentParams {
   description?: string
   maxScore: number
   classId: string
+  deadline?: string
 }
 
 // 作业更新参数
@@ -49,4 +55,5 @@ export interface UpdateAssignmentParams {
   description?: string
   maxScore?: number
   status?: AssignmentStatus
+  deadline?: string
 }

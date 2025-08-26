@@ -38,5 +38,6 @@ export const ROUTES = {
   REPORT: '/report',
   ANALYTICS: '/analytics',
   SUGGESTIONS: '/suggestions',
+  ASSIGNMENT: '/assignment',
 
 } as const
