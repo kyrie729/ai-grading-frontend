@@ -8,7 +8,7 @@
             {{ isMobile ? 'AI批阅' : 'AI批阅系统' }}
           </h1>
         </div>
-        
+
         <!-- 水平菜单 -->
         <div class="header-center">
           <el-menu
@@ -20,19 +20,14 @@
           >
             <el-menu-item index="/upload">
               <el-icon><Upload /></el-icon>
-              <span>批量上传</span>
-            </el-menu-item>
-            <el-menu-item index="/scan">
-              <el-icon><Camera /></el-icon>
-              <span>扫描上传</span>
+              <span>文件上传与扫描</span>
             </el-menu-item>
 
-            
             <el-menu-item index="/grading">
               <el-icon><EditPen /></el-icon>
               <span>AI批改</span>
             </el-menu-item>
-            
+
             <el-menu-item index="/statistics">
               <el-icon><DataAnalysis /></el-icon>
               <span>统计分析（个人）</span>
@@ -53,7 +48,7 @@
               <el-icon><DocumentAdd /></el-icon>
               <span>布置作业</span>
             </el-menu-item>
-            
+
           </el-menu>
         </div>
 
@@ -224,16 +219,16 @@ function handleSelect(key: string) {
   .header-content {
     padding: 0 12px;
   }
-  
+
   .user-info {
     padding: 4px 8px;
   }
-  
+
   .header-menu {
     overflow-x: auto;
     justify-content: flex-start;
   }
-  
+
   .header-menu :deep(.el-menu-item) {
     padding: 0 10px;
     height: 50px;
@@ -241,24 +236,24 @@ function handleSelect(key: string) {
     flex-shrink: 0;
     min-width: max-content;
   }
-  
+
   .mobile-header {
     height: 50px !important;
   }
-  
+
   .title {
     font-size: 16px;
   }
-  
+
   .username {
     display: none;
   }
-  
+
   .header-left,
   .header-right {
     margin: 0 10px;
   }
-  
+
   .header-center {
     margin: 0 10px;
   }
@@ -269,21 +264,21 @@ function handleSelect(key: string) {
   .header-content {
     padding: 0 16px;
   }
-  
+
   .main-content {
     padding: 16px;
   }
-  
+
   .header-menu :deep(.el-menu-item) {
     padding: 0 10px;
     font-size: 13px;
   }
-  
+
   .header-left,
   .header-right {
     margin: 0 15px;
   }
-  
+
   .header-center {
     margin: 0 15px;
   }
@@ -294,16 +289,16 @@ function handleSelect(key: string) {
   .main-content {
     padding: 20px;
   }
-  
+
   .header-menu :deep(.el-menu-item) {
     padding: 0 12px;
   }
-  
+
   .header-left,
   .header-right {
     margin: 0 20px;
   }
-  
+
   .header-center {
     margin: 0 20px;
   }
@@ -314,16 +309,16 @@ function handleSelect(key: string) {
   .main-content {
     padding: 24px;
   }
-  
+
   .header-menu :deep(.el-menu-item) {
     padding: 0 15px;
   }
-  
+
   .header-left,
   .header-right {
     margin: 0 25px;
   }
-  
+
   .header-center {
     margin: 0 25px;
   }

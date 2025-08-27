@@ -13,10 +13,10 @@ const router = createRouter({
     },
     {
       path: ROUTES.UPLOAD,
-      name: 'Upload',
-      component: () => import('../pages/UploadPage.vue'),
+      name: 'UploadAndScan',
+      component: () => import('../pages/UploadAndScanPage.vue'),
       meta: {
-        title: '批量上传',
+        title: '文件上传与扫描',
       },
     },
     {
@@ -43,14 +43,7 @@ const router = createRouter({
         title: '数据分析',
       },
     },
-    {
-      path: '/scan',
-      name: 'Scan',
-      component: () => import('../pages/ScanPage.vue'),
-      meta: {
-        title: '扫描上传',
-      },
-    },
+    // 删除原来的 /scan 路由
     {
       path: '/statistics',
       name: 'Statistics',
