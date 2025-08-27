@@ -5,7 +5,7 @@
       <div class="header-content">
         <h1 class="page-title">
           <AiGradingLogo class="logo-icon" />
-          文件上传与扫描
+          作业和试卷上传与扫描
         </h1>
       </div>
       <div class="header-actions">
@@ -29,19 +29,8 @@
             label="印刷题+双面手写答题卡"
             value="print-double-handwritten"
           />
-          <el-option
-            label="电子版"
-            value="digital"
-          />
         </el-select>
-        <!-- <el-button
-          v-if="currentAssignment"
-          @click="startGrading"
-          :disabled="!canStartGrading"
-          class="ai-button large"
-        >
-          <span>☆ 开始AI组卷</span>
-        </el-button> -->
+
       </div>
     </div>
 
@@ -52,7 +41,7 @@
         <el-card class="assignment-config custom-card" shadow="never">
           <template #header>
             <div class="card-header">
-              <span>作业信息</span>
+              <span>作业和试卷信息</span>
               <el-button
                 v-if="currentAssignment"
                 @click="resetAssignment"
@@ -72,10 +61,10 @@
           >
             <el-row :gutter="getResponsiveGutter({ xs: 12, sm: 16, md: 20 })">
               <el-col :span="getResponsiveSpan({ xs: 24, sm: 12, md: 12 })">
-                <el-form-item label="作业标题" prop="title">
+                <el-form-item label="标题" prop="title">
                   <el-input
                     v-model="assignmentForm.title"
-                    placeholder="请输入作业标题"
+                    placeholder="请输入作业或试卷标题"
                     maxlength="50"
                     show-word-limit
                     :size="isMobile ? 'small' : 'default'"
@@ -83,15 +72,35 @@
                 </el-form-item>
               </el-col>
               <el-col :span="getResponsiveSpan({ xs: 24, sm: 12, md: 12 })">
-                <el-form-item label="作业类型" prop="type">
+                <el-form-item label="类型" prop="type">
                   <el-select
                     v-model="assignmentForm.type"
-                    placeholder="请选择作业类型"
+                    placeholder="请选择作业或试卷类型"
                     style="width: 100%"
                     :size="isMobile ? 'small' : 'default'"
                   >
                     <el-option
                       v-for="option in assignmentTypeOptions"
+                      :key="option.value"
+                      :label="option.label"
+                      :value="option.value"
+                    />
+                  </el-select>
+                </el-form-item>
+              </el-col>
+            </el-row>
+
+            <el-row :gutter="getResponsiveGutter({ xs: 12, sm: 16, md: 20 })">
+              <el-col :span="getResponsiveSpan({ xs: 24, sm: 12, md: 12 })">
+                <el-form-item label="科目" prop="subject">
+                  <el-select
+                    v-model="assignmentForm.subject"
+                    placeholder="请选择科目"
+                    style="width: 100%"
+                    :size="isMobile ? 'small' : 'default'"
+                  >
+                    <el-option
+                      v-for="option in subjectOptions"
                       :key="option.value"
                       :label="option.label"
                       :value="option.value"
@@ -133,12 +142,12 @@
               </el-col>
             </el-row>
 
-            <el-form-item label="作业描述">
+            <el-form-item label="描述">
               <el-input
                 v-model="assignmentForm.description"
                 type="textarea"
                 :rows="isMobile ? 2 : 3"
-                placeholder="请输入作业描述（可选）"
+                placeholder="请输入描述（可选）"
                 maxlength="200"
                 show-word-limit
                 :size="isMobile ? 'small' : 'default'"
@@ -153,17 +162,83 @@
                 :style="{ width: isMobile ? '100%' : 'auto' }"
                 class="ai-button"
               >
-                创建作业
+                创建作业和试卷
               </el-button>
+            </el-form-item>
+            
+            <!-- 上传方式选择 -->
+            <el-form-item v-if="currentAssignment" label="上传方式">
+              <div class="upload-method-selection">
+                <el-button 
+                  @click="selectUploadMethod('manual')"
+                  :type="uploadMethod === 'manual' ? 'primary' : 'default'"
+                  class="upload-method-button"
+                >
+                  <el-icon><Upload /></el-icon>
+                  <div class="method-text">
+                    <div class="method-title">手动上传</div>
+                    <div class="method-desc">通过文件选择或拖拽上传学生作业</div>
+                  </div>
+                </el-button>
+                
+                <el-button 
+                  @click="selectUploadMethod('scanner')"
+                  :type="uploadMethod === 'scanner' ? 'primary' : 'default'"
+                  class="upload-method-button"
+                  style="margin-left: 16px;"
+                >
+                  <el-icon><Camera /></el-icon>
+                  <div class="method-text">
+                    <div class="method-title">扫描仪上传</div>
+                    <div class="method-desc">通过连接的扫描仪设备扫描上传</div>
+                  </div>
+                </el-button>
+              </div>
             </el-form-item>
           </el-form>
         </el-card>
 
-        <!-- 文件上传区域 -->
-        <el-card v-if="currentAssignment" class="upload-section custom-card" shadow="never">
+        <!-- 上传方式选择 -->
+        <el-card v-if="showUploadMethodSelection && currentAssignment" class="upload-method-card custom-card" shadow="never">
           <template #header>
             <div class="card-header">
-              <span>学生作业上传</span>
+              <span>选择上传方式</span>
+              <el-tag type="info" size="small">作业: {{ currentAssignment.title }}</el-tag>
+            </div>
+          </template>
+          <div class="upload-method-selection">
+            <el-button 
+              @click="selectUploadMethod('manual')"
+              type="primary"
+              class="upload-method-button large"
+            >
+              <el-icon><Upload /></el-icon>
+              <div class="method-text">
+                <div class="method-title">手动上传</div>
+                <div class="method-desc">通过文件选择或拖拽上传学生作业</div>
+              </div>
+            </el-button>
+            
+            <el-button 
+              @click="selectUploadMethod('scanner')"
+              type="success"
+              class="upload-method-button large"
+              style="margin-left: 16px;"
+            >
+              <el-icon><Camera /></el-icon>
+              <div class="method-text">
+                <div class="method-title">扫描仪上传</div>
+                <div class="method-desc">通过连接的扫描仪设备扫描上传</div>
+              </div>
+            </el-button>
+          </div>
+        </el-card>
+
+        <!-- 文件上传区域 -->
+        <el-card v-if="currentAssignment && uploadMethod === 'manual'" class="upload-section custom-card" shadow="never">
+          <template #header>
+            <div class="card-header">
+              <span>学生上传</span>
               <div class="upload-stats">
                 <el-tag v-if="selectedFiles.length > 0" type="info">
                   已选择 {{ selectedFiles.length }} 个文件
@@ -272,7 +347,7 @@
         </el-card>
 
         <!-- 标准答案上传 -->
-        <el-card v-if="currentAssignment" class="standard-answer-section custom-card" shadow="never">
+        <el-card v-if="currentAssignment && uploadMethod === 'manual'" class="standard-answer-section custom-card" shadow="never">
           <template #header>
             <div class="card-header">
               <span>标准答案上传</span>
@@ -329,7 +404,7 @@
         <el-card class="assignment-list custom-card" shadow="never">
           <template #header>
             <div class="card-header">
-              <span>历史作业</span>
+              <span>历史上传</span>
               <el-button @click="refreshAssignments" class="ai-button small secondary">
                 刷新
               </el-button>
@@ -339,11 +414,11 @@
           <el-table
             :data="uploadStore.assignments"
             style="width: 100%"
-            empty-text="暂无作业"
+            empty-text="暂无数据"
             v-bind="getResponsiveTableConfig()"
             class="custom-table"
           >
-            <el-table-column prop="title" label="作业标题" :min-width="isMobile ? 120 : 150" />
+            <el-table-column prop="title" label="标题" :min-width="isMobile ? 120 : 150" />
             <el-table-column v-if="!isMobile" prop="type" label="类型" width="100">
               <template #default="{ row }">
                 <el-tag :type="getAssignmentTypeTag(row.type)" size="small">
@@ -412,44 +487,65 @@
             </div>
           </template>
           <el-tabs v-model="activeScanTab" class="scan-tabs">
-            <!-- 上传标签页 -->
-            <el-tab-pane label="文件上传" name="upload">
-              <div class="upload-container" @drop="handleDrop" @dragover="handleDragOver">
-                <input
-                  type="file"
-                  ref="fileInput"
-                  multiple
-                  accept=".png,.jpg,.jpeg,.webp,.tif,.ofd,.pdf,.doc,.docx,.txt,.ppt"
-                  style="display: none"
-                  @change="handleFileSelect"
-                />
-                <div class="upload-placeholder">
+            <!-- 扫描仪标签页 -->
+            <el-tab-pane label="扫描仪" name="scanner">
+              <div class="scanner-container">
+                <div class="scanner-placeholder">
                   <el-icon class="placeholder-icon"><Camera /></el-icon>
-                  <p>点击上传或拖拽文件到此处</p>
-                  <p class="hint">支持 PNG、JPG、JPEG、WEBP、TIF、OFD、PDF、DOC、DOCX、TXT、PPT 等格式</p>
-                  <p v-if="scanSelectedFiles.length > 0" class="selected-files">
-                    已选择 {{ scanSelectedFiles.length }} 个文件
-                  </p>
-                </div>
-                <div class="upload-footer">
-                  <el-button
-                    type="primary"
-                    @click="$refs.fileInput.click()"
-                    class="ai-button large"
-                    :disabled="isUploading"
-                  >
-                    选择文件
-                  </el-button>
-                  <el-button
-                    type="success"
-                    @click="handleUploadClick"
-                    class="ai-button large"
-                    :loading="isUploading"
-                    :disabled="scanSelectedFiles.length === 0 || isUploading"
-                    style="margin-left: 16px;"
-                  >
-                    {{ isUploading ? '上传中...' : '开始上传' }}
-                  </el-button>
+                  <p>扫描仪连接区域</p>
+                  <p class="hint">请连接扫描仪设备以开始扫描</p>
+                  
+                  <!-- 扫描状态信息 -->
+                  <div v-if="scanStatus === 'scanning'" class="scan-progress">
+                    <el-progress 
+                      :percentage="scanProgress" 
+                      :show-text="true" 
+                      status="success"
+                      style="width: 80%; margin: 20px 0;"
+                    />
+                    <p>正在扫描中... {{ scanProgress }}%</p>
+                  </div>
+                  
+                  <div class="scanner-actions">
+                    <el-button 
+                      type="primary" 
+                      class="ai-button large" 
+                      @click="connectScanner"
+                      :loading="scanStatus === 'connecting'"
+                    >
+                      {{ scannerConnected ? '断开连接' : '连接扫描仪' }}
+                    </el-button>
+                    <el-button 
+                      type="success" 
+                      class="ai-button large" 
+                      @click="startScan"
+                      :loading="isScanning"
+                      :disabled="!scannerConnected || isScanning"
+                      style="margin-left: 16px;"
+                    >
+                      {{ isScanning ? '扫描中...' : '开始扫描' }}
+                    </el-button>
+                  </div>
+                  
+                  <!-- 扫描统计信息 -->
+                  <div v-if="scannerConnected" class="scanner-info">
+                    <el-divider />
+                    <h4>扫描仪状态</h4>
+                    <div class="info-item">
+                      <span>连接状态:</span>
+                      <el-tag type="success">已连接</el-tag>
+                    </div>
+                    <div class="info-item">
+                      <span>已扫描文档:</span>
+                      <el-tag>{{ recognizedResults.length }} 份</el-tag>
+                    </div>
+                    <div class="info-item">
+                      <span>当前状态:</span>
+                      <el-tag :type="scanStatus === 'completed' ? 'success' : scanStatus === 'error' ? 'danger' : 'info'">
+                        {{ scanStatus === 'idle' ? '空闲' : scanStatus === 'scanning' ? '扫描中' : scanStatus === 'completed' ? '扫描完成' : '错误' }}
+                      </el-tag>
+                    </div>
+                  </div>
                 </div>
               </div>
             </el-tab-pane>
@@ -502,6 +598,16 @@
                   <div class="result-meta">
                     <span>时间：{{ result.time }}</span>
                   </div>
+                  <div class="result-actions">
+                    <el-button 
+                      type="primary" 
+                      size="small" 
+                      @click="sendToAiGrading(result)"
+                      class="ai-button small"
+                    >
+                      发送到AI批改
+                    </el-button>
+                  </div>
                 </div>
               </div>
             </el-tab-pane>
@@ -516,8 +622,10 @@
 import { ref, reactive, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox, type FormInstance, type FormRules } from 'element-plus'
-import { Document, Camera } from '@element-plus/icons-vue'
+import { Document, Camera, Upload } from '@element-plus/icons-vue'
 import { useUploadStore } from '@/stores/upload'
+import { useGradingStore } from '@/stores/grading'
+import { addScannedGradingResult } from '@/api/grading'
 import { useResponsive } from '@/composables/useResponsive'
 import FileUploader from '@/components/FileUploader.vue'
 import ProgressBar from '@/components/ProgressBar.vue'
@@ -528,11 +636,13 @@ import type {
 } from '@/types'
 import { AssignmentType, AssignmentStatus } from '@/types'
 import { FILE_TYPES, FILE_SIZE } from '@/constants/file'
+import { ROUTES } from '@/utils/constants'
 import { formatDate, formatFileSize } from '@/utils'
 import AiGradingLogo from '@/components/icons/AiGradingLogo.vue'
 
 const router = useRouter()
 const uploadStore = useUploadStore()
+const gradingStore = useGradingStore()
 const {
   isMobile,
   isTablet,
@@ -556,20 +666,26 @@ const selectedScene = ref('print-handwritten')
 const assignmentFormRef = ref<FormInstance>()
 const fileUploaderRef = ref()
 const standardAnswerUploaderRef = ref()
-const fileInput = ref<HTMLInputElement>()
 
 // 上传页面相关数据
 const selectedFiles = ref<FileInfo[]>([])
 const standardAnswerFiles = ref<FileInfo[]>([])
 const isUploadingStandard = ref(false)
 
-// 扫描页面相关数据
-const scanSelectedFiles = ref<File[]>([])
-const isUploading = ref(false)
-
 // 识别结果和抽取结果
 const recognizedResults = ref<Array<{ text: string; time: string }>>([])
 const extractedResults = ref<Array<{ text: string; time: string }>>([])
+
+// 扫描仪相关数据
+const scannerConnected = ref(false)
+const isScanning = ref(false)
+const scannerResults = ref<Array<{ id: string; name: string; url: string }>>([])
+const scanProgress = ref(0)
+const scanStatus = ref('idle') // idle, scanning, completed, error
+
+// 流程控制数据
+const uploadMethod = ref<'manual' | 'scanner' | null>(null)
+const showUploadMethodSelection = ref(false)
 
 // 作业表单
 const assignmentForm = reactive<CreateAssignmentParams>({
@@ -577,7 +693,8 @@ const assignmentForm = reactive<CreateAssignmentParams>({
   type: AssignmentType.HOMEWORK,
   description: '',
   maxScore: 100,
-  classId: ''
+  classId: '',
+  subject: ''
 })
 
 // 表单验证规则
@@ -588,6 +705,9 @@ const assignmentRules: FormRules = {
   ],
   type: [
     { required: true, message: '请选择作业类型', trigger: 'change' }
+  ],
+  subject: [
+    { required: true, message: '请选择科目', trigger: 'change' }
   ],
   maxScore: [
     { required: true, message: '请输入满分分值', trigger: 'blur' },
@@ -620,7 +740,8 @@ const assignmentTypeOptions = [
   { label: '日常作业', value: AssignmentType.HOMEWORK },
   { label: '单元测试', value: AssignmentType.TEST },
   { label: '期中期末', value: AssignmentType.EXAM },
-  { label: '作文写作', value: AssignmentType.ESSAY }
+  { label: '作文写作', value: AssignmentType.ESSAY },
+  { label: '试卷', value: AssignmentType.PAPER }
 ]
 
 const classOptions = [
@@ -628,6 +749,18 @@ const classOptions = [
   { label: '一年级2班', value: 'class-1-2' },
   { label: '二年级1班', value: 'class-2-1' },
   { label: '二年级2班', value: 'class-2-2' }
+]
+
+const subjectOptions = [
+  { label: '语文', value: 'chinese' },
+  { label: '数学', value: 'math' },
+  { label: '英语', value: 'english' },
+  { label: '物理', value: 'physics' },
+  { label: '化学', value: 'chemistry' },
+  { label: '生物', value: 'biology' },
+  { label: '历史', value: 'history' },
+  { label: '地理', value: 'geography' },
+  { label: '政治', value: 'politics' }
 ]
 
 // 上传页面方法
@@ -641,10 +774,23 @@ async function createAssignment() {
     const assignment = await uploadStore.createAssignment(assignmentForm)
     if (assignment) {
       ElMessage.success('作业创建成功')
+      // 设置当前作业并显示上传方式选择界面
+      uploadStore.setCurrentAssignment(assignment)
+      showUploadMethodSelection.value = true
     }
   } catch (error) {
     console.error('创建作业失败:', error)
   }
+}
+
+function selectUploadMethod(method: 'manual' | 'scanner') {
+  uploadMethod.value = method
+  if (method === 'scanner') {
+    activeTab.value = 'scan'
+    activeScanTab.value = 'scanner'
+  }
+  // 隐藏上传方式选择界面
+  showUploadMethodSelection.value = false
 }
 
 function resetAssignment() {
@@ -652,6 +798,8 @@ function resetAssignment() {
   selectedFiles.value = []
   standardAnswerFiles.value = []
   uploadStore.clearUploadProgress()
+  uploadMethod.value = null
+  showUploadMethodSelection.value = false
 }
 
 function handleFilesChange(files: FileInfo[]) {
@@ -676,6 +824,11 @@ async function startUpload() {
   if (success) {
     selectedFiles.value = []
     fileUploaderRef.value?.clearFiles()
+    ElMessage.success('文件上传成功')
+    // 更新作业状态为已上传
+    await uploadStore.updateAssignmentStatus(currentAssignment.value.id, AssignmentStatus.UPLOADED)
+    // 上传成功后自动跳转到AI批改页面
+    router.push(`${ROUTES.GRADING}?id=${currentAssignment.value.id}`)
   }
 }
 
@@ -794,7 +947,8 @@ function getAssignmentTypeLabel(type: AssignmentType): string {
     [AssignmentType.HOMEWORK]: '日常作业',
     [AssignmentType.TEST]: '单元测试',
     [AssignmentType.EXAM]: '期中期末',
-    [AssignmentType.ESSAY]: '作文写作'
+    [AssignmentType.ESSAY]: '作文写作',
+    [AssignmentType.PAPER]: '试卷'
   }
   return typeMap[type] || type
 }
@@ -804,7 +958,8 @@ function getAssignmentTypeTag(type: AssignmentType): string {
     [AssignmentType.HOMEWORK]: 'info',
     [AssignmentType.TEST]: 'warning',
     [AssignmentType.EXAM]: 'danger',
-    [AssignmentType.ESSAY]: 'success'
+    [AssignmentType.ESSAY]: 'success',
+    [AssignmentType.PAPER]: 'primary'
   }
   return tagMap[type] || 'info'
 }
@@ -838,17 +993,39 @@ function confirmEdit(index: number) {
     text: result.text,
     time: new Date().toLocaleString()
   })
-  ElMessage.success('已将结果传递到抽取结果')
+  ElMessage.success('已将矫正后的结果保存到抽取结果')
+  // 自动切换到抽取结果标签页
+  activeScanTab.value = 'extracted'
 }
 
-// 处理文件选择
-function handleFileSelect(event: Event) {
-  const target = event.target as HTMLInputElement
-  if (target.files && target.files.length > 0) {
-    const files = Array.from(target.files)
-    scanSelectedFiles.value = files
-    ElMessage.success(`已选择 ${files.length} 个文件`)
+function sendToAiGrading(extractedResult: { text: string; time: string }) {
+  if (!currentAssignment.value) {
+    ElMessage.warning('请先创建作业')
+    return
   }
+  
+  // 创建批改结果对象
+  const gradingResult = {
+    id: `gr-${Date.now()}`,
+    assignmentId: currentAssignment.value.id,
+    studentId: `student-${Math.floor(Math.random() * 1000)}`,
+    score: 0,
+    maxScore: currentAssignment.value.maxScore,
+    feedback: '',
+    annotations: [],
+    gradedAt: new Date(),
+    gradedBy: 'ai' as const,
+    isModified: false,
+    files: [extractedResult.text]
+  }
+  
+  // 添加到批改结果中
+  gradingStore.addGradingResult(gradingResult)
+  ElMessage.success('已将结果发送到AI批改')
+  // 更新作业状态为已上传
+  uploadStore.updateAssignmentStatus(currentAssignment.value.id, AssignmentStatus.UPLOADED)
+  // 跳转到AI批改页面
+  router.push(`${ROUTES.GRADING}?id=${currentAssignment.value.id}`)
 }
 
 // 处理拖拽文件
@@ -856,7 +1033,6 @@ function handleDrop(event: DragEvent) {
   event.preventDefault()
   if (event.dataTransfer && event.dataTransfer.files.length > 0) {
     const files = Array.from(event.dataTransfer.files)
-    scanSelectedFiles.value = files
     ElMessage.success(`已拖拽 ${files.length} 个文件`)
   }
 }
@@ -866,51 +1042,78 @@ function handleDragOver(event: DragEvent) {
   event.preventDefault()
 }
 
-// 上传文件
-async function handleUploadClick() {
-  if (scanSelectedFiles.value.length === 0) {
-    ElMessage.warning('请先选择文件')
+// 扫描仪相关函数
+async function connectScanner() {
+  if (scannerConnected.value) {
+    // 断开连接
+    scannerConnected.value = false
+    ElMessage.info('扫描仪已断开连接')
     return
   }
+  
+  // 模拟连接过程
+  scannerConnected.value = true
+  scanStatus.value = 'connecting'
+  ElMessage.success('正在连接扫描仪...')
+  
+  // 模拟连接延迟
+  setTimeout(() => {
+    scannerConnected.value = true
+    scanStatus.value = 'idle'
+    ElMessage.success('扫描仪连接成功')
+  }, 1500)
+}
 
-  isUploading.value = true
+async function startScan() {
+  // 开始扫描的逻辑将在未来实现
+  if (!scannerConnected.value) {
+    ElMessage.warning('请先连接扫描仪')
+    return
+  }
+  
+  isScanning.value = true
+  scanStatus.value = 'scanning'
+  scanProgress.value = 0
+  ElMessage.success('开始扫描...')
+  
   try {
-    // 创建作业
-    const assignmentParams: CreateAssignmentParams = {
-      title: '扫描作业',
-      type: 'homework',
-      description: '通过扫描上传的作业',
-      maxScore: 100,
-      classId: 'default-class'
-    }
-
-    const assignment = await uploadStore.createAssignment(assignmentParams)
-    if (!assignment) {
-      throw new Error('创建作业失败')
-    }
-
-    // 上传文件
-    const success = await uploadStore.uploadFiles(assignment.id, scanSelectedFiles.value)
-    if (success) {
-      ElMessage.success('文件上传成功')
-      // 模拟识别结果
-      const fileNames = scanSelectedFiles.value.map(file => file.name)
-      // 清空已选择的文件
-      scanSelectedFiles.value = []
-      // 模拟识别结果
-      recognizedResults.value = fileNames.map((fileName, index) => ({
-        text: `这是 ${fileName} 的识别结果内容...`,
-        time: new Date().toLocaleString()
-      }))
-      // 切换到识别结果标签页
-      activeScanTab.value = 'recognized'
-    } else {
-      ElMessage.error('文件上传失败')
-    }
+    // 模拟扫描进度
+    const scanInterval = setInterval(() => {
+      scanProgress.value += Math.floor(Math.random() * 10) + 5
+      if (scanProgress.value >= 100) {
+        scanProgress.value = 100
+        clearInterval(scanInterval)
+        
+        // 模拟扫描完成
+        setTimeout(() => {
+          // 生成更真实的扫描结果
+          const sampleTexts = [
+            "人工智能是计算机科学的一个分支，它企图了解智能的实质，并生产出一种新的能以人类智能相似的方式做出反应的智能机器。",
+            "机器学习是人工智能的一个重要分支，它使计算机能够从数据中学习并做出预测或决策。",
+            "深度学习是机器学习的一个子集，它模仿人脑的神经网络结构来处理复杂的数据。",
+            "自然语言处理是人工智能领域中的一个重要方向，它致力于让计算机理解和生成人类语言。",
+            "计算机视觉是人工智能的一个分支，它使计算机能够识别和理解图像和视频内容。"
+          ]
+          
+          const randomText = sampleTexts[Math.floor(Math.random() * sampleTexts.length)]
+          const scanResult = {
+            text: `扫描结果内容${recognizedResults.value.length + 1}:\n\n${randomText}\n\n[扫描时间: ${new Date().toLocaleString()}]\n[页码: ${recognizedResults.value.length + 1}]\n[分辨率: 300 DPI]\n[色彩模式: 彩色]`,
+            time: new Date().toLocaleString()
+          }
+          
+          recognizedResults.value.push(scanResult)
+          isScanning.value = false
+          scanStatus.value = 'completed'
+          ElMessage.success('扫描完成，已自动跳转到识别结果页面进行矫正')
+          // 自动切换到识别结果标签页
+          activeScanTab.value = 'recognized'
+        }, 500)
+      }
+    }, 100)
   } catch (error) {
-    ElMessage.error('上传过程中出现错误: ' + (error as Error).message)
-  } finally {
-    isUploading.value = false
+    isScanning.value = false
+    scanStatus.value = 'error'
+    ElMessage.error('扫描过程中出现错误: ' + (error as Error).message)
   }
 }
 
@@ -999,6 +1202,46 @@ onMounted(() => {
 .el-form-item__label {
   font-weight: 500;
   color: #303133;
+}
+
+/* 上传方式选择样式 */
+.upload-method-selection {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 20px;
+}
+
+.upload-method-button {
+  flex: 1;
+  min-width: 200px;
+  height: auto;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: left;
+}
+
+.upload-method-button .el-icon {
+  font-size: 24px;
+  margin-right: 12px;
+}
+
+.method-text {
+  flex: 1;
+}
+
+.method-title {
+  font-size: 16px;
+  font-weight: 500;
+  color: #303133;
+  margin-bottom: 4px;
+}
+
+.method-desc {
+  font-size: 12px;
+  color: #909399;
 }
 
 .el-input,
@@ -1328,6 +1571,11 @@ onMounted(() => {
   border-radius: 4px;
 }
 
+.result-actions {
+  margin: 12px 0;
+  text-align: right;
+}
+
 .editable-result {
   margin: 12px 0;
 }
@@ -1382,6 +1630,73 @@ onMounted(() => {
   font-size: 14px;
   color: #c0c4cc;
   margin-top: 8px;
+}
+
+/* 扫描仪区域 */
+.scanner-container {
+  min-height: 500px;
+  height: calc(100% - 60px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+.scanner-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  color: #909399;
+}
+
+.scanner-placeholder .placeholder-icon {
+  font-size: 48px;
+  color: #c0c4cc;
+}
+
+.scanner-placeholder .hint {
+  font-size: 14px;
+  color: #c0c4cc;
+}
+
+.scanner-actions {
+  margin-top: 24px;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.scanner-info {
+  width: 80%;
+  margin-top: 30px;
+  text-align: left;
+}
+
+.scanner-info h4 {
+  margin: 10px 0;
+  color: #303133;
+}
+
+.info-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 8px 0;
+}
+
+.info-item span {
+  font-size: 14px;
+  color: #606266;
+}
+
+.scan-progress p {
+  margin: 10px 0;
+  color: #409eff;
+  font-weight: 500;
 }
 
 /* 主要区域 */
@@ -1441,6 +1756,29 @@ onMounted(() => {
     gap: 8px;
   }
 
+  .upload-method-selection {
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px;
+  }
+
+  .upload-method-button {
+    width: 100%;
+    margin: 0;
+  }
+
+  .upload-method-button .el-icon {
+    font-size: 20px;
+  }
+
+  .method-title {
+    font-size: 14px;
+  }
+
+  .method-desc {
+    font-size: 11px;
+  }
+
   .progress-actions {
     align-self: stretch;
     justify-content: center;
@@ -1497,6 +1835,31 @@ onMounted(() => {
   .preview-placeholder {
     min-height: 340px;
     height: calc(100% - 60px);
+  }
+
+  .scanner-container {
+    min-height: 400px;
+    height: calc(100% - 60px);
+  }
+
+  .scanner-actions {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .scanner-actions .el-button {
+    width: 100%;
+    margin: 0;
+  }
+
+  .scanner-info {
+    width: 100%;
+  }
+
+  .info-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
   }
 
   .upload-footer {

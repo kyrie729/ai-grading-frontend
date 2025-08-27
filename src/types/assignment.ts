@@ -8,7 +8,8 @@ export enum AssignmentType {
   TEST = 'test', 
   EXAM = 'exam',
   ESSAY = 'essay',
-  EXERCISE = 'exercise'
+  EXERCISE = 'exercise',
+  PAPER = 'paper'
 }
 
 // 作业状态枚举
@@ -46,6 +47,7 @@ export interface CreateAssignmentParams {
   description?: string
   maxScore: number
   classId: string
+  subject?: string
   deadline?: string
 }
 

@@ -21,6 +21,14 @@ import {
 // 是否使用模拟数据
 const USE_MOCK_DATA = import.meta.env.VITE_USE_MOCK_DATA === 'true' || import.meta.env.DEV
 
+// 存储通过扫描添加的批改结果
+let scannedGradingResults: GradingResult[] = []
+
+// 添加扫描的批改结果
+export const addScannedGradingResult = (result: GradingResult) => {
+  scannedGradingResults.push(result)
+}
+
 // 批改API接口
 export interface GradingAPI {
   // 开始批改
@@ -67,7 +75,9 @@ export const getGradingResults = async (assignmentId: string): Promise<GradingRe
   if (USE_MOCK_DATA) {
     // 模拟网络延迟
     await new Promise(resolve => setTimeout(resolve, 300))
-    return mockGradingResults
+    // 返回扫描的批改结果和模拟数据的组合
+    const assignmentResults = scannedGradingResults.filter(result => result.assignmentId === assignmentId)
+    return [...assignmentResults, ...mockGradingResults]
   }
   
   try {

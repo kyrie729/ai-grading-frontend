@@ -11,6 +11,11 @@
       </div>
       
       <div class="header-actions">
+        <el-button @click="goToUploadPage" class="ai-button small secondary">
+          <el-icon><Back /></el-icon>
+          返回上传
+        </el-button>
+        
         <el-button 
           v-if="!isGrading && selectedAssignment"
           @click="showStandardsDialog = true"
@@ -115,7 +120,7 @@
     </el-card>
 
     <!-- 批改结果区域 -->
-    <el-card v-if="selectedAssignment && gradingResults.length > 0" class="results-section custom-card" shadow="never">
+    <el-card v-if="selectedAssignment && filteredGradingResults.length > 0" class="results-section custom-card" shadow="never">
       <template #header>
         <div class="card-header">
           <span>批改结果</span>
@@ -143,7 +148,7 @@
         
         <!-- 结果列表 -->
         <DataTable
-          :data="gradingResults"
+          :data="filteredGradingResults"
           :columns="resultColumns"
           :loading="loading"
           @row-click="viewResult"
@@ -479,7 +484,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   VideoPlay as Play,
@@ -489,7 +494,8 @@ import {
   Edit,
   View,
   Plus,
-  Check
+  Check,
+  Back
 } from '@element-plus/icons-vue'
 
 import { ProgressBar, DataTable, ImageAnnotation } from '@/components'
@@ -528,6 +534,7 @@ import {
 const gradingStore = useGradingStore()
 const uploadStore = useUploadStore()
 const route = useRoute()
+const router = useRouter()
 const { 
   isMobile, 
   isTablet, 
@@ -586,9 +593,15 @@ const canStartGrading = computed(() => {
 })
 
 const gradingResults = computed(() => gradingStore.gradingResults)
+
+// 过滤出当前选中作业的批改结果
+const filteredGradingResults = computed(() => {
+  if (!selectedAssignment.value) return []
+  return gradingStore.gradingResults.filter(result => result.assignmentId === selectedAssignment.value.id)
+})
 const gradingProgress = computed(() => gradingStore.gradingProgress)
 const gradingStats = computed(() => {
-  const results = gradingResults.value
+  const results = filteredGradingResults.value
   if (results.length === 0) {
     return {
       totalStudents: 0,
@@ -651,9 +664,21 @@ const onAssignmentChange = async (assignmentId: string) => {
 const loadGradingData = async (assignmentId: string) => {
   loading.value = true
   try {
+    // 保存现有的批改结果
+    const existingResults = gradingStore.gradingResults.filter(result => result.assignmentId === assignmentId)
+    
     // 加载批改结果
     const results = await getGradingResults(assignmentId)
-    gradingStore.gradingResults = results
+    
+    // 合并现有结果和新加载的结果，避免重复
+    const mergedResults = [...existingResults]
+    results.forEach(result => {
+      if (!mergedResults.some(r => r.id === result.id)) {
+        mergedResults.push(result)
+      }
+    })
+    
+    gradingStore.gradingResults = mergedResults
 
     // 加载批改进度
     const progress = await getGradingProgress(assignmentId)
@@ -1012,6 +1037,11 @@ const formatTime = (date: Date | string | undefined) => {
   if (!date) return '未知'
   const d = new Date(date)
   return d.toLocaleString('zh-CN')
+}
+
+// 返回上传页面
+const goToUploadPage = () => {
+  router.push('/upload')
 }
 
 // 生命周期
