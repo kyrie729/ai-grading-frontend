@@ -247,7 +247,7 @@
         <el-card v-if="currentAssignment && uploadMethod === 'manual'" class="upload-section custom-card" shadow="never">
           <template #header>
             <div class="card-header">
-              <span>学生上传</span>
+              <span>手动上传</span>
               <div class="upload-header-actions">
                 <div class="upload-stats">
                   <el-tag v-if="selectedFiles.length > 0" type="info">
@@ -443,7 +443,7 @@
         <el-card class="main-section custom-card" shadow="never">
           <template #header>
             <div class="card-header">
-              <span>扫描与识别</span>
+              <span>扫描仪上传</span>
               <el-button @click="reselectUploadMethod" class="ai-button small secondary">
                 重新选择上传方式
               </el-button>
@@ -638,7 +638,7 @@
           <el-icon><Camera /></el-icon>
           <div class="method-text">
             <div class="method-title">扫描仪上传</div>
-            
+
           </div>
         </el-button>
       </div>
@@ -821,6 +821,9 @@ function selectUploadMethod(method: 'manual' | 'scanner') {
   if (method === 'scanner') {
     activeTab.value = 'scan'
     activeScanTab.value = 'scanner'
+  } else {
+    // 手动上传时切换到上传标签页
+    activeTab.value = 'upload'
   }
   // 隐藏上传方式选择界面
   showUploadMethodSelection.value = false
