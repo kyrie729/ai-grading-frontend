@@ -53,7 +53,7 @@
       <!-- 上传标签页 -->
       <el-tab-pane label="批量上传" name="upload">
         <!-- 创建作业表单 -->
-        <div v-if="!currentAssignment">
+        <div v-if="!currentAssignment || showUploadMethodSelection">
           <el-card class="assignment-config custom-card" shadow="never">
             <template #header>
               <div class="card-header">
@@ -884,7 +884,8 @@ async function createAssignment() {
       ElMessage.success('作业创建成功')
       // 设置当前作业并显示上传方式选择界面
       uploadStore.setCurrentAssignment(assignment)
-      showAssignmentForm.value = false
+      // 保持作业表单显示，作为对话框的背景
+      showAssignmentForm.value = true
       showUploadMethodSelection.value = true
     }
   } catch (error) {
