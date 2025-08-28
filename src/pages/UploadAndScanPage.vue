@@ -34,7 +34,22 @@
       </div>
     </div>
 
-    <el-tabs v-model="activeTab" class="main-tabs">
+    <!-- 创建作业按钮 -->
+    <div v-if="!showAssignmentForm && !currentAssignment" class="create-assignment-section">
+      <el-card class="custom-card" shadow="never">
+        <div class="create-assignment-content">
+          <el-button
+            @click="showAssignmentForm = true"
+            class="ai-button large"
+            size="large"
+          >
+            创建作业
+          </el-button>
+        </div>
+      </el-card>
+    </div>
+
+    <el-tabs v-if="showAssignmentForm || currentAssignment" v-model="activeTab" class="main-tabs">
       <!-- 上传标签页 -->
       <el-tab-pane label="批量上传" name="upload">
         <!-- 作业信息配置 -->
@@ -177,7 +192,7 @@
                   <el-icon><Upload /></el-icon>
                   <div class="method-text">
                     <div class="method-title">手动上传</div>
-                    <div class="method-desc">通过文件选择或拖拽上传学生作业</div>
+
                   </div>
                 </el-button>
 
@@ -190,7 +205,7 @@
                   <el-icon><Camera /></el-icon>
                   <div class="method-text">
                     <div class="method-title">扫描仪上传</div>
-                    <div class="method-desc">通过连接的扫描仪设备扫描上传</div>
+
                   </div>
                 </el-button>
               </div>
@@ -215,7 +230,7 @@
               <el-icon><Upload /></el-icon>
               <div class="method-text">
                 <div class="method-title">手动上传</div>
-                <div class="method-desc">通过文件选择或拖拽上传学生作业</div>
+
               </div>
             </el-button>
 
@@ -228,7 +243,7 @@
               <el-icon><Camera /></el-icon>
               <div class="method-text">
                 <div class="method-title">扫描仪上传</div>
-                <div class="method-desc">通过连接的扫描仪设备扫描上传</div>
+
               </div>
             </el-button>
           </div>
@@ -239,16 +254,21 @@
           <template #header>
             <div class="card-header">
               <span>学生上传</span>
-              <div class="upload-stats">
-                <el-tag v-if="selectedFiles.length > 0" type="info">
-                  已选择 {{ selectedFiles.length }} 个文件
-                </el-tag>
-                <el-tag v-if="uploadStore.completedUploads > 0" type="success">
-                  已上传 {{ uploadStore.completedUploads }} 个文件
-                </el-tag>
-                <el-tag v-if="uploadStore.failedUploads.length > 0" type="danger">
-                  失败 {{ uploadStore.failedUploads.length }} 个文件
-                </el-tag>
+              <div class="upload-header-actions">
+                <div class="upload-stats">
+                  <el-tag v-if="selectedFiles.length > 0" type="info">
+                    已选择 {{ selectedFiles.length }} 个文件
+                  </el-tag>
+                  <el-tag v-if="uploadStore.completedUploads > 0" type="success">
+                    已上传 {{ uploadStore.completedUploads }} 个文件
+                  </el-tag>
+                  <el-tag v-if="uploadStore.failedUploads.length > 0" type="danger">
+                    失败 {{ uploadStore.failedUploads.length }} 个文件
+                  </el-tag>
+                </div>
+                <el-button @click="showUploadMethodSelection = true" class="ai-button small secondary">
+                  重新选择上传方式
+                </el-button>
               </div>
             </div>
           </template>
@@ -346,60 +366,6 @@
           </div>
         </el-card>
 
-        <!-- 标准答案上传 -->
-        <el-card v-if="currentAssignment && uploadMethod === 'manual'" class="standard-answer-section custom-card" shadow="never">
-          <template #header>
-            <div class="card-header">
-              <span>标准答案上传</span>
-              <el-tag v-if="currentAssignment.standardAnswer" type="success" size="small">
-                已上传
-              </el-tag>
-            </div>
-          </template>
-
-          <div class="standard-answer-content">
-            <div v-if="!currentAssignment.standardAnswer" class="upload-standard">
-              <FileUploader
-                ref="standardAnswerUploaderRef"
-                v-model="standardAnswerFiles"
-                :multiple="false"
-                :accept="acceptedFileTypes"
-                :max-size="maxFileSize"
-                @change="handleStandardAnswerChange"
-              />
-              <div v-if="standardAnswerFiles.length > 0" class="standard-actions">
-                <el-button
-                  @click="uploadStandardAnswer"
-                  :loading="isUploadingStandard"
-                  class="ai-button"
-                >
-                  上传标准答案
-                </el-button>
-              </div>
-            </div>
-
-            <div v-else class="standard-answer-info">
-              <div class="answer-file-info">
-                <el-icon class="file-icon"><Document /></el-icon>
-                <div class="file-details">
-                  <div class="file-name">{{ currentAssignment.standardAnswer?.name || '' }}</div>
-                  <div class="file-meta">
-                    {{ formatFileSize(currentAssignment.standardAnswer?.size || 0) }}
-                  </div>
-                </div>
-              </div>
-              <div class="answer-actions">
-                <el-button size="small" @click="previewStandardAnswer" class="ai-button small secondary">
-                  预览
-                </el-button>
-                <el-button size="small" @click="replaceStandardAnswer" class="ai-button small secondary">
-                  重新上传
-                </el-button>
-              </div>
-            </div>
-          </div>
-        </el-card>
-
         <!-- 作业列表 -->
         <el-card class="assignment-list custom-card" shadow="never">
           <template #header>
@@ -484,6 +450,9 @@
           <template #header>
             <div class="card-header">
               <span>扫描与识别</span>
+              <el-button @click="showUploadMethodSelection = true" class="ai-button small secondary">
+                重新选择上传方式
+              </el-button>
             </div>
           </template>
           <el-tabs v-model="activeScanTab" class="scan-tabs">
@@ -642,6 +611,50 @@
         </el-card>
       </el-tab-pane>
     </el-tabs>
+
+    <!-- 上传方式选择弹窗 -->
+    <el-dialog
+      v-model="showUploadMethodSelection"
+      title="选择上传方式"
+      width="500px"
+      :close-on-click-modal="false"
+      :close-on-press-escape="false"
+    >
+      <div class="upload-method-selection-dialog">
+        <el-button
+          @click="selectUploadMethod('manual')"
+          type="primary"
+          class="upload-method-button large"
+          size="large"
+        >
+          <el-icon><Upload /></el-icon>
+          <div class="method-text">
+            <div class="method-title">手动上传</div>
+
+          </div>
+        </el-button>
+
+        <el-button
+          @click="selectUploadMethod('scanner')"
+          type="success"
+          class="upload-method-button large"
+          size="large"
+          style="margin-left: 16px;"
+        >
+          <el-icon><Camera /></el-icon>
+          <div class="method-text">
+            <div class="method-title">扫描仪上传</div>
+            
+          </div>
+        </el-button>
+      </div>
+
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button @click="resetAssignment">重新选择作业</el-button>
+        </div>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -692,12 +705,9 @@ const selectedScene = ref('print-handwritten')
 // 响应式数据
 const assignmentFormRef = ref<FormInstance>()
 const fileUploaderRef = ref()
-const standardAnswerUploaderRef = ref()
 
 // 上传页面相关数据
 const selectedFiles = ref<FileInfo[]>([])
-const standardAnswerFiles = ref<FileInfo[]>([])
-const isUploadingStandard = ref(false)
 
 // 识别结果和抽取结果
 const recognizedResults = ref<Array<{ text: string; time: string }>>([])
@@ -713,6 +723,7 @@ const scanStatus = ref('idle') // idle, scanning, completed, error
 // 流程控制数据
 const uploadMethod = ref<'manual' | 'scanner' | null>(null)
 const showUploadMethodSelection = ref(false)
+const showAssignmentForm = ref(false)
 
 // 作业表单
 const assignmentForm = reactive<CreateAssignmentParams>({
@@ -803,6 +814,7 @@ async function createAssignment() {
       ElMessage.success('作业创建成功')
       // 设置当前作业并显示上传方式选择界面
       uploadStore.setCurrentAssignment(assignment)
+      showAssignmentForm.value = false
       showUploadMethodSelection.value = true
     }
   } catch (error) {
@@ -827,6 +839,7 @@ function resetAssignment() {
   uploadStore.clearUploadProgress()
   uploadMethod.value = null
   showUploadMethodSelection.value = false
+  showAssignmentForm.value = false
 }
 
 function handleFilesChange(files: FileInfo[]) {
@@ -905,45 +918,6 @@ function getOverallProgressStatus() {
   if (uploadStore.hasActiveUploads) return 'active'
   if (uploadStore.completedUploads > 0) return 'success'
   return 'pending'
-}
-
-// 标准答案相关
-function handleStandardAnswerChange(files: FileInfo[]) {
-  standardAnswerFiles.value = files
-}
-
-async function uploadStandardAnswer() {
-  if (!currentAssignment.value || standardAnswerFiles.value.length === 0) return
-
-  try {
-    isUploadingStandard.value = true
-
-    // 获取实际的 File 对象
-    const file = standardAnswerUploaderRef.value?.getFiles()?.[0]?.file
-    if (!file) return
-
-    const success = await uploadStore.uploadStandardAnswer(currentAssignment.value.id, file)
-    if (success) {
-      standardAnswerFiles.value = []
-      standardAnswerUploaderRef.value?.clearFiles()
-    }
-  } finally {
-    isUploadingStandard.value = false
-  }
-}
-
-function previewStandardAnswer() {
-  if (currentAssignment.value?.standardAnswer) {
-    // 实现标准答案预览
-    ElMessage.info('预览功能开发中')
-  }
-}
-
-function replaceStandardAnswer() {
-  if (currentAssignment.value) {
-    currentAssignment.value.standardAnswer = undefined
-    standardAnswerFiles.value = []
-  }
 }
 
 // 作业管理
@@ -1090,7 +1064,7 @@ function sendToAiGrading(extractedResult: { text: string; time: string }) {
   // 添加到批改结果中
   gradingStore.addGradingResult(gradingResult)
   ElMessage.success('已将结果发送到AI批改')
-  
+
   // 更新作业文件数量
   if (currentAssignment.value) {
     // 创建模拟的文件信息
@@ -1099,14 +1073,14 @@ function sendToAiGrading(extractedResult: { text: string; time: string }) {
       size: extractedResult.text.length,
       type: 'text/plain'
     }
-    
+
     // 将文件添加到当前作业
     if (!currentAssignment.value.files) {
       currentAssignment.value.files = []
     }
     currentAssignment.value.files.push(fileInfo)
   }
-  
+
   // 更新作业状态为已上传
   uploadStore.updateAssignmentStatus(currentAssignment.value.id, AssignmentStatus.UPLOADED)
   // 跳转到AI批改页面
@@ -1228,7 +1202,7 @@ async function startScan() {
           recognizedResults.value.push(scanResult)
           isScanning.value = false
           scanStatus.value = 'completed'
-          
+
           // 更新当前作业的文件数量
           if (currentAssignment.value) {
             // 创建模拟的文件信息
@@ -1237,13 +1211,13 @@ async function startScan() {
               size: Math.floor(Math.random() * 1000000) + 100000,
               type: 'text/plain'
             }
-            
+
             // 将扫描的文件添加到当前作业
             if (!currentAssignment.value.files) {
               currentAssignment.value.files = []
             }
             currentAssignment.value.files.push(fileInfo)
-            
+
             // 更新上传进度
             const fileId = `scan-${Date.now()}-${recognizedResults.value.length}`
             uploadProgress.value[fileId] = {
@@ -1253,7 +1227,7 @@ async function startScan() {
               status: 'completed'
             }
           }
-          
+
           ElMessage.success('扫描完成，已自动跳转到识别结果页面进行矫正')
           // 自动切换到识别结果标签页
           activeScanTab.value = 'recognized'
@@ -1338,6 +1312,12 @@ onMounted(() => {
   color: #303133;
   border-top-left-radius: 12px;
   border-top-right-radius: 12px;
+}
+
+.upload-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
 }
 
 /* 表单样式 */
@@ -2052,6 +2032,42 @@ onMounted(() => {
   .logo-icon {
     width: 28px;
     height: 28px;
+  }
+}
+
+.create-assignment-section {
+  margin-bottom: 24px;
+}
+
+.create-assignment-content {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 200px;
+}
+
+.upload-method-selection-dialog {
+  display: flex;
+  gap: 16px;
+  padding: 20px;
+  justify-content: center;
+}
+
+.dialog-footer {
+  text-align: center;
+  padding: 20px 0;
+}
+
+@media (max-width: 768px) {
+  .upload-method-selection-dialog {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .upload-method-button {
+    width: 100%;
+    margin-left: 0 !important;
+    margin-bottom: 12px;
   }
 }
 </style>
