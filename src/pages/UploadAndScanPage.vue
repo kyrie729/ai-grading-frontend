@@ -603,6 +603,82 @@
             </el-tab-pane>
           </el-tabs>
         </el-card>
+        
+        <!-- 作业列表 -->
+        <el-card class="assignment-list custom-card" shadow="never">
+          <template #header>
+            <div class="card-header">
+              <span>历史上传</span>
+              <el-button @click="refreshAssignments" class="ai-button small secondary">
+                刷新
+              </el-button>
+            </div>
+          </template>
+
+          <el-table
+            :data="uploadStore.assignments"
+            style="width: 100%"
+            empty-text="暂无数据"
+            v-bind="getResponsiveTableConfig()"
+            class="custom-table"
+          >
+            <el-table-column prop="title" label="标题" :min-width="isMobile ? 120 : 150" />
+            <el-table-column v-if="!isMobile" prop="type" label="类型" width="100">
+              <template #default="{ row }">
+                <el-tag :type="getAssignmentTypeTag(row.type)" size="small">
+                  {{ getAssignmentTypeLabel(row.type) }}
+                </el-tag>
+              </template>
+            </el-table-column>
+            <el-table-column prop="status" label="状态" :width="isMobile ? 80 : 100">
+              <template #default="{ row }">
+                <el-tag :type="getAssignmentStatusTag(row.status)" size="small">
+                  {{ getAssignmentStatusLabel(row.status) }}
+                </el-tag>
+              </template>
+            </el-table-column>
+            <el-table-column v-if="!isMobile" prop="files" label="文件数量" width="100">
+              <template #default="{ row }">
+                {{ (row.files || []).length }}
+              </template>
+            </el-table-column>
+            <el-table-column v-if="!isMobile" prop="maxScore" label="满分" width="80" />
+            <el-table-column v-if="!isMobile" prop="createdAt" label="创建时间" width="180">
+              <template #default="{ row }">
+                {{ formatDate(row.createdAt) }}
+              </template>
+            </el-table-column>
+            <el-table-column label="操作" :width="isMobile ? 180 : 200" :fixed="isMobile ? false : 'right'">
+              <template #default="{ row }">
+                <div class="action-buttons-row">
+                  <el-button
+                    size="small"
+                    @click="selectAssignment(row)"
+                    class="ai-button small"
+                  >
+                    选择
+                  </el-button>
+                  <el-button
+                    v-if="!isMobile"
+                    size="small"
+                    @click="viewAssignment(row)"
+                    class="ai-button small secondary"
+                  >
+                    查看
+                  </el-button>
+                  <el-button
+                    size="small"
+                    @click="deleteAssignment(row)"
+                    :disabled="row.status === 'grading'"
+                    class="ai-button small"
+                  >
+                    删除
+                  </el-button>
+                </div>
+              </template>
+            </el-table-column>
+          </el-table>
+        </el-card>
       </el-tab-pane>
     </el-tabs>
 
@@ -645,7 +721,7 @@
 
       <template #footer>
         <div class="dialog-footer">
-          <el-button @click="resetAssignment">重新选择作业</el-button>
+          <el-button @click="reselectAssignment">重新选择作业</el-button>
         </div>
       </template>
     </el-dialog>
@@ -834,6 +910,36 @@ function reselectUploadMethod() {
   uploadMethod.value = null
   // 显示上传方式选择弹窗
   showUploadMethodSelection.value = true
+}
+
+async function reselectAssignment() {
+  // 如果有当前作业，先删除它
+  if (currentAssignment.value) {
+    try {
+      // 直接删除当前作业，不需要确认
+      await uploadStore.deleteAssignment(currentAssignment.value.id)
+    } catch (error) {
+      console.error('删除作业失败:', error)
+    }
+  }
+  
+  // 重置所有状态
+  uploadStore.setCurrentAssignment(null)
+  selectedFiles.value = []
+  uploadStore.clearUploadProgress()
+  uploadMethod.value = null
+  showUploadMethodSelection.value = false
+  // 清空表单
+  assignmentForm.title = ''
+  assignmentForm.type = AssignmentType.HOMEWORK
+  assignmentForm.description = ''
+  assignmentForm.maxScore = 100
+  assignmentForm.classId = ''
+  assignmentForm.subject = ''
+  // 显示作业表单
+  showAssignmentForm.value = true
+  // 切换到上传标签页
+  activeTab.value = 'upload'
 }
 
 function resetAssignment() {
