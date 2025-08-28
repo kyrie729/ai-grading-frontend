@@ -52,28 +52,21 @@
     <el-tabs v-if="showAssignmentForm || currentAssignment" v-model="activeTab" class="main-tabs">
       <!-- 上传标签页 -->
       <el-tab-pane label="批量上传" name="upload">
-        <!-- 作业信息配置 -->
-        <el-card class="assignment-config custom-card" shadow="never">
-          <template #header>
-            <div class="card-header">
-              <span>作业和试卷信息</span>
-              <el-button
-                v-if="currentAssignment"
-                @click="resetAssignment"
-                class="ai-button small secondary"
-              >
-                重新配置
-              </el-button>
-            </div>
-          </template>
+        <!-- 创建作业表单 -->
+        <div v-if="!currentAssignment">
+          <el-card class="assignment-config custom-card" shadow="never">
+            <template #header>
+              <div class="card-header">
+                <span>作业和试卷信息</span>
+              </div>
+            </template>
 
-          <el-form
-            ref="assignmentFormRef"
-            :model="assignmentForm"
-            :rules="assignmentRules"
-            label-width="100px"
-            :disabled="!!currentAssignment"
-          >
+            <el-form
+              ref="assignmentFormRef"
+              :model="assignmentForm"
+              :rules="assignmentRules"
+              label-width="100px"
+            >
             <el-row :gutter="getResponsiveGutter({ xs: 12, sm: 16, md: 20 })">
               <el-col :span="getResponsiveSpan({ xs: 24, sm: 12, md: 12 })">
                 <el-form-item label="标题" prop="title">
@@ -212,9 +205,10 @@
             </el-form-item>
           </el-form>
         </el-card>
+      </div>
 
         <!-- 上传方式选择 -->
-        <el-card v-if="showUploadMethodSelection && currentAssignment" class="upload-method-card custom-card" shadow="never">
+        <el-card v-if="showUploadMethodSelection" class="upload-method-card custom-card" shadow="never">
           <template #header>
             <div class="card-header">
               <span>选择上传方式</span>
@@ -266,7 +260,7 @@
                     失败 {{ uploadStore.failedUploads.length }} 个文件
                   </el-tag>
                 </div>
-                <el-button @click="showUploadMethodSelection = true" class="ai-button small secondary">
+                <el-button @click="reselectUploadMethod" class="ai-button small secondary">
                   重新选择上传方式
                 </el-button>
               </div>
@@ -450,7 +444,7 @@
           <template #header>
             <div class="card-header">
               <span>扫描与识别</span>
-              <el-button @click="showUploadMethodSelection = true" class="ai-button small secondary">
+              <el-button @click="reselectUploadMethod" class="ai-button small secondary">
                 重新选择上传方式
               </el-button>
             </div>
@@ -830,6 +824,13 @@ function selectUploadMethod(method: 'manual' | 'scanner') {
   }
   // 隐藏上传方式选择界面
   showUploadMethodSelection.value = false
+}
+
+function reselectUploadMethod() {
+  // 重置上传方式
+  uploadMethod.value = null
+  // 显示上传方式选择弹窗
+  showUploadMethodSelection.value = true
 }
 
 function resetAssignment() {
