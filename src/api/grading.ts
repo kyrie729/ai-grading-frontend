@@ -17,6 +17,7 @@ import {
   mockGradingProgress, 
   mockGradingStats 
 } from '@/mock/grading'
+import { useGradingStore } from '@/stores/grading'
 
 // 是否使用模拟数据
 const USE_MOCK_DATA = import.meta.env.VITE_USE_MOCK_DATA === 'true' || import.meta.env.DEV
@@ -75,9 +76,12 @@ export const getGradingResults = async (assignmentId: string): Promise<GradingRe
   if (USE_MOCK_DATA) {
     // 模拟网络延迟
     await new Promise(resolve => setTimeout(resolve, 300))
-    // 返回扫描的批改结果和模拟数据的组合
+    // 获取store中的批改结果
+    const gradingStore = useGradingStore()
+    const storeResults = gradingStore.gradingResults.filter(result => result.assignmentId === assignmentId)
+    // 返回扫描的批改结果、store中的结果和模拟数据的组合
     const assignmentResults = scannedGradingResults.filter(result => result.assignmentId === assignmentId)
-    return [...assignmentResults, ...mockGradingResults]
+    return [...assignmentResults, ...storeResults, ...mockGradingResults]
   }
   
   try {

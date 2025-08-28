@@ -236,6 +236,19 @@ export const useUploadStore = defineStore('upload', () => {
     }
   }
 
+  async function fetchAssignments() {
+    // 模拟从服务器获取作业列表
+    // 实际应用中这里应该调用API获取数据
+    try {
+      // 这里可以添加实际的API调用
+      // const response = await uploadApi.getAssignments()
+      // assignments.value = response.data
+    } catch (err) {
+      error.value = err instanceof Error ? err.message : '获取作业列表失败'
+      ElMessage.error(error.value)
+    }
+  }
+
   // 工具函数
   function generateId(): string {
     return Date.now().toString(36) + Math.random().toString(36).substr(2)
@@ -264,6 +277,7 @@ export const useUploadStore = defineStore('upload', () => {
     deleteAssignment,
     clearUploadProgress,
     setCurrentAssignment,
-    updateAssignmentStatus
+    updateAssignmentStatus,
+    fetchAssignments
   }
 })

@@ -1059,6 +1059,14 @@ onMounted(async () => {
     }
     await onAssignmentChange(selectedAssignmentId.value)
   }
+  
+  // 监听路由变化，确保在页面刷新或直接访问时能正确加载数据
+  watch(() => route.query.id, async (newId) => {
+    if (newId && typeof newId === 'string') {
+      selectedAssignmentId.value = newId
+      await onAssignmentChange(newId)
+    }
+  }, { immediate: true })
 })
 
 onUnmounted(() => {

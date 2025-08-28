@@ -165,11 +165,11 @@
                 创建作业和试卷
               </el-button>
             </el-form-item>
-            
+
             <!-- 上传方式选择 -->
             <el-form-item v-if="currentAssignment" label="上传方式">
               <div class="upload-method-selection">
-                <el-button 
+                <el-button
                   @click="selectUploadMethod('manual')"
                   :type="uploadMethod === 'manual' ? 'primary' : 'default'"
                   class="upload-method-button"
@@ -180,8 +180,8 @@
                     <div class="method-desc">通过文件选择或拖拽上传学生作业</div>
                   </div>
                 </el-button>
-                
-                <el-button 
+
+                <el-button
                   @click="selectUploadMethod('scanner')"
                   :type="uploadMethod === 'scanner' ? 'primary' : 'default'"
                   class="upload-method-button"
@@ -207,7 +207,7 @@
             </div>
           </template>
           <div class="upload-method-selection">
-            <el-button 
+            <el-button
               @click="selectUploadMethod('manual')"
               type="primary"
               class="upload-method-button large"
@@ -218,8 +218,8 @@
                 <div class="method-desc">通过文件选择或拖拽上传学生作业</div>
               </div>
             </el-button>
-            
-            <el-button 
+
+            <el-button
               @click="selectUploadMethod('scanner')"
               type="success"
               class="upload-method-button large"
@@ -494,30 +494,30 @@
                   <el-icon class="placeholder-icon"><Camera /></el-icon>
                   <p>扫描仪连接区域</p>
                   <p class="hint">请连接扫描仪设备以开始扫描</p>
-                  
+
                   <!-- 扫描状态信息 -->
                   <div v-if="scanStatus === 'scanning'" class="scan-progress">
-                    <el-progress 
-                      :percentage="scanProgress" 
-                      :show-text="true" 
+                    <el-progress
+                      :percentage="scanProgress"
+                      :show-text="true"
                       status="success"
                       style="width: 80%; margin: 20px 0;"
                     />
                     <p>正在扫描中... {{ scanProgress }}%</p>
                   </div>
-                  
+
                   <div class="scanner-actions">
-                    <el-button 
-                      type="primary" 
-                      class="ai-button large" 
+                    <el-button
+                      type="primary"
+                      class="ai-button large"
                       @click="connectScanner"
                       :loading="scanStatus === 'connecting'"
                     >
                       {{ scannerConnected ? '断开连接' : '连接扫描仪' }}
                     </el-button>
-                    <el-button 
-                      type="success" 
-                      class="ai-button large" 
+                    <el-button
+                      type="success"
+                      class="ai-button large"
                       @click="startScan"
                       :loading="isScanning"
                       :disabled="!scannerConnected || isScanning"
@@ -526,7 +526,7 @@
                       {{ isScanning ? '扫描中...' : '开始扫描' }}
                     </el-button>
                   </div>
-                  
+
                   <!-- 扫描统计信息 -->
                   <div v-if="scannerConnected" class="scanner-info">
                     <el-divider />
@@ -558,6 +558,20 @@
                 <p class="hint">请先上传文件并等待识别完成</p>
               </div>
               <div v-else class="result-content">
+                <!-- 一键提交按钮 -->
+                <div class="batch-submit-section">
+                  <el-button
+                    type="success"
+                    size="medium"
+                    @click="batchSubmitToExtracted"
+                    class="ai-button"
+                    :disabled="recognizedResults.length === 0"
+                  >
+                    一键提交
+                  </el-button>
+
+                </div>
+
                 <div v-for="(result, index) in recognizedResults" :key="index" class="result-item">
                   <h4>识别结果 {{ index + 1 }}</h4>
                   <el-input
@@ -592,6 +606,19 @@
                 <p class="hint">请先在"识别结果"中查看并编辑</p>
               </div>
               <div v-else class="result-content">
+                <!-- 一键提交到AI批改按钮 -->
+                <div class="batch-submit-section">
+                  <el-button
+                    type="success"
+                    size="medium"
+                    @click="batchSubmitToAiGrading"
+                    class="ai-button"
+                    :disabled="extractedResults.length === 0"
+                  >
+                    一键提交AI批改
+                  </el-button>
+                </div>
+
                 <div v-for="(result, index) in extractedResults" :key="index" class="result-item">
                   <h4>抽取结果 {{ index + 1 }}</h4>
                   <pre class="result-text">{{ result.text }}</pre>
@@ -599,9 +626,9 @@
                     <span>时间：{{ result.time }}</span>
                   </div>
                   <div class="result-actions">
-                    <el-button 
-                      type="primary" 
-                      size="small" 
+                    <el-button
+                      type="primary"
+                      size="small"
                       @click="sendToAiGrading(result)"
                       class="ai-button small"
                     >
@@ -827,6 +854,27 @@ async function startUpload() {
     ElMessage.success('文件上传成功')
     // 更新作业状态为已上传
     await uploadStore.updateAssignmentStatus(currentAssignment.value.id, AssignmentStatus.UPLOADED)
+
+    // 为每个上传的文件创建批改结果
+    files.forEach((file, index) => {
+      const gradingResult = {
+        id: `gr-${Date.now()}-${index}`,
+        assignmentId: currentAssignment.value!.id,
+        studentId: `student-${Math.floor(Math.random() * 1000)}`,
+        score: 0,
+        maxScore: currentAssignment.value!.maxScore,
+        feedback: '',
+        annotations: [],
+        gradedAt: new Date(),
+        gradedBy: 'ai' as const,
+        isModified: false,
+        files: [file.name]
+      }
+
+      // 添加到批改结果中
+      gradingStore.addGradingResult(gradingResult)
+    })
+
     // 上传成功后自动跳转到AI批改页面
     router.push(`${ROUTES.GRADING}?id=${currentAssignment.value.id}`)
   }
@@ -998,12 +1046,32 @@ function confirmEdit(index: number) {
   activeScanTab.value = 'extracted'
 }
 
+// 一键提交所有识别结果到抽取结果
+function batchSubmitToExtracted() {
+  if (recognizedResults.value.length === 0) {
+    ElMessage.warning('暂无识别结果可提交')
+    return
+  }
+
+  // 将所有识别结果添加到抽取结果中
+  recognizedResults.value.forEach(result => {
+    extractedResults.value.push({
+      text: result.text,
+      time: new Date().toLocaleString()
+    })
+  })
+
+  ElMessage.success(`已将 ${recognizedResults.value.length} 份识别结果提交到抽取结果`)
+  // 自动切换到抽取结果标签页
+  activeScanTab.value = 'extracted'
+}
+
 function sendToAiGrading(extractedResult: { text: string; time: string }) {
   if (!currentAssignment.value) {
     ElMessage.warning('请先创建作业')
     return
   }
-  
+
   // 创建批改结果对象
   const gradingResult = {
     id: `gr-${Date.now()}`,
@@ -1018,10 +1086,66 @@ function sendToAiGrading(extractedResult: { text: string; time: string }) {
     isModified: false,
     files: [extractedResult.text]
   }
-  
+
   // 添加到批改结果中
   gradingStore.addGradingResult(gradingResult)
   ElMessage.success('已将结果发送到AI批改')
+  
+  // 更新作业文件数量
+  if (currentAssignment.value) {
+    // 创建模拟的文件信息
+    const fileInfo = {
+      name: `抽取结果${Date.now()}.txt`,
+      size: extractedResult.text.length,
+      type: 'text/plain'
+    }
+    
+    // 将文件添加到当前作业
+    if (!currentAssignment.value.files) {
+      currentAssignment.value.files = []
+    }
+    currentAssignment.value.files.push(fileInfo)
+  }
+  
+  // 更新作业状态为已上传
+  uploadStore.updateAssignmentStatus(currentAssignment.value.id, AssignmentStatus.UPLOADED)
+  // 跳转到AI批改页面
+  router.push(`${ROUTES.GRADING}?id=${currentAssignment.value.id}`)
+}
+
+// 一键提交所有抽取结果到AI批改
+function batchSubmitToAiGrading() {
+  if (extractedResults.value.length === 0) {
+    ElMessage.warning('暂无抽取结果可提交')
+    return
+  }
+
+  if (!currentAssignment.value) {
+    ElMessage.warning('请先创建作业')
+    return
+  }
+
+  // 将所有抽取结果提交到AI批改
+  extractedResults.value.forEach((result, index) => {
+    const gradingResult = {
+      id: `gr-${Date.now()}-${index}`,
+      assignmentId: currentAssignment.value!.id,
+      studentId: `student-${Math.floor(Math.random() * 1000)}`,
+      score: 0,
+      maxScore: currentAssignment.value!.maxScore,
+      feedback: '',
+      annotations: [],
+      gradedAt: new Date(),
+      gradedBy: 'ai' as const,
+      isModified: false,
+      files: [result.text]
+    }
+
+    // 添加到批改结果中
+    gradingStore.addGradingResult(gradingResult)
+  })
+
+  ElMessage.success(`已将 ${extractedResults.value.length} 份抽取结果提交到AI批改`)
   // 更新作业状态为已上传
   uploadStore.updateAssignmentStatus(currentAssignment.value.id, AssignmentStatus.UPLOADED)
   // 跳转到AI批改页面
@@ -1050,12 +1174,12 @@ async function connectScanner() {
     ElMessage.info('扫描仪已断开连接')
     return
   }
-  
+
   // 模拟连接过程
   scannerConnected.value = true
   scanStatus.value = 'connecting'
   ElMessage.success('正在连接扫描仪...')
-  
+
   // 模拟连接延迟
   setTimeout(() => {
     scannerConnected.value = true
@@ -1070,12 +1194,12 @@ async function startScan() {
     ElMessage.warning('请先连接扫描仪')
     return
   }
-  
+
   isScanning.value = true
   scanStatus.value = 'scanning'
   scanProgress.value = 0
   ElMessage.success('开始扫描...')
-  
+
   try {
     // 模拟扫描进度
     const scanInterval = setInterval(() => {
@@ -1083,7 +1207,7 @@ async function startScan() {
       if (scanProgress.value >= 100) {
         scanProgress.value = 100
         clearInterval(scanInterval)
-        
+
         // 模拟扫描完成
         setTimeout(() => {
           // 生成更真实的扫描结果
@@ -1094,16 +1218,42 @@ async function startScan() {
             "自然语言处理是人工智能领域中的一个重要方向，它致力于让计算机理解和生成人类语言。",
             "计算机视觉是人工智能的一个分支，它使计算机能够识别和理解图像和视频内容。"
           ]
-          
+
           const randomText = sampleTexts[Math.floor(Math.random() * sampleTexts.length)]
           const scanResult = {
             text: `扫描结果内容${recognizedResults.value.length + 1}:\n\n${randomText}\n\n[扫描时间: ${new Date().toLocaleString()}]\n[页码: ${recognizedResults.value.length + 1}]\n[分辨率: 300 DPI]\n[色彩模式: 彩色]`,
             time: new Date().toLocaleString()
           }
-          
+
           recognizedResults.value.push(scanResult)
           isScanning.value = false
           scanStatus.value = 'completed'
+          
+          // 更新当前作业的文件数量
+          if (currentAssignment.value) {
+            // 创建模拟的文件信息
+            const fileInfo = {
+              name: `扫描文档${recognizedResults.value.length}.txt`,
+              size: Math.floor(Math.random() * 1000000) + 100000,
+              type: 'text/plain'
+            }
+            
+            // 将扫描的文件添加到当前作业
+            if (!currentAssignment.value.files) {
+              currentAssignment.value.files = []
+            }
+            currentAssignment.value.files.push(fileInfo)
+            
+            // 更新上传进度
+            const fileId = `scan-${Date.now()}-${recognizedResults.value.length}`
+            uploadProgress.value[fileId] = {
+              fileId,
+              fileName: fileInfo.name,
+              progress: 100,
+              status: 'completed'
+            }
+          }
+          
           ElMessage.success('扫描完成，已自动跳转到识别结果页面进行矫正')
           // 自动切换到识别结果标签页
           activeScanTab.value = 'recognized'
@@ -1552,6 +1702,19 @@ onMounted(() => {
   overflow-y: auto;
 }
 
+.batch-submit-section {
+  text-align: center;
+  padding: 20px 0;
+  margin-bottom: 20px;
+  border-bottom: 1px solid #e4e7ed;
+}
+
+.batch-submit-section .hint {
+  margin-top: 8px;
+  font-size: 12px;
+  color: #909399;
+}
+
 .result-item {
   margin-bottom: 20px;
   padding: 16px;
@@ -1830,6 +1993,11 @@ onMounted(() => {
   .result-content {
     min-height: 340px;
     height: calc(100% - 60px);
+  }
+
+  .batch-submit-section {
+    padding: 16px 0;
+    margin-bottom: 16px;
   }
 
   .preview-placeholder {
