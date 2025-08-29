@@ -246,6 +246,7 @@ const expandedErrorId = ref('')
 const loadingSimilar = ref(false)
 const generatingSimilar = ref(false)
 const similarQuestions = ref<SimilarQuestion[]>([])
+const allSimilarQuestions = ref<SimilarQuestion[]>([]) // 存储所有相似题的数组
 
 // 计算属性
 const loading = computed(() => errorQuestionStore.loading)
@@ -292,6 +293,11 @@ const showSimilarQuestions = async (error: ErrorQuestion) => {
   await errorQuestionStore.fetchSimilarQuestions(error.questionId)
   similarQuestions.value = errorQuestionStore.getSimilarQuestions(error.questionId)
   
+  // 更新所有相似题数组，避免重复添加
+  const existingIds = allSimilarQuestions.value.map(q => q.id)
+  const newSimilar = similarQuestions.value.filter(q => !existingIds.includes(q.id))
+  allSimilarQuestions.value = [...allSimilarQuestions.value, ...newSimilar]
+  
   loadingSimilar.value = false
 }
 
@@ -300,6 +306,11 @@ const generateSimilar = async (questionId: string) => {
   
   await errorQuestionStore.generateSimilarQuestionsForError(questionId)
   similarQuestions.value = errorQuestionStore.getSimilarQuestions(questionId)
+  
+  // 更新所有相似题数组，避免重复添加
+  const existingIds = allSimilarQuestions.value.map(q => q.id)
+  const newSimilar = similarQuestions.value.filter(q => !existingIds.includes(q.id))
+  allSimilarQuestions.value = [...allSimilarQuestions.value, ...newSimilar]
   
   generatingSimilar.value = false
 }
@@ -322,19 +333,31 @@ const handleExport = async (format: 'pdf' | 'word') => {
   try {
     ElMessage.info('正在生成文件...')
     
-    // 获取所有相似题目数据
-    const allSimilarQuestions = similarQuestions.value
+    // 如果还没有获取过所有相似题，则先获取
+    if (allSimilarQuestions.value.length === 0) {
+      ElMessage.info('正在收集所有相似题目...')
+      
+      // 获取所有错题的相似题
+      for (const error of filteredErrors.value) {
+        await errorQuestionStore.fetchSimilarQuestions(error.questionId)
+        const similar = errorQuestionStore.getSimilarQuestions(error.questionId)
+        allSimilarQuestions.value = [...allSimilarQuestions.value, ...similar]
+      }
+    }
     
-    if (allSimilarQuestions.length === 0) {
+    // 获取所有相似题目数据
+    const exportSimilarQuestions = allSimilarQuestions.value
+    
+    if (exportSimilarQuestions.length === 0) {
       ElMessage.warning('暂无相似题目可导出')
       return
     }
     
     let blob: Blob
     if (format === 'pdf') {
-      blob = await ErrorBookExportService.generateSimilarQuestionsPDF(allSimilarQuestions)
+      blob = await ErrorBookExportService.generateSimilarQuestionsPDF(exportSimilarQuestions)
     } else {
-      blob = await ErrorBookExportService.generateSimilarQuestionsWord(allSimilarQuestions)
+      blob = await ErrorBookExportService.generateSimilarQuestionsWord(exportSimilarQuestions)
     }
     
     const filename = ErrorBookExportService.generateFilename('similar-questions', format)
