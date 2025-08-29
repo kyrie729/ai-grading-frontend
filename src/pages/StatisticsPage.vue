@@ -1,8 +1,10 @@
 <template>
   <div class="statistics-page">
-    <!-- 作业统计 -->
-    <div class="section">
-      <h2 class="section-title">作业统计</h2>
+    <!-- 父级容器 -->
+    <div class="parent-container">
+      <!-- 作业统计 -->
+      <div class="section">
+        <h2 class="section-title">作业统计</h2>
 
       <!-- 筛选区域 -->
       <div class="filter-container">
@@ -94,6 +96,7 @@
       </el-table>
     </div>
   </div>
+</div>
 </template>
 
 <script setup lang="ts">
@@ -148,6 +151,14 @@ const viewDetail = (row: any) => {
   max-width: 1200px;
   margin: 0 auto;
   background-color: #f5f7fa;
+}
+
+.parent-container {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+  padding: 20px;
+  margin-bottom: 20px;
 }
 
 .section {
