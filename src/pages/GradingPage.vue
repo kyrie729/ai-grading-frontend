@@ -388,41 +388,63 @@
       
       <template #footer>
         <div class="dialog-footer">
-          <el-button @click="showResultDialog = false" class="ai-button small secondary">
-            关闭
-          </el-button>
-          <el-button 
-            v-if="!isEditMode" 
-            @click="regradeResult(currentResult!)" 
-            class="ai-button small secondary"
-            :loading="regrading"
-          >
-            <el-icon><Refresh /></el-icon>
-            重新批改
-          </el-button>
-          <el-button 
-            v-if="!isEditMode" 
-            @click="toggleEditMode" 
-            class="ai-button small"
-          >
-            <el-icon><Edit /></el-icon>
-            编辑结果
-          </el-button>
-          <el-button 
-            v-if="isEditMode" 
-            @click="toggleEditMode" 
-            class="ai-button small secondary"
-          >
-            取消
-          </el-button>
-          <el-button 
-            v-if="isEditMode" 
-            @click="saveResultChanges" 
-            class="ai-button small"
-          >
-            <el-icon><Check /></el-icon>
-            保存修改
-          </el-button>
+          <div class="navigation-buttons" v-if="filteredGradingResults.length > 1">
+            <el-button 
+              @click="goToPreviousResult" 
+              :disabled="currentResultIndex <= 0"
+              class="ai-button small secondary"
+            >
+              上一页
+            </el-button>
+            <span class="page-info">
+              {{ currentResultIndex + 1 }} / {{ filteredGradingResults.length }}
+            </span>
+            <el-button 
+              @click="goToNextResult" 
+              :disabled="currentResultIndex >= filteredGradingResults.length - 1"
+              class="ai-button small secondary"
+            >
+              下一页
+            </el-button>
+          </div>
+          
+          <div class="action-buttons">
+            <el-button @click="showResultDialog = false" class="ai-button small secondary">
+              关闭
+            </el-button>
+            <el-button 
+              v-if="!isEditMode" 
+              @click="regradeResult(currentResult!)" 
+              class="ai-button small secondary"
+              :loading="regrading"
+            >
+              <el-icon><Refresh /></el-icon>
+              重新批改
+            </el-button>
+            <el-button 
+              v-if="!isEditMode" 
+              @click="toggleEditMode" 
+              class="ai-button small"
+            >
+              <el-icon><Edit /></el-icon>
+              编辑结果
+            </el-button>
+            <el-button 
+              v-if="isEditMode" 
+              @click="toggleEditMode" 
+              class="ai-button small secondary"
+            >
+              取消
+            </el-button>
+            <el-button 
+              v-if="isEditMode" 
+              @click="saveResultChanges" 
+              class="ai-button small"
+            >
+              <el-icon><Check /></el-icon>
+              保存修改
+            </el-button>
+          </div>
         </div>
       </template>
     </el-dialog>
@@ -598,6 +620,12 @@ const gradingResults = computed(() => gradingStore.gradingResults)
 const filteredGradingResults = computed(() => {
   if (!selectedAssignment.value) return []
   return gradingStore.gradingResults.filter(result => result.assignmentId === selectedAssignment.value.id)
+})
+
+// 当前结果在过滤结果中的索引
+const currentResultIndex = computed(() => {
+  if (!currentResult.value) return -1
+  return filteredGradingResults.value.findIndex(result => result.id === currentResult.value?.id)
 })
 const gradingProgress = computed(() => gradingStore.gradingProgress)
 const gradingStats = computed(() => {
@@ -793,6 +821,28 @@ const editResult = (result: GradingResult) => {
   editingResult.value = { ...result }
   isEditMode.value = true
   showResultDialog.value = true
+}
+
+// 导航到上一个结果
+const goToPreviousResult = () => {
+  if (!currentResult.value || filteredGradingResults.value.length <= 1) return
+  
+  const currentIndex = currentResultIndex.value
+  if (currentIndex > 0) {
+    const previousResult = filteredGradingResults.value[currentIndex - 1]
+    viewResult(previousResult)
+  }
+}
+
+// 导航到下一个结果
+const goToNextResult = () => {
+  if (!currentResult.value || filteredGradingResults.value.length <= 1) return
+  
+  const currentIndex = currentResultIndex.value
+  if (currentIndex < filteredGradingResults.value.length - 1) {
+    const nextResult = filteredGradingResults.value[currentIndex + 1]
+    viewResult(nextResult)
+  }
 }
 
 const toggleEditMode = () => {
@@ -1492,7 +1542,25 @@ watch(() => uploadStore.assignments, (newAssignments) => {
 
 .dialog-footer {
   display: flex;
-  justify-content: flex-end;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.navigation-buttons {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.page-info {
+  font-size: 14px;
+  color: #606266;
+  white-space: nowrap;
+}
+
+.action-buttons {
+  display: flex;
   gap: 12px;
 }
 
@@ -1622,6 +1690,11 @@ watch(() => uploadStore.assignments, (newAssignments) => {
   
   .dialog-footer .el-button {
     width: 100%;
+  }
+  
+  .navigation-buttons {
+    width: 100%;
+    justify-content: center;
   }
 }
 
