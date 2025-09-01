@@ -1,9 +1,7 @@
 <template>
   <div class="upload-and-scan-page">
-
-
-    <!-- 创建作业按钮 -->
-    <div v-if="!showAssignmentForm && !currentAssignment" class="create-assignment-section">
+    <!-- 创建作业按钮界面 -->
+    <div v-if="!currentAssignment && !showAssignmentForm" class="create-assignment-section">
       <el-card class="custom-card" shadow="never">
         <div class="create-assignment-header">
           <h1>基于智能体的智慧学习系统</h1>
@@ -39,712 +37,715 @@
       </el-card>
     </div>
 
-    <el-tabs v-if="showAssignmentForm || currentAssignment" v-model="activeTab" class="main-tabs">
-      <!-- 上传标签页 -->
-      <el-tab-pane label="批量上传" name="upload">
-        <!-- 创建作业表单 -->
-        <div v-if="!currentAssignment || showUploadMethodSelection">
-          <el-card class="assignment-config custom-card" shadow="never">
-            <template #header>
-              <div class="card-header">
-                <span>作业和试卷信息</span>
+    <!-- 创建作业表单界面 -->
+    <div v-else-if="showAssignmentForm && !currentAssignment">
+      <el-card class="assignment-config custom-card" shadow="never">
+        <template #header>
+          <div class="card-header">
+            <span>作业和试卷信息</span>
+          </div>
+        </template>
+
+        <el-form
+          ref="assignmentFormRef"
+          :model="assignmentForm"
+          :rules="assignmentRules"
+          label-width="100px"
+        >
+          <el-row :gutter="getResponsiveGutter({ xs: 12, sm: 16, md: 20 })">
+            <el-col :span="getResponsiveSpan({ xs: 24, sm: 12, md: 12 })">
+              <el-form-item label="标题" prop="title">
+                <el-input
+                  v-model="assignmentForm.title"
+                  placeholder="请输入作业或试卷标题"
+                  maxlength="50"
+                  show-word-limit
+                  :size="isMobile ? 'small' : 'default'"
+                />
+              </el-form-item>
+            </el-col>
+            <el-col :span="getResponsiveSpan({ xs: 24, sm: 12, md: 12 })">
+              <el-form-item label="类型" prop="type">
+                <el-select
+                  v-model="assignmentForm.type"
+                  placeholder="请选择作业或试卷类型"
+                  style="width: 100%"
+                  :size="isMobile ? 'small' : 'default'"
+                >
+                  <el-option
+                    v-for="option in assignmentTypeOptions"
+                    :key="option.value"
+                    :label="option.label"
+                    :value="option.value"
+                  />
+                </el-select>
+              </el-form-item>
+            </el-col>
+          </el-row>
+
+          <el-row :gutter="getResponsiveGutter({ xs: 12, sm: 16, md: 20 })">
+            <el-col :span="getResponsiveSpan({ xs: 24, sm: 12, md: 12 })">
+              <el-form-item label="科目" prop="subject">
+                <el-select
+                  v-model="assignmentForm.subject"
+                  placeholder="请选择科目"
+                  style="width: 100%"
+                  :size="isMobile ? 'small' : 'default'"
+                >
+                  <el-option
+                    v-for="option in subjectOptions"
+                    :key="option.value"
+                    :label="option.label"
+                    :value="option.value"
+                  />
+                </el-select>
+              </el-form-item>
+            </el-col>
+          </el-row>
+
+          <el-row :gutter="getResponsiveGutter({ xs: 12, sm: 16, md: 20 })">
+            <el-col :span="getResponsiveSpan({ xs: 24, sm: 12, md: 12 })">
+              <el-form-item label="满分分值" prop="maxScore">
+                <el-input-number
+                  v-model="assignmentForm.maxScore"
+                  :min="1"
+                  :max="1000"
+                  placeholder="请输入满分分值"
+                  style="width: 100%"
+                  :size="isMobile ? 'small' : 'default'"
+                />
+              </el-form-item>
+            </el-col>
+            <el-col :span="getResponsiveSpan({ xs: 24, sm: 12, md: 12 })">
+              <el-form-item label="班级" prop="classId">
+                <el-select
+                  v-model="assignmentForm.classId"
+                  placeholder="请选择班级"
+                  style="width: 100%"
+                  :size="isMobile ? 'small' : 'default'"
+                >
+                  <el-option
+                    v-for="option in classOptions"
+                    :key="option.value"
+                    :label="option.label"
+                    :value="option.value"
+                  />
+                </el-select>
+              </el-form-item>
+            </el-col>
+          </el-row>
+
+          <el-form-item label="描述">
+            <el-input
+              v-model="assignmentForm.description"
+              type="textarea"
+              :rows="isMobile ? 2 : 3"
+              placeholder="请输入描述（可选）"
+              maxlength="200"
+              show-word-limit
+              :size="isMobile ? 'small' : 'default'"
+            />
+          </el-form-item>
+
+          <el-form-item>
+            <el-button
+              @click="createAssignment"
+              :loading="uploadStore.isLoading"
+              :size="isMobile ? 'small' : 'default'"
+              :style="{ width: isMobile ? '100%' : 'auto' }"
+              class="ai-button"
+            >
+              创建作业和试卷
+            </el-button>
+            <el-button
+              @click="showAssignmentForm = false"
+              :size="isMobile ? 'small' : 'default'"
+              :style="{ width: isMobile ? '100%' : 'auto', marginLeft: '10px' }"
+              class="ai-button secondary"
+            >
+              返回
+            </el-button>
+          </el-form-item>
+        </el-form>
+      </el-card>
+    </div>
+
+    <!-- 上传方式选择界面 -->
+    <div v-else-if="currentAssignment && !uploadMethod">
+      <el-card class="upload-method-card custom-card" shadow="never">
+        <template #header>
+          <div class="card-header">
+            <span>选择上传方式</span>
+            <el-tag type="info" size="small">作业: {{ currentAssignment.title }}</el-tag>
+          </div>
+        </template>
+        <div class="upload-method-selection">
+          <el-button
+            @click="selectUploadMethod('manual')"
+            type="primary"
+            class="upload-method-button large"
+          >
+            <el-icon><Upload /></el-icon>
+            <div class="method-text">
+              <div class="method-title">手动上传</div>
+            </div>
+          </el-button>
+
+          <el-button
+            @click="selectUploadMethod('scanner')"
+            type="success"
+            class="upload-method-button large"
+            style="margin-left: 16px;"
+          >
+            <el-icon><Camera /></el-icon>
+            <div class="method-text">
+              <div class="method-title">扫描仪上传</div>
+            </div>
+          </el-button>
+        </div>
+
+        <div style="text-align: center; margin-top: 20px;">
+          <el-button @click="resetAssignment" class="ai-button small secondary">
+            重新选择作业
+          </el-button>
+        </div>
+      </el-card>
+
+      <!-- 历史上传列表 -->
+      <el-card class="assignment-list custom-card" shadow="never">
+        <template #header>
+          <div class="card-header">
+            <span>历史上传</span>
+            <el-button @click="refreshAssignments" class="ai-button small secondary">
+              刷新
+            </el-button>
+          </div>
+        </template>
+
+        <el-table
+          :data="uploadStore.assignments"
+          style="width: 100%"
+          empty-text="暂无数据"
+          v-bind="getResponsiveTableConfig()"
+          class="custom-table"
+        >
+          <el-table-column prop="title" label="标题" :min-width="isMobile ? 120 : 150" />
+          <el-table-column v-if="!isMobile" prop="type" label="类型" width="100">
+            <template #default="{ row }">
+              <el-tag :type="getAssignmentTypeTag(row.type)" size="small">
+                {{ getAssignmentTypeLabel(row.type) }}
+              </el-tag>
+            </template>
+          </el-table-column>
+          <el-table-column prop="status" label="状态" :width="isMobile ? 80 : 100">
+            <template #default="{ row }">
+              <el-tag :type="getAssignmentStatusTag(row.status)" size="small">
+                {{ getAssignmentStatusLabel(row.status) }}
+              </el-tag>
+            </template>
+          </el-table-column>
+          <el-table-column v-if="!isMobile" prop="files" label="文件数量" width="100">
+            <template #default="{ row }">
+              {{ (row.files || []).length }}
+            </template>
+          </el-table-column>
+          <el-table-column v-if="!isMobile" prop="maxScore" label="满分" width="80" />
+          <el-table-column v-if="!isMobile" prop="createdAt" label="创建时间" width="180">
+            <template #default="{ row }">
+              {{ formatDate(row.createdAt) }}
+            </template>
+          </el-table-column>
+          <el-table-column label="操作" :width="isMobile ? 180 : 200" :fixed="isMobile ? false : 'right'">
+            <template #default="{ row }">
+              <div class="action-buttons-row">
+                <el-button
+                  size="small"
+                  @click="selectAssignment(row)"
+                  class="ai-button small"
+                >
+                  选择
+                </el-button>
+                <el-button
+                  v-if="!isMobile"
+                  size="small"
+                  @click="viewAssignment(row)"
+                  class="ai-button small secondary"
+                >
+                  查看
+                </el-button>
+                <el-button
+                  size="small"
+                  @click="deleteAssignment(row)"
+                  :disabled="row.status === 'grading'"
+                  class="ai-button small"
+                >
+                  删除
+                </el-button>
               </div>
             </template>
+          </el-table-column>
+        </el-table>
+      </el-card>
+    </div>
 
-            <el-form
-              ref="assignmentFormRef"
-              :model="assignmentForm"
-              :rules="assignmentRules"
-              label-width="100px"
-            >
-            <el-row :gutter="getResponsiveGutter({ xs: 12, sm: 16, md: 20 })">
-              <el-col :span="getResponsiveSpan({ xs: 24, sm: 12, md: 12 })">
-                <el-form-item label="标题" prop="title">
-                  <el-input
-                    v-model="assignmentForm.title"
-                    placeholder="请输入作业或试卷标题"
-                    maxlength="50"
-                    show-word-limit
-                    :size="isMobile ? 'small' : 'default'"
-                  />
-                </el-form-item>
-              </el-col>
-              <el-col :span="getResponsiveSpan({ xs: 24, sm: 12, md: 12 })">
-                <el-form-item label="类型" prop="type">
-                  <el-select
-                    v-model="assignmentForm.type"
-                    placeholder="请选择作业或试卷类型"
-                    style="width: 100%"
-                    :size="isMobile ? 'small' : 'default'"
-                  >
-                    <el-option
-                      v-for="option in assignmentTypeOptions"
-                      :key="option.value"
-                      :label="option.label"
-                      :value="option.value"
-                    />
-                  </el-select>
-                </el-form-item>
-              </el-col>
-            </el-row>
-
-            <el-row :gutter="getResponsiveGutter({ xs: 12, sm: 16, md: 20 })">
-              <el-col :span="getResponsiveSpan({ xs: 24, sm: 12, md: 12 })">
-                <el-form-item label="科目" prop="subject">
-                  <el-select
-                    v-model="assignmentForm.subject"
-                    placeholder="请选择科目"
-                    style="width: 100%"
-                    :size="isMobile ? 'small' : 'default'"
-                  >
-                    <el-option
-                      v-for="option in subjectOptions"
-                      :key="option.value"
-                      :label="option.label"
-                      :value="option.value"
-                    />
-                  </el-select>
-                </el-form-item>
-              </el-col>
-            </el-row>
-
-            <el-row :gutter="getResponsiveGutter({ xs: 12, sm: 16, md: 20 })">
-              <el-col :span="getResponsiveSpan({ xs: 24, sm: 12, md: 12 })">
-                <el-form-item label="满分分值" prop="maxScore">
-                  <el-input-number
-                    v-model="assignmentForm.maxScore"
-                    :min="1"
-                    :max="1000"
-                    placeholder="请输入满分分值"
-                    style="width: 100%"
-                    :size="isMobile ? 'small' : 'default'"
-                  />
-                </el-form-item>
-              </el-col>
-              <el-col :span="getResponsiveSpan({ xs: 24, sm: 12, md: 12 })">
-                <el-form-item label="班级" prop="classId">
-                  <el-select
-                    v-model="assignmentForm.classId"
-                    placeholder="请选择班级"
-                    style="width: 100%"
-                    :size="isMobile ? 'small' : 'default'"
-                  >
-                    <el-option
-                      v-for="option in classOptions"
-                      :key="option.value"
-                      :label="option.label"
-                      :value="option.value"
-                    />
-                  </el-select>
-                </el-form-item>
-              </el-col>
-            </el-row>
-
-            <el-form-item label="描述">
-              <el-input
-                v-model="assignmentForm.description"
-                type="textarea"
-                :rows="isMobile ? 2 : 3"
-                placeholder="请输入描述（可选）"
-                maxlength="200"
-                show-word-limit
-                :size="isMobile ? 'small' : 'default'"
-              />
-            </el-form-item>
-
-            <el-form-item v-if="!currentAssignment">
-              <el-button
-                @click="createAssignment"
-                :loading="uploadStore.isLoading"
-                :size="isMobile ? 'small' : 'default'"
-                :style="{ width: isMobile ? '100%' : 'auto' }"
-                class="ai-button"
-              >
-                创建作业和试卷
-              </el-button>
-              <el-button
-                @click="showAssignmentForm = false"
-                :size="isMobile ? 'small' : 'default'"
-                :style="{ width: isMobile ? '100%' : 'auto', marginLeft: '10px' }"
-                class="ai-button secondary"
-              >
-                返回
-              </el-button>
-            </el-form-item>
-
-            <!-- 上传方式选择 -->
-            <el-form-item v-if="currentAssignment" label="上传方式">
-              <div class="upload-method-selection">
-                <el-button
-                  @click="selectUploadMethod('manual')"
-                  :type="uploadMethod === 'manual' ? 'primary' : 'default'"
-                  class="upload-method-button"
-                >
-                  <el-icon><Upload /></el-icon>
-                  <div class="method-text">
-                    <div class="method-title">手动上传</div>
-
-                  </div>
-                </el-button>
-
-                <el-button
-                  @click="selectUploadMethod('scanner')"
-                  :type="uploadMethod === 'scanner' ? 'primary' : 'default'"
-                  class="upload-method-button"
-                  style="margin-left: 16px;"
-                >
-                  <el-icon><Camera /></el-icon>
-                  <div class="method-text">
-                    <div class="method-title">扫描仪上传</div>
-
-                  </div>
-                </el-button>
-              </div>
-            </el-form-item>
-          </el-form>
-        </el-card>
-      </div>
-
-        <!-- 上传方式选择 -->
-        <el-card v-if="showUploadMethodSelection" class="upload-method-card custom-card" shadow="never">
-          <template #header>
-            <div class="card-header">
-              <span>选择上传方式</span>
-              <el-tag type="info" size="small">作业: {{ currentAssignment.title }}</el-tag>
-            </div>
-          </template>
-          <div class="upload-method-selection">
-            <el-button
-              @click="selectUploadMethod('manual')"
-              type="primary"
-              class="upload-method-button large"
-            >
-              <el-icon><Upload /></el-icon>
-              <div class="method-text">
-                <div class="method-title">手动上传</div>
-
-              </div>
-            </el-button>
-
-            <el-button
-              @click="selectUploadMethod('scanner')"
-              type="success"
-              class="upload-method-button large"
-              style="margin-left: 16px;"
-            >
-              <el-icon><Camera /></el-icon>
-              <div class="method-text">
-                <div class="method-title">扫描仪上传</div>
-
-              </div>
-            </el-button>
-          </div>
-        </el-card>
-
-        <!-- 文件上传区域 -->
-        <el-card v-if="currentAssignment && uploadMethod === 'manual'" class="upload-section custom-card" shadow="never">
-          <template #header>
-            <div class="card-header">
-              <span>手动上传</span>
-              <div class="upload-header-actions">
-                <div class="upload-stats">
-                  <el-tag v-if="selectedFiles.length > 0" type="info">
-                    已选择 {{ selectedFiles.length }} 个文件
-                  </el-tag>
-                  <el-tag v-if="uploadStore.completedUploads > 0" type="success">
-                    已上传 {{ uploadStore.completedUploads }} 个文件
-                  </el-tag>
-                  <el-tag v-if="uploadStore.failedUploads.length > 0" type="danger">
-                    失败 {{ uploadStore.failedUploads.length }} 个文件
-                  </el-tag>
-                </div>
-                <el-button @click="reselectUploadMethod" class="ai-button small secondary">
-                  重新选择上传方式
-                </el-button>
-              </div>
-            </div>
-          </template>
-
-          <!-- 文件上传组件 -->
-          <FileUploader
-            ref="fileUploaderRef"
-            v-model="selectedFiles"
-            :multiple="true"
-            :accept="acceptedFileTypes"
-            :max-files="100"
-            :max-size="maxFileSize"
-            :disabled="uploadStore.isUploading"
-            @change="handleFilesChange"
-            @remove="handleFileRemove"
-            @preview="handleFilePreview"
-          />
-
-          <!-- 上传进度 -->
-          <div v-if="uploadStore.hasActiveUploads || Object.keys(uploadStore.uploadProgress).length > 0" class="upload-progress-section">
-            <div class="progress-header">
-              <h4>上传进度</h4>
-              <div class="progress-actions">
-                <el-button
-                  v-if="uploadStore.hasActiveUploads"
-                  size="small"
-                  @click="cancelUpload"
-                  class="ai-button small secondary"
-                >
-                  取消上传
-                </el-button>
-                <el-button
-                  v-if="!uploadStore.hasActiveUploads"
-                  size="small"
-                  @click="clearProgress"
-                  class="ai-button small secondary"
-                >
-                  清除记录
-                </el-button>
-              </div>
-            </div>
-
-            <!-- 总体进度 -->
-            <ProgressBar
-              :percentage="uploadStore.totalProgress"
-              :status="getOverallProgressStatus()"
-              title="总体进度"
-              :show-detail="true"
-              :current="uploadStore.completedUploads"
-              :total="Object.keys(uploadStore.uploadProgress).length"
-              class="overall-progress"
-            />
-
-            <!-- 单个文件进度 -->
-            <div class="file-progress-list">
-              <div
-                v-for="progress in Object.values(uploadStore.uploadProgress)"
-                :key="progress.fileId"
-                class="file-progress-item"
-              >
-                <ProgressBar
-                  :percentage="progress.progress"
-                  :status="progress.status === 'completed' ? 'success' :
-                          progress.status === 'failed' ? 'error' :
-                          progress.status === 'uploading' ? 'active' : 'pending'"
-                  :title="progress.fileName"
-                  :error-message="progress.errorMessage"
-                  size="small"
-                  :show-footer="progress.status === 'failed'"
-                  :retryable="progress.status === 'failed'"
-                  @retry="retryUpload(progress.fileId)"
-                />
-              </div>
-            </div>
-          </div>
-
-          <!-- 上传操作 -->
-          <div v-if="selectedFiles.length > 0 && !uploadStore.hasActiveUploads" class="upload-actions">
-            <el-button
-              size="large"
-              @click="startUpload"
-              :loading="uploadStore.isUploading"
-              :disabled="selectedFiles.length === 0"
-              class="ai-button large"
-            >
-              开始上传 ({{ selectedFiles.length }} 个文件)
-            </el-button>
-            <el-button
-              size="large"
-              @click="clearSelectedFiles"
-              class="ai-button large secondary"
-            >
-              清空选择
-            </el-button>
-          </div>
-        </el-card>
-
-        <!-- 作业列表 -->
-        <el-card class="assignment-list custom-card" shadow="never">
-          <template #header>
-            <div class="card-header">
-              <span>历史上传</span>
-              <el-button @click="refreshAssignments" class="ai-button small secondary">
-                刷新
-              </el-button>
-            </div>
-          </template>
-
-          <el-table
-            :data="uploadStore.assignments"
-            style="width: 100%"
-            empty-text="暂无数据"
-            v-bind="getResponsiveTableConfig()"
-            class="custom-table"
-          >
-            <el-table-column prop="title" label="标题" :min-width="isMobile ? 120 : 150" />
-            <el-table-column v-if="!isMobile" prop="type" label="类型" width="100">
-              <template #default="{ row }">
-                <el-tag :type="getAssignmentTypeTag(row.type)" size="small">
-                  {{ getAssignmentTypeLabel(row.type) }}
+    <!-- 手动上传界面 -->
+    <div v-else-if="currentAssignment && uploadMethod === 'manual'">
+      <el-card class="upload-section custom-card" shadow="never">
+        <template #header>
+          <div class="card-header">
+            <span>手动上传</span>
+            <div class="upload-header-actions">
+              <div class="upload-stats">
+                <el-tag v-if="selectedFiles.length > 0" type="info">
+                  已选择 {{ selectedFiles.length }} 个文件
                 </el-tag>
-              </template>
-            </el-table-column>
-            <el-table-column prop="status" label="状态" :width="isMobile ? 80 : 100">
-              <template #default="{ row }">
-                <el-tag :type="getAssignmentStatusTag(row.status)" size="small">
-                  {{ getAssignmentStatusLabel(row.status) }}
+                <el-tag v-if="uploadStore.completedUploads > 0" type="success">
+                  已上传 {{ uploadStore.completedUploads }} 个文件
                 </el-tag>
-              </template>
-            </el-table-column>
-            <el-table-column v-if="!isMobile" prop="files" label="文件数量" width="100">
-              <template #default="{ row }">
-                {{ (row.files || []).length }}
-              </template>
-            </el-table-column>
-            <el-table-column v-if="!isMobile" prop="maxScore" label="满分" width="80" />
-            <el-table-column v-if="!isMobile" prop="createdAt" label="创建时间" width="180">
-              <template #default="{ row }">
-                {{ formatDate(row.createdAt) }}
-              </template>
-            </el-table-column>
-            <el-table-column label="操作" :width="isMobile ? 180 : 200" :fixed="isMobile ? false : 'right'">
-              <template #default="{ row }">
-                <div class="action-buttons-row">
-                  <el-button
-                    size="small"
-                    @click="selectAssignment(row)"
-                    class="ai-button small"
-                  >
-                    选择
-                  </el-button>
-                  <el-button
-                    v-if="!isMobile"
-                    size="small"
-                    @click="viewAssignment(row)"
-                    class="ai-button small secondary"
-                  >
-                    查看
-                  </el-button>
-                  <el-button
-                    size="small"
-                    @click="deleteAssignment(row)"
-                    :disabled="row.status === 'grading'"
-                    class="ai-button small"
-                  >
-                    删除
-                  </el-button>
-                </div>
-              </template>
-            </el-table-column>
-          </el-table>
-        </el-card>
-      </el-tab-pane>
-
-      <!-- 扫描标签页 -->
-      <el-tab-pane label="扫描识别" name="scan">
-        <!-- 主要内容区域 -->
-        <el-card class="main-section custom-card" shadow="never">
-          <template #header>
-            <div class="card-header">
-              <span>扫描仪上传</span>
+                <el-tag v-if="uploadStore.failedUploads.length > 0" type="danger">
+                  失败 {{ uploadStore.failedUploads.length }} 个文件
+                </el-tag>
+              </div>
               <el-button @click="reselectUploadMethod" class="ai-button small secondary">
                 重新选择上传方式
               </el-button>
             </div>
-          </template>
-          <div class="scene-selection-container">
-            <el-select
-              v-model="selectedScene"
-              placeholder="请选择场景"
-              size="small"
-              class="scene-select"
-              style="width: 220px; margin: 16px 0 0 auto; display: block;"
-            >
-              <el-option
-                label="印刷题+手写答案"
-                value="print-handwritten"
-              />
-              <el-option
-                label="印刷题+单面手写答题卡"
-                value="print-single-handwritten"
-              />
-              <el-option
-                label="印刷题+双面手写答题卡"
-                value="print-double-handwritten"
-              />
-            </el-select>
           </div>
-          <el-tabs v-model="activeScanTab" class="scan-tabs">
-            <!-- 扫描仪标签页 -->
-            <el-tab-pane label="扫描仪" name="scanner">
-              <div class="scanner-container">
-                <div class="scanner-placeholder">
-                  <el-icon class="placeholder-icon"><Camera /></el-icon>
-                  <p>扫描仪连接区域</p>
-                  <p class="hint">请连接扫描仪设备以开始扫描</p>
+        </template>
 
-                  <!-- 扫描状态信息 -->
-                  <div v-if="scanStatus === 'scanning'" class="scan-progress">
-                    <el-progress
-                      :percentage="scanProgress"
-                      :show-text="true"
-                      status="success"
-                      style="width: 80%; margin: 20px 0;"
-                    />
-                    <p>正在扫描中... {{ scanProgress }}%</p>
-                  </div>
+        <!-- 文件上传组件 -->
+        <FileUploader
+          ref="fileUploaderRef"
+          v-model="selectedFiles"
+          :multiple="true"
+          :accept="acceptedFileTypes"
+          :max-files="100"
+          :max-size="maxFileSize"
+          :disabled="uploadStore.isUploading"
+          @change="handleFilesChange"
+          @remove="handleFileRemove"
+          @preview="handleFilePreview"
+        />
 
-                  <div class="scanner-actions">
-                    <el-button
-                      type="primary"
-                      class="ai-button large"
-                      @click="connectScanner"
-                      :loading="scanStatus === 'connecting'"
-                    >
-                      {{ scannerConnected ? '断开连接' : '连接扫描仪' }}
-                    </el-button>
-                    <el-button
-                      type="success"
-                      class="ai-button large"
-                      @click="startScan"
-                      :loading="isScanning"
-                      :disabled="!scannerConnected || isScanning"
-                      style="margin-left: 16px;"
-                    >
-                      {{ isScanning ? '扫描中...' : '开始扫描' }}
-                    </el-button>
-                  </div>
-
-                  <!-- 扫描统计信息 -->
-                  <div v-if="scannerConnected" class="scanner-info">
-                    <el-divider />
-                    <h4>扫描仪状态</h4>
-                    <div class="info-item">
-                      <span>连接状态:</span>
-                      <el-tag type="success">已连接</el-tag>
-                    </div>
-                    <div class="info-item">
-                      <span>已扫描文档:</span>
-                      <el-tag>{{ recognizedResults.length }} 份</el-tag>
-                    </div>
-                    <div class="info-item">
-                      <span>当前状态:</span>
-                      <el-tag :type="scanStatus === 'completed' ? 'success' : scanStatus === 'error' ? 'danger' : 'info'">
-                        {{ scanStatus === 'idle' ? '空闲' : scanStatus === 'scanning' ? '扫描中' : scanStatus === 'completed' ? '扫描完成' : '错误' }}
-                      </el-tag>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </el-tab-pane>
-
-            <!-- 识别结果标签页 -->
-            <el-tab-pane label="识别结果" name="recognized">
-              <div v-if="recognizedResults.length === 0" class="preview-placeholder">
-                <el-icon class="placeholder-icon"><Document /></el-icon>
-                <p>暂无识别结果</p>
-                <p class="hint">请先上传文件并等待识别完成</p>
-              </div>
-              <div v-else class="result-content">
-                <!-- 一键提交按钮 -->
-                <div class="batch-submit-section">
-                  <el-button
-                    type="success"
-                    size="medium"
-                    @click="batchSubmitToExtracted"
-                    class="ai-button"
-                    :disabled="recognizedResults.length === 0"
-                  >
-                    一键提交
-                  </el-button>
-
-                </div>
-
-                <div v-for="(result, index) in recognizedResults" :key="index" class="result-item">
-                  <h4>识别结果 {{ index + 1 }}</h4>
-                  <el-input
-                    v-model="result.text"
-                    type="textarea"
-                    :rows="6"
-                    class="editable-result"
-                    placeholder="请输入识别结果内容"
-                  />
-                  <div class="result-actions">
-                    <el-button
-                      type="primary"
-                      size="small"
-                      @click="confirmEdit(index)"
-                      class="confirm-button"
-                    >
-                      确定
-                    </el-button>
-                  </div>
-                  <div class="result-meta">
-                    <span>时间：{{ result.time }}</span>
-                  </div>
-                </div>
-              </div>
-            </el-tab-pane>
-
-            <!-- 抽取结果标签页 -->
-            <el-tab-pane label="抽取结果" name="extracted">
-              <div v-if="extractedResults.length === 0" class="preview-placeholder">
-                <el-icon class="placeholder-icon"><Document /></el-icon>
-                <p>暂无抽取结果</p>
-                <p class="hint">请先在"识别结果"中查看并编辑</p>
-              </div>
-              <div v-else class="result-content">
-                <!-- 一键提交到AI批改按钮 -->
-                <div class="batch-submit-section">
-                  <el-button
-                    type="success"
-                    size="medium"
-                    @click="batchSubmitToAiGrading"
-                    class="ai-button"
-                    :disabled="extractedResults.length === 0"
-                  >
-                    一键提交AI批改
-                  </el-button>
-                </div>
-
-                <div v-for="(result, index) in extractedResults" :key="index" class="result-item">
-                  <h4>抽取结果 {{ index + 1 }}</h4>
-                  <pre class="result-text">{{ result.text }}</pre>
-                  <div class="result-meta">
-                    <span>时间：{{ result.time }}</span>
-                  </div>
-                  <div class="result-actions">
-                    <el-button
-                      type="primary"
-                      size="small"
-                      @click="sendToAiGrading(result)"
-                      class="ai-button small"
-                    >
-                      发送到AI批改
-                    </el-button>
-                  </div>
-                </div>
-              </div>
-            </el-tab-pane>
-          </el-tabs>
-        </el-card>
-
-        <!-- 作业列表 -->
-        <el-card class="assignment-list custom-card" shadow="never">
-          <template #header>
-            <div class="card-header">
-              <span>历史上传</span>
-              <el-button @click="refreshAssignments" class="ai-button small secondary">
-                刷新
+        <!-- 上传进度 -->
+        <div v-if="uploadStore.hasActiveUploads || Object.keys(uploadStore.uploadProgress).length > 0" class="upload-progress-section">
+          <div class="progress-header">
+            <h4>上传进度</h4>
+            <div class="progress-actions">
+              <el-button
+                v-if="uploadStore.hasActiveUploads"
+                size="small"
+                @click="cancelUpload"
+                class="ai-button small secondary"
+              >
+                取消上传
+              </el-button>
+              <el-button
+                v-if="!uploadStore.hasActiveUploads"
+                size="small"
+                @click="clearProgress"
+                class="ai-button small secondary"
+              >
+                清除记录
               </el-button>
             </div>
-          </template>
+          </div>
 
-          <el-table
-            :data="uploadStore.assignments"
-            style="width: 100%"
-            empty-text="暂无数据"
-            v-bind="getResponsiveTableConfig()"
-            class="custom-table"
+          <!-- 总体进度 -->
+          <ProgressBar
+            :percentage="uploadStore.totalProgress"
+            :status="getOverallProgressStatus()"
+            title="总体进度"
+            :show-detail="true"
+            :current="uploadStore.completedUploads"
+            :total="Object.keys(uploadStore.uploadProgress).length"
+            class="overall-progress"
+          />
+
+          <!-- 单个文件进度 -->
+          <div class="file-progress-list">
+            <div
+              v-for="progress in Object.values(uploadStore.uploadProgress)"
+              :key="progress.fileId"
+              class="file-progress-item"
+            >
+              <ProgressBar
+                :percentage="progress.progress"
+                :status="progress.status === 'completed' ? 'success' :
+                        progress.status === 'failed' ? 'error' :
+                        progress.status === 'uploading' ? 'active' : 'pending'"
+                :title="progress.fileName"
+                :error-message="progress.errorMessage"
+                size="small"
+                :show-footer="progress.status === 'failed'"
+                :retryable="progress.status === 'failed'"
+                @retry="retryUpload(progress.fileId)"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- 上传操作 -->
+        <div v-if="selectedFiles.length > 0 && !uploadStore.hasActiveUploads" class="upload-actions">
+          <el-button
+            size="large"
+            @click="startUpload"
+            :loading="uploadStore.isUploading"
+            :disabled="selectedFiles.length === 0"
+            class="ai-button large"
           >
-            <el-table-column prop="title" label="标题" :min-width="isMobile ? 120 : 150" />
-            <el-table-column v-if="!isMobile" prop="type" label="类型" width="100">
-              <template #default="{ row }">
-                <el-tag :type="getAssignmentTypeTag(row.type)" size="small">
-                  {{ getAssignmentTypeLabel(row.type) }}
-                </el-tag>
-              </template>
-            </el-table-column>
-            <el-table-column prop="status" label="状态" :width="isMobile ? 80 : 100">
-              <template #default="{ row }">
-                <el-tag :type="getAssignmentStatusTag(row.status)" size="small">
-                  {{ getAssignmentStatusLabel(row.status) }}
-                </el-tag>
-              </template>
-            </el-table-column>
-            <el-table-column v-if="!isMobile" prop="files" label="文件数量" width="100">
-              <template #default="{ row }">
-                {{ (row.files || []).length }}
-              </template>
-            </el-table-column>
-            <el-table-column v-if="!isMobile" prop="maxScore" label="满分" width="80" />
-            <el-table-column v-if="!isMobile" prop="createdAt" label="创建时间" width="180">
-              <template #default="{ row }">
-                {{ formatDate(row.createdAt) }}
-              </template>
-            </el-table-column>
-            <el-table-column label="操作" :width="isMobile ? 180 : 200" :fixed="isMobile ? false : 'right'">
-              <template #default="{ row }">
-                <div class="action-buttons-row">
+            开始上传 ({{ selectedFiles.length }} 个文件)
+          </el-button>
+          <el-button
+            size="large"
+            @click="clearSelectedFiles"
+            class="ai-button large secondary"
+          >
+            清空选择
+          </el-button>
+        </div>
+      </el-card>
+
+      <!-- 历史上传列表 -->
+      <el-card class="assignment-list custom-card" shadow="never">
+        <template #header>
+          <div class="card-header">
+            <span>历史上传</span>
+            <el-button @click="refreshAssignments" class="ai-button small secondary">
+              刷新
+            </el-button>
+          </div>
+        </template>
+
+        <el-table
+          :data="uploadStore.assignments"
+          style="width: 100%"
+          empty-text="暂无数据"
+          v-bind="getResponsiveTableConfig()"
+          class="custom-table"
+        >
+          <el-table-column prop="title" label="标题" :min-width="isMobile ? 120 : 150" />
+          <el-table-column v-if="!isMobile" prop="type" label="类型" width="100">
+            <template #default="{ row }">
+              <el-tag :type="getAssignmentTypeTag(row.type)" size="small">
+                {{ getAssignmentTypeLabel(row.type) }}
+              </el-tag>
+            </template>
+          </el-table-column>
+          <el-table-column prop="status" label="状态" :width="isMobile ? 80 : 100">
+            <template #default="{ row }">
+              <el-tag :type="getAssignmentStatusTag(row.status)" size="small">
+                {{ getAssignmentStatusLabel(row.status) }}
+              </el-tag>
+            </template>
+          </el-table-column>
+          <el-table-column v-if="!isMobile" prop="files" label="文件数量" width="100">
+            <template #default="{ row }">
+              {{ (row.files || []).length }}
+            </template>
+          </el-table-column>
+          <el-table-column v-if="!isMobile" prop="maxScore" label="满分" width="80" />
+          <el-table-column v-if="!isMobile" prop="createdAt" label="创建时间" width="180">
+            <template #default="{ row }">
+              {{ formatDate(row.createdAt) }}
+            </template>
+          </el-table-column>
+          <el-table-column label="操作" :width="isMobile ? 180 : 200" :fixed="isMobile ? false : 'right'">
+            <template #default="{ row }">
+              <div class="action-buttons-row">
+                <el-button
+                  size="small"
+                  @click="selectAssignment(row)"
+                  class="ai-button small"
+                >
+                  选择
+                </el-button>
+                <el-button
+                  v-if="!isMobile"
+                  size="small"
+                  @click="viewAssignment(row)"
+                  class="ai-button small secondary"
+                >
+                  查看
+                </el-button>
+                <el-button
+                  size="small"
+                  @click="deleteAssignment(row)"
+                  :disabled="row.status === 'grading'"
+                  class="ai-button small"
+                >
+                  删除
+                </el-button>
+              </div>
+            </template>
+          </el-table-column>
+        </el-table>
+      </el-card>
+    </div>
+
+    <!-- 扫描上传界面 -->
+    <div v-else-if="currentAssignment && uploadMethod === 'scanner'">
+      <el-card class="main-section custom-card" shadow="never">
+        <template #header>
+          <div class="card-header">
+            <span>扫描仪上传</span>
+            <el-button @click="reselectUploadMethod" class="ai-button small secondary">
+              重新选择上传方式
+            </el-button>
+          </div>
+        </template>
+        <div class="scene-selection-container">
+          <el-select
+            v-model="selectedScene"
+            placeholder="请选择场景"
+            size="small"
+            class="scene-select"
+            style="width: 220px; margin: 16px 0 0 auto; display: block;"
+          >
+            <el-option
+              label="印刷题+手写答案"
+              value="print-handwritten"
+            />
+            <el-option
+              label="印刷题+单面手写答题卡"
+              value="print-single-handwritten"
+            />
+            <el-option
+              label="印刷题+双面手写答题卡"
+              value="print-double-handwritten"
+            />
+          </el-select>
+        </div>
+        <el-tabs v-model="activeScanTab" class="scan-tabs">
+          <!-- 扫描仪标签页 -->
+          <el-tab-pane label="扫描仪" name="scanner">
+            <div class="scanner-container">
+              <div class="scanner-placeholder">
+                <el-icon class="placeholder-icon"><Camera /></el-icon>
+                <p>扫描仪连接区域</p>
+                <p class="hint">请连接扫描仪设备以开始扫描</p>
+
+                <!-- 扫描状态信息 -->
+                <div v-if="scanStatus === 'scanning'" class="scan-progress">
+                  <el-progress
+                    :percentage="scanProgress"
+                    :show-text="true"
+                    status="success"
+                    style="width: 80%; margin: 20px 0;"
+                  />
+                  <p>正在扫描中... {{ scanProgress }}%</p>
+                </div>
+
+                <div class="scanner-actions">
                   <el-button
-                    size="small"
-                    @click="selectAssignment(row)"
-                    class="ai-button small"
+                    type="primary"
+                    class="ai-button large"
+                    @click="connectScanner"
+                    :loading="scanStatus === 'connecting'"
                   >
-                    选择
+                    {{ scannerConnected ? '断开连接' : '连接扫描仪' }}
                   </el-button>
                   <el-button
-                    v-if="!isMobile"
-                    size="small"
-                    @click="viewAssignment(row)"
-                    class="ai-button small secondary"
+                    type="success"
+                    class="ai-button large"
+                    @click="startScan"
+                    :loading="isScanning"
+                    :disabled="!scannerConnected || isScanning"
+                    style="margin-left: 16px;"
                   >
-                    查看
-                  </el-button>
-                  <el-button
-                    size="small"
-                    @click="deleteAssignment(row)"
-                    :disabled="row.status === 'grading'"
-                    class="ai-button small"
-                  >
-                    删除
+                    {{ isScanning ? '扫描中...' : '开始扫描' }}
                   </el-button>
                 </div>
-              </template>
-            </el-table-column>
-          </el-table>
-        </el-card>
-      </el-tab-pane>
-    </el-tabs>
 
-    <!-- 上传方式选择弹窗 -->
-    <el-dialog
-      v-model="showUploadMethodSelection"
-      title="选择上传方式"
-      width="500px"
-      :close-on-click-modal="false"
-      :close-on-press-escape="false"
-    >
-      <div class="upload-method-selection-dialog">
-        <el-button
-          @click="selectUploadMethod('manual')"
-          type="primary"
-          class="upload-method-button large"
-          size="large"
-        >
-          <el-icon><Upload /></el-icon>
-          <div class="method-text">
-            <div class="method-title">手动上传</div>
+                <!-- 扫描统计信息 -->
+                <div v-if="scannerConnected" class="scanner-info">
+                  <el-divider />
+                  <h4>扫描仪状态</h4>
+                  <div class="info-item">
+                    <span>连接状态:</span>
+                    <el-tag type="success">已连接</el-tag>
+                  </div>
+                  <div class="info-item">
+                    <span>已扫描文档:</span>
+                    <el-tag>{{ recognizedResults.length }} 份</el-tag>
+                  </div>
+                  <div class="info-item">
+                    <span>当前状态:</span>
+                    <el-tag :type="scanStatus === 'completed' ? 'success' : scanStatus === 'error' ? 'danger' : 'info'">
+                      {{ scanStatus === 'idle' ? '空闲' : scanStatus === 'scanning' ? '扫描中' : scanStatus === 'completed' ? '扫描完成' : '错误' }}
+                    </el-tag>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </el-tab-pane>
 
+          <!-- 识别结果标签页 -->
+          <el-tab-pane label="识别结果" name="recognized">
+            <div v-if="recognizedResults.length === 0" class="preview-placeholder">
+              <el-icon class="placeholder-icon"><Document /></el-icon>
+              <p>暂无识别结果</p>
+              <p class="hint">请先上传文件并等待识别完成</p>
+            </div>
+            <div v-else class="result-content">
+              <!-- 一键提交按钮 -->
+              <div class="batch-submit-section">
+                <el-button
+                  type="success"
+                  size="medium"
+                  @click="batchSubmitToExtracted"
+                  class="ai-button"
+                  :disabled="recognizedResults.length === 0"
+                >
+                  一键提交
+                </el-button>
+              </div>
+
+              <div v-for="(result, index) in recognizedResults" :key="index" class="result-item">
+                <h4>识别结果 {{ index + 1 }}</h4>
+                <el-input
+                  v-model="result.text"
+                  type="textarea"
+                  :rows="6"
+                  class="editable-result"
+                  placeholder="请输入识别结果内容"
+                />
+                <div class="result-actions">
+                  <el-button
+                    type="primary"
+                    size="small"
+                    @click="confirmEdit(index)"
+                    class="confirm-button"
+                  >
+                    确定
+                  </el-button>
+                </div>
+                <div class="result-meta">
+                  <span>时间：{{ result.time }}</span>
+                </div>
+              </div>
+            </div>
+          </el-tab-pane>
+
+          <!-- 抽取结果标签页 -->
+          <el-tab-pane label="抽取结果" name="extracted">
+            <div v-if="extractedResults.length === 0" class="preview-placeholder">
+              <el-icon class="placeholder-icon"><Document /></el-icon>
+              <p>暂无抽取结果</p>
+              <p class="hint">请先在"识别结果"中查看并编辑</p>
+            </div>
+            <div v-else class="result-content">
+              <!-- 一键提交到AI批改按钮 -->
+              <div class="batch-submit-section">
+                <el-button
+                  type="success"
+                  size="medium"
+                  @click="batchSubmitToAiGrading"
+                  class="ai-button"
+                  :disabled="extractedResults.length === 0"
+                >
+                  一键提交AI批改
+                </el-button>
+              </div>
+
+              <div v-for="(result, index) in extractedResults" :key="index" class="result-item">
+                <h4>抽取结果 {{ index + 1 }}</h4>
+                <pre class="result-text">{{ result.text }}</pre>
+                <div class="result-meta">
+                  <span>时间：{{ result.time }}</span>
+                </div>
+                <div class="result-actions">
+                  <el-button
+                    type="primary"
+                    size="small"
+                    @click="sendToAiGrading(result)"
+                    class="ai-button small"
+                  >
+                    发送到AI批改
+                  </el-button>
+                </div>
+              </div>
+            </div>
+          </el-tab-pane>
+        </el-tabs>
+      </el-card>
+
+      <!-- 历史上传列表 -->
+      <el-card class="assignment-list custom-card" shadow="never">
+        <template #header>
+          <div class="card-header">
+            <span>历史上传</span>
+            <el-button @click="refreshAssignments" class="ai-button small secondary">
+              刷新
+            </el-button>
           </div>
-        </el-button>
+        </template>
 
-        <el-button
-          @click="selectUploadMethod('scanner')"
-          type="success"
-          class="upload-method-button large"
-          size="large"
-          style="margin-left: 16px;"
+        <el-table
+          :data="uploadStore.assignments"
+          style="width: 100%"
+          empty-text="暂无数据"
+          v-bind="getResponsiveTableConfig()"
+          class="custom-table"
         >
-          <el-icon><Camera /></el-icon>
-          <div class="method-text">
-            <div class="method-title">扫描仪上传</div>
-
-          </div>
-        </el-button>
-      </div>
-
-      <template #footer>
-        <div class="dialog-footer">
-          <el-button @click="reselectAssignment">重新选择作业</el-button>
-        </div>
-      </template>
-    </el-dialog>
+          <el-table-column prop="title" label="标题" :min-width="isMobile ? 120 : 150" />
+          <el-table-column v-if="!isMobile" prop="type" label="类型" width="100">
+            <template #default="{ row }">
+              <el-tag :type="getAssignmentTypeTag(row.type)" size="small">
+                {{ getAssignmentTypeLabel(row.type) }}
+              </el-tag>
+            </template>
+          </el-table-column>
+          <el-table-column prop="status" label="状态" :width="isMobile ? 80 : 100">
+            <template #default="{ row }">
+              <el-tag :type="getAssignmentStatusTag(row.status)" size="small">
+                {{ getAssignmentStatusLabel(row.status) }}
+              </el-tag>
+            </template>
+          </el-table-column>
+          <el-table-column v-if="!isMobile" prop="files" label="文件数量" width="100">
+            <template #default="{ row }">
+              {{ (row.files || []).length }}
+            </template>
+          </el-table-column>
+          <el-table-column v-if="!isMobile" prop="maxScore" label="满分" width="80" />
+          <el-table-column v-if="!isMobile" prop="createdAt" label="创建时间" width="180">
+            <template #default="{ row }">
+              {{ formatDate(row.createdAt) }}
+            </template>
+          </el-table-column>
+          <el-table-column label="操作" :width="isMobile ? 180 : 200" :fixed="isMobile ? false : 'right'">
+            <template #default="{ row }">
+              <div class="action-buttons-row">
+                <el-button
+                  size="small"
+                  @click="selectAssignment(row)"
+                  class="ai-button small"
+                >
+                  选择
+                </el-button>
+                <el-button
+                  v-if="!isMobile"
+                  size="small"
+                  @click="viewAssignment(row)"
+                  class="ai-button small secondary"
+                >
+                  查看
+                </el-button>
+                <el-button
+                  size="small"
+                  @click="deleteAssignment(row)"
+                  :disabled="row.status === 'grading'"
+                  class="ai-button small"
+                >
+                  删除
+                </el-button>
+              </div>
+            </template>
+          </el-table-column>
+        </el-table>
+      </el-card>
+    </div>
   </div>
 </template>
 
@@ -783,11 +784,8 @@ const {
   getResponsiveCardConfig
 } = useResponsive()
 
-// 当前激活的主标签页
-const activeTab = ref('upload')
-
 // 当前激活的扫描标签页
-const activeScanTab = ref('upload')
+const activeScanTab = ref('scanner')
 
 // 场景选择
 const selectedScene = ref('print-handwritten')
@@ -812,7 +810,6 @@ const scanStatus = ref('idle') // idle, scanning, completed, error
 
 // 流程控制数据
 const uploadMethod = ref<'manual' | 'scanner' | null>(null)
-const showUploadMethodSelection = ref(false)
 const showAssignmentForm = ref(false)
 
 // 作业表单
@@ -904,9 +901,9 @@ async function createAssignment() {
       ElMessage.success('作业创建成功')
       // 设置当前作业并显示上传方式选择界面
       uploadStore.setCurrentAssignment(assignment)
-      // 保持作业表单显示，作为对话框的背景
-      showAssignmentForm.value = true
-      showUploadMethodSelection.value = true
+      // 隐藏作业表单
+      showAssignmentForm.value = false
+      // 上传方式选择界面会自动显示（基于 currentAssignment && !uploadMethod 条件）
     }
   } catch (error) {
     console.error('创建作业失败:', error)
@@ -916,60 +913,21 @@ async function createAssignment() {
 function selectUploadMethod(method: 'manual' | 'scanner') {
   uploadMethod.value = method
   if (method === 'scanner') {
-    activeTab.value = 'scan'
     activeScanTab.value = 'scanner'
-  } else {
-    // 手动上传时切换到上传标签页
-    activeTab.value = 'upload'
   }
-  // 隐藏上传方式选择界面
-  showUploadMethodSelection.value = false
+  // 界面会根据 uploadMethod 的值自动切换到对应界面
 }
 
 function reselectUploadMethod() {
-  // 重置上传方式
+  // 重置上传方式，会自动回到上传方式选择界面
   uploadMethod.value = null
-  // 显示上传方式选择弹窗
-  showUploadMethodSelection.value = true
-}
-
-async function reselectAssignment() {
-  // 如果有当前作业，先删除它
-  if (currentAssignment.value) {
-    try {
-      // 直接删除当前作业，不需要确认
-      await uploadStore.deleteAssignment(currentAssignment.value.id)
-    } catch (error) {
-      console.error('删除作业失败:', error)
-    }
-  }
-
-  // 重置所有状态
-  uploadStore.setCurrentAssignment(null)
-  selectedFiles.value = []
-  uploadStore.clearUploadProgress()
-  uploadMethod.value = null
-  showUploadMethodSelection.value = false
-  // 清空表单
-  assignmentForm.title = ''
-  assignmentForm.type = AssignmentType.HOMEWORK
-  assignmentForm.description = ''
-  assignmentForm.maxScore = 100
-  assignmentForm.classId = ''
-  assignmentForm.subject = ''
-  // 显示作业表单
-  showAssignmentForm.value = true
-  // 切换到上传标签页
-  activeTab.value = 'upload'
 }
 
 function resetAssignment() {
   uploadStore.setCurrentAssignment(null)
   selectedFiles.value = []
-  standardAnswerFiles.value = []
   uploadStore.clearUploadProgress()
   uploadMethod.value = null
-  showUploadMethodSelection.value = false
   showAssignmentForm.value = false
 }
 
@@ -1374,7 +1332,10 @@ async function startScan() {
 
 // 生命周期
 onMounted(() => {
-  // 初始化时可以加载历史作业列表
+  // 如果是从AI批改页面返回，且没有当前作业，则重置到初始状态
+  if (!currentAssignment.value) {
+    resetAssignment()
+  }
 })
 </script>
 
@@ -1390,12 +1351,6 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   overflow-x: hidden;
-}
-
-
-/* 主标签页 */
-.main-tabs {
-  margin-top: 20px;
 }
 
 /* 卡片样式 */
@@ -2237,7 +2192,6 @@ onMounted(() => {
     margin-top: 16px;
   }
 }
-
 
 .create-assignment-section {
   display: flex;
