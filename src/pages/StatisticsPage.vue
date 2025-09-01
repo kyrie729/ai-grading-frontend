@@ -66,8 +66,10 @@
         <el-table-column prop="errorCount" label="错题数" align="center" />
         <el-table-column label="操作" align="center">
           <template #default="{ row }">
-            <el-button type="primary" size="small" @click="viewCurrentDetail(row)" style="margin-right: 5px;">本次</el-button>
-            <el-button type="success" size="small" @click="viewPeriodDetail(row)">阶段</el-button>
+            <div class="button-group">
+              <el-button type="primary" size="small" @click="viewCurrentDetail(row)" class="action-button">本次</el-button>
+              <el-button type="success" size="small" @click="viewPeriodDetail(row)" class="action-button">阶段</el-button>
+            </div>
           </template>
         </el-table-column>
       </el-table>
@@ -234,6 +236,19 @@ const viewPeriodDetail = (row: any) => {
 /* 按钮图标 */
 .el-button i {
   margin-right: 4px;
+}
+
+/* 操作按钮组 */
+.button-group {
+  display: flex;
+  gap: 4px;
+  justify-content: center;
+}
+
+.action-button {
+  padding: 4px 8px;
+  font-size: 12px;
+  min-height: 24px;
 }
 
 @media (max-width: 768px) {
