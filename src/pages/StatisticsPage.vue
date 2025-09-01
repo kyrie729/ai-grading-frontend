@@ -59,10 +59,10 @@
         <el-table-column prop="studentName" label="学生姓名" align="center" />
         <el-table-column prop="correctRate" label="试题正确率" align="center" />
         <el-table-column prop="averageScore" label="平均分" align="center" />
-        <el-table-column prop="submitRate" label="作业及时提交率" align="center" />
-        <el-table-column prop="completedCount" label="完成作业次数" align="center" />
-        <el-table-column prop="uncompletedCount" label="未完成作业次数" align="center" />
-        <el-table-column prop="avgTime" label="平均作业完成时间(分钟)" align="center" />
+        <el-table-column prop="highestScore" label="最高分" align="center" />
+        <el-table-column prop="lowestScore" label="最低分" align="center" />
+        <el-table-column prop="gradeRank" label="年级排名" align="center" />
+        <el-table-column prop="classRank" label="班级排名" align="center" />
         <el-table-column prop="errorCount" label="错题" align="center" />
         <el-table-column label="操作" align="center">
           <template #default="{ row }">
@@ -73,6 +73,7 @@
     </div>
 
     <!-- 自主学练 -->
+    <!--
     <div class="section">
       <h2 class="section-title">自主学练</h2>
       <el-table :data="selfStudyStats" border style="width: 100%" :header-cell-style="{ background: '#e6f7ff', color: '#303133', fontWeight: '500' }">
@@ -93,6 +94,7 @@
         </el-table-column>
       </el-table>
     </div>
+    -->
   </div>
 </template>
 
@@ -110,17 +112,17 @@ const sortOrder = ref('desc')
 
 // 模拟数据
 const assignmentStats = ref([
-  { index: 1, studentName: '小优-高中生', correctRate: '-', averageScore: '-', submitRate: '0.00%', completedCount: 0, uncompletedCount: 7, avgTime: 0, errorCount: 0 },
-  { index: 2, studentName: '', correctRate: '-', averageScore: '-', submitRate: '0.00%', completedCount: 0, uncompletedCount: 1, avgTime: 0, errorCount: 0 },
-  { index: 3, studentName: '小优-初中生', correctRate: '10.12%', averageScore: '3.42', submitRate: '42.00%', completedCount: 5, uncompletedCount: 18, avgTime: 12, errorCount: 96 },
-  { index: 4, studentName: '小优-小学', correctRate: '16.37%', averageScore: '5.35', submitRate: '65.00%', completedCount: 9, uncompletedCount: 10, avgTime: 17, errorCount: 99 }
+  { index: 1, studentName: '小优-高中生', correctRate: '-', averageScore: '-', highestScore: '-', lowestScore: '-', gradeRank: '-', classRank: '-', errorCount: 0 },
+  { index: 2, studentName: '', correctRate: '-', averageScore: '-', highestScore: '-', lowestScore: '-', gradeRank: '-', classRank: '-', errorCount: 0 },
+  { index: 3, studentName: '小优-初中生', correctRate: '10.12%', averageScore: '3.42', highestScore: '85', lowestScore: '20', gradeRank: '25', classRank: '5', errorCount: 96 },
+  { index: 4, studentName: '小优-小学', correctRate: '16.37%', averageScore: '5.35', highestScore: '92', lowestScore: '30', gradeRank: '18', classRank: '3', errorCount: 99 }
 ])
 
-const selfStudyStats = ref([
-  { index: 1, studentName: '小优-高中生', subject: '数学', practiceCount: 46, questionCount: 327, accuracyRate: '69.57%', difficulty: '较易', videoCount: 40, studyTime: 154, todayStudyTime: 20 },
-  { index: 2, studentName: '小优-小学...', subject: '数学', practiceCount: 155, questionCount: 966, accuracyRate: '52.33%', difficulty: '较易', videoCount: 365, studyTime: 1925, todayStudyTime: 0 },
-  { index: 3, studentName: '小优-初中生', subject: '数学', practiceCount: 434, questionCount: 2253, accuracyRate: '47.80%', difficulty: '较易', videoCount: 1040, studyTime: 5458, todayStudyTime: 0 }
-])
+// Deleted:const selfStudyStats = ref([
+// Deleted:  { index: 1, studentName: '小优-高中生', subject: '数学', practiceCount: 46, questionCount: 327, accuracyRate: '69.57%', difficulty: '较易', videoCount: 40, studyTime: 154, todayStudyTime: 20 },
+// Deleted:  { index: 2, studentName: '小优-小学...', subject: '数学', practiceCount: 155, questionCount: 966, accuracyRate: '52.33%', difficulty: '较易', videoCount: 365, studyTime: 1925, todayStudyTime: 0 },
+// Deleted:  { index: 3, studentName: '小优-初中生', subject: '数学', practiceCount: 434, questionCount: 2253, accuracyRate: '47.80%', difficulty: '较易', videoCount: 1040, studyTime: 5458, todayStudyTime: 0 }
+// Deleted:])
 
 // 查询数据
 const queryData = () => {
