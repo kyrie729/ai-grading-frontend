@@ -1381,15 +1381,16 @@ onMounted(() => {
 <style scoped>
 .upload-and-scan-page {
   padding: 0;
-  max-width: 100%;
-  margin: 0 auto;
+  width: 100%;
+  margin: 0;
   background: linear-gradient(135deg, #f0f4f8 0%, #e6eef7 100%);
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   min-height: 100vh;
+  height: 100vh;
   display: flex;
   flex-direction: column;
+  overflow-x: hidden;
 }
-
 
 
 /* 主标签页 */
@@ -1404,6 +1405,22 @@ onMounted(() => {
   border-radius: 12px;
   background-color: white;
   box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+  width: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 确保卡片头部不会伸展 */
+.custom-card :deep(.el-card__header) {
+  flex: 0 0 auto;
+}
+
+/* 让卡片内容区域自动填充剩余空间 */
+.custom-card :deep(.el-card__body) {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
 }
 
 .card-header {
@@ -1525,6 +1542,10 @@ onMounted(() => {
 /* 上传区域 */
 .upload-section {
   padding: 20px;
+  width: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
 }
 
 .upload-stats {
@@ -1651,12 +1672,17 @@ onMounted(() => {
 /* 作业列表 */
 .assignment-list {
   margin-bottom: 24px;
+  width: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
 }
 
 .custom-table {
   background-color: white;
   border-radius: 8px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  width: 100%;
 }
 
 .custom-table th {
@@ -1813,6 +1839,10 @@ onMounted(() => {
   min-height: 460px;
   height: calc(100% - 60px);
   overflow-y: auto;
+  width: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
 }
 
 .batch-submit-section {
@@ -1909,9 +1939,12 @@ onMounted(() => {
 }
 
 /* 扫描仪区域 */
-.scanner-container {
+.scanner-container,
+.preview-placeholder,
+.result-content {
   min-height: 500px;
   height: calc(100% - 60px);
+  width: 100%;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -1919,6 +1952,7 @@ onMounted(() => {
   text-align: center;
   padding: 20px;
   box-sizing: border-box;
+  flex: 1;
 }
 
 .scanner-placeholder {
@@ -1978,6 +2012,10 @@ onMounted(() => {
 /* 主要区域 */
 .main-section {
   min-height: 500px;
+  width: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
 }
 
 .main-tabs :deep(.el-tabs__content) {
@@ -2212,10 +2250,9 @@ onMounted(() => {
 
 .custom-card {
   width: 100%;
-  max-width: 1200px;
   margin: 0 auto;
   border: none;
-  border-radius: 0;
+  border-radius: 12px;
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
   background: rgba(255, 255, 255, 0.95);
   backdrop-filter: blur(10px);
@@ -2273,6 +2310,7 @@ onMounted(() => {
   align-items: center;
   padding: 30px;
   min-height: 400px;
+  width: 100%;
   justify-content: center;
   animation: fadeInUp 0.8s ease-out;
 }
@@ -2290,7 +2328,7 @@ onMounted(() => {
 
 .feature-cards {
   display: flex;
-  justify-content: center;
+  justify-content: space-around;
   gap: 40px;
   margin: 40px 0 50px;
   flex-wrap: wrap;
