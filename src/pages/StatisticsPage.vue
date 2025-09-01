@@ -35,7 +35,7 @@
           <el-select v-model="sortField" placeholder="试题正确率" style="width: 180px;">
             <el-option label="试题正确率" value="correctRate" />
             <el-option label="平均分" value="averageScore" />
-            <el-option label="作业及时提交率" value="submitRate" />
+            <!-- <el-option label="作业及时提交率" value="submitRate" /> -->
           </el-select>
         </div>
         <div class="filter-item">
@@ -61,10 +61,14 @@
         <el-table-column prop="studentName" label="学生姓名" align="center" />
         <el-table-column prop="correctRate" label="试题正确率" align="center" />
         <el-table-column prop="averageScore" label="平均分" align="center" />
-        <el-table-column prop="submitRate" label="作业及时提交率" align="center" />
-        <el-table-column prop="completedCount" label="完成作业次数" align="center" />
-        <el-table-column prop="uncompletedCount" label="未完成作业次数" align="center" />
-        <el-table-column prop="avgTime" label="平均作业完成时间(分钟)" align="center" />
+        <!-- <el-table-column prop="submitRate" label="作业及时提交率" align="center" /> -->
+        <!-- <el-table-column prop="completedCount" label="完成作业次数" align="center" /> -->
+        <!-- <el-table-column prop="uncompletedCount" label="未完成作业次数" align="center" /> -->
+        <!-- <el-table-column prop="avgTime" label="平均作业完成时间(分钟)" align="center" /> -->
+        <el-table-column prop="maxScore" label="最高分" align="center" />
+        <el-table-column prop="minScore" label="最低分" align="center" />
+        <el-table-column prop="classRank" label="班级排名" align="center" />
+        <el-table-column prop="gradeRank" label="年级排名" align="center" />
         <el-table-column prop="errorCount" label="错题" align="center" />
         <el-table-column label="操作" align="center">
           <template #default="{ row }">
@@ -75,7 +79,7 @@
     </div>
 
     <!-- 自主学练 -->
-    <div class="section">
+    <!-- <div class="section">
       <h2 class="section-title">自主学练</h2>
       <el-table :data="selfStudyStats" border style="width: 100%" :header-cell-style="{ background: '#e6f7ff', color: '#303133', fontWeight: '500' }">
         <el-table-column prop="index" label="序号" width="60" align="center" />
@@ -94,7 +98,7 @@
           </template>
         </el-table-column>
       </el-table>
-    </div>
+    </div> -->
   </div>
 </div>
 </template>
@@ -113,10 +117,10 @@ const sortOrder = ref('desc')
 
 // 模拟数据
 const assignmentStats = ref([
-  { index: 1, studentName: '小优-高中生', correctRate: '-', averageScore: '-', submitRate: '0.00%', completedCount: 0, uncompletedCount: 7, avgTime: 0, errorCount: 0 },
-  { index: 2, studentName: '', correctRate: '-', averageScore: '-', submitRate: '0.00%', completedCount: 0, uncompletedCount: 1, avgTime: 0, errorCount: 0 },
-  { index: 3, studentName: '小优-初中生', correctRate: '10.12%', averageScore: '3.42', submitRate: '42.00%', completedCount: 5, uncompletedCount: 18, avgTime: 12, errorCount: 96 },
-  { index: 4, studentName: '小优-小学', correctRate: '16.37%', averageScore: '5.35', submitRate: '65.00%', completedCount: 9, uncompletedCount: 10, avgTime: 17, errorCount: 99 }
+  { index: 1, studentName: '小优-高中生', correctRate: '-', averageScore: '-', maxScore: '-', minScore: '-', classRank: '-', gradeRank: '-', errorCount: 0 },
+  { index: 2, studentName: '', correctRate: '-', averageScore: '-', maxScore: '-', minScore: '-', classRank: '-', gradeRank: '-', errorCount: 0 },
+  { index: 3, studentName: '小优-初中生', correctRate: '10.12%', averageScore: '3.42', maxScore: '8.5', minScore: '1.0', classRank: '15', gradeRank: '120', errorCount: 96 },
+  { index: 4, studentName: '小优-小学', correctRate: '16.37%', averageScore: '5.35', maxScore: '9.0', minScore: '2.5', classRank: '8', gradeRank: '65', errorCount: 99 }
 ])
 
 const selfStudyStats = ref([
@@ -248,3 +252,4 @@ const viewDetail = (row: any) => {
   }
 }
 </style>
+
