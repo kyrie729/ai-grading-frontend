@@ -51,12 +51,7 @@
             <el-option label="全部" value="all" />
           </el-select>
         </div>
-        <div class="filter-item">
-          <label>指标：</label>
-          <el-select v-model="statMetric" placeholder="指标" style="width: 180px;">
-            <el-option label="作业正确率" value="correctRate" />
-          </el-select>
-        </div>
+        
       </div>
       <el-table :data="scoreStats" border style="width: 100%" :header-cell-style="{ background: '#e6f7ff', color: '#303133', fontWeight: '500' }">
         <el-table-column prop="index" label="序号" width="60" align="center" />
@@ -81,9 +76,9 @@
       <el-table :data="knowledgeStats" border style="width: 100%" :header-cell-style="{ background: '#e6f7ff', color: '#303133', fontWeight: '500' }">
         <el-table-column prop="index" label="序号" width="60" align="center" />
         <el-table-column prop="knowledgePoint" label="知识点" align="center" />
-        <el-table-column prop="exerciseCount" label="练习题数" align="center" />
-        <el-table-column prop="correctCount" label="答对题数" align="center" />
-        <el-table-column prop="wrongCount" label="答错题数" align="center" />
+        <el-table-column prop="exerciseCount" label="题数" align="center" />
+        <el-table-column prop="correctCount" label="答对数" align="center" />
+        <el-table-column prop="wrongCount" label="答错数" align="center" />
         <el-table-column prop="correctRate" label="正确率" align="center" />
         <el-table-column prop="level" label="掌握水平" align="center" />
         <el-table-column label="操作" align="center">
