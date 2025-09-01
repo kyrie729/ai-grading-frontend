@@ -57,13 +57,13 @@
       <el-table :data="assignmentStats" border style="width: 100%" :header-cell-style="{ background: '#e6f7ff', color: '#303133', fontWeight: '500' }">
         <el-table-column prop="index" label="序号" width="60" align="center" />
         <el-table-column prop="studentName" label="学生姓名" align="center" />
-        <el-table-column prop="correctRate" label="试题正确率" align="center" />
-        <el-table-column prop="averageScore" label="平均分" align="center" />
-        <el-table-column prop="highestScore" label="最高分" align="center" />
-        <el-table-column prop="lowestScore" label="最低分" align="center" />
-        <el-table-column prop="gradeRank" label="年级排名" align="center" />
-        <el-table-column prop="classRank" label="班级排名" align="center" />
-        <el-table-column prop="errorCount" label="错题" align="center" />
+        <el-table-column prop="correctRate" label="满分" align="center" />
+        <el-table-column prop="averageScore" label="得分" align="center" />
+        <el-table-column prop="highestScore" label="年级排名" align="center" />
+
+        <el-table-column prop="gradeRank" label="班级排名" align="center" />
+        <el-table-column prop="classRank" label="试题正确率" align="center" />
+        <el-table-column prop="errorCount" label="错题数" align="center" />
         <el-table-column label="操作" align="center">
           <template #default="{ row }">
             <a href="#" class="detail-link" @click.prevent="viewDetail(row)">详情</a>
