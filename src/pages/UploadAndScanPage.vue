@@ -204,8 +204,8 @@
           </el-button>
         </div>
 
-        <div style="text-align: center; margin-top: 20px;">
-          <el-button @click="resetAssignment" class="ai-button small secondary">
+                <div style="text-align: center; margin-top: 20px;">
+          <el-button @click="reselectAssignment" class="ai-button small secondary">
             重新选择作业
           </el-button>
         </div>
@@ -930,7 +930,19 @@ function resetAssignment() {
   uploadMethod.value = null
   showAssignmentForm.value = false
 }
-
+function reselectAssignment() {
+  // 重置当前作业
+  resetAssignment()
+  // 显示作业表单
+  showAssignmentForm.value = true
+  // 清空表单数据
+  assignmentForm.title = ''
+  assignmentForm.type = AssignmentType.HOMEWORK
+  assignmentForm.description = ''
+  assignmentForm.maxScore = 100
+  assignmentForm.classId = ''
+  assignmentForm.subject = ''
+}
 function handleFilesChange(files: FileInfo[]) {
   selectedFiles.value = files
 }
