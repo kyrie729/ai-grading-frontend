@@ -955,6 +955,7 @@ function handleFilePreview(file: FileInfo) {
   // 文件预览逻辑已在 FileUploader 组件中处理
 }
 
+// ... existing code ...
 async function startUpload() {
   if (!currentAssignment.value || selectedFiles.value.length === 0) return
 
@@ -991,8 +992,20 @@ async function startUpload() {
 
     // 上传成功后自动跳转到AI批改页面
     router.push(`${ROUTES.GRADING}?id=${currentAssignment.value.id}`)
+  } else {
+    // 上传失败，如果当前作业没有已上传的文件，则从历史记录中移除
+    const assignment = uploadStore.assignments.find(a => a.id === currentAssignment.value!.id)
+    if (assignment && (!assignment.files || assignment.files.length === 0)) {
+      // 移除没有文件的作业
+      await uploadStore.deleteAssignment(currentAssignment.value!.id)
+      resetAssignment()
+      ElMessage.error('上传失败，作业已被移除')
+    } else {
+      ElMessage.error('部分文件上传失败')
+    }
   }
 }
+// ... existing code ...
 
 function cancelUpload() {
   // 实际应用中应该调用 API 取消上传
