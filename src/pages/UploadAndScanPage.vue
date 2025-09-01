@@ -1036,6 +1036,18 @@ async function deleteAssignment(assignment: Assignment) {
     if (success && currentAssignment.value?.id === assignment.id) {
       resetAssignment()
     }
+
+    // 如果删除成功，跳转回作业表单并清空表单
+    if (success) {
+      showAssignmentForm.value = true;
+      // 清空表单数据
+      assignmentForm.title = '';
+      assignmentForm.type = AssignmentType.HOMEWORK;
+      assignmentForm.description = '';
+      assignmentForm.maxScore = 100;
+      assignmentForm.classId = '';
+      assignmentForm.subject = '';
+    }
   } catch (error) {
     // 用户取消删除
   }
