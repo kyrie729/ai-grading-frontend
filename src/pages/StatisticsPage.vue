@@ -66,7 +66,8 @@
         <el-table-column prop="errorCount" label="错题数" align="center" />
         <el-table-column label="操作" align="center">
           <template #default="{ row }">
-            <a href="#" class="detail-link" @click.prevent="viewDetail(row)">详情</a>
+            <el-button type="primary" size="small" @click="viewCurrentDetail(row)" style="margin-right: 5px;">本次</el-button>
+            <el-button type="success" size="small" @click="viewPeriodDetail(row)">阶段</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -138,9 +139,22 @@ const resetFilters = () => {
   ElMessage.info('已重置筛选条件')
 }
 
-// 查看详情
-const viewDetail = (row: any) => {
-  router.push(`/student-detail/${row.studentName}`)
+// 查看本次详情
+const viewCurrentDetail = (row: any) => {
+  // 传递查询参数，告诉详情页面显示当前内容
+  router.push({
+    path: `/student-detail/${row.studentName}`,
+    query: { tab: 'current' }
+  })
+}
+
+// 查看阶段详情
+const viewPeriodDetail = (row: any) => {
+  // 传递查询参数，告诉详情页面显示阶段内容
+  router.push({
+    path: `/student-detail/${row.studentName}`,
+    query: { tab: 'period' }
+  })
 }
 </script>
 

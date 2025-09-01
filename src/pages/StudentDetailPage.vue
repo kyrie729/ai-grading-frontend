@@ -5,7 +5,7 @@
     <el-button @click="$router.back()" class="back-button">返回上一页</el-button>
 
     <!-- 答题情况分析 -->
-    <div class="section">
+    <div class="section" v-show="activeTab === 'current' || activeTab === 'all'">
       <h2 class="section-title">答题情况分析</h2>
 
       <!-- 雷达图 -->
@@ -20,7 +20,7 @@
     </div>
 
     <!-- 详细答题情况 -->
-    <div class="section">
+    <div class="section" v-show="activeTab === 'current' || activeTab === 'all'">
       <h2 class="section-title">详细答题情况</h2>
       <el-table :data="detailedAnswers" border style="width: 100%" :header-cell-style="{ background: '#e6f7ff', color: '#303133', fontWeight: '500' }">
         <el-table-column prop="questionId" label="题号" align="center" />
@@ -36,7 +36,7 @@
     </div>
 
     <!-- 成绩统计 -->
-    <div class="section">
+    <div class="section" v-show="activeTab === 'period' || activeTab === 'all'">
       <h2 class="section-title">成绩统计</h2>
       <div class="filter-container">
         <div class="filter-item">
@@ -51,7 +51,7 @@
             <el-option label="全部" value="all" />
           </el-select>
         </div>
-        
+
       </div>
       <el-table :data="scoreStats" border style="width: 100%" :header-cell-style="{ background: '#e6f7ff', color: '#303133', fontWeight: '500' }">
         <el-table-column prop="index" label="序号" width="60" align="center" />
@@ -71,7 +71,7 @@
     </div>
 
     <!-- 知识点掌握情况统计 -->
-    <div class="section">
+    <div class="section" v-show="activeTab === 'period' || activeTab === 'all'">
       <h2 class="section-title">知识点掌握情况统计</h2>
       <el-table :data="knowledgeStats" border style="width: 100%" :header-cell-style="{ background: '#e6f7ff', color: '#303133', fontWeight: '500' }">
         <el-table-column prop="index" label="序号" width="60" align="center" />
@@ -96,13 +96,31 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import VChart from 'vue-echarts'
 import * as echarts from 'echarts'
 
 const route = useRoute()
 const router = useRouter()
+
+// 控制显示哪个标签页的内容
+const activeTab = ref<'current' | 'period' | 'all'>('all')
+
+// 监听路由查询参数变化
+watch(
+  () => route.query.tab,
+  (newTab) => {
+    if (newTab === 'current') {
+      activeTab.value = 'current'
+    } else if (newTab === 'period') {
+      activeTab.value = 'period'
+    } else {
+      activeTab.value = 'all'
+    }
+  },
+  { immediate: true }
+)
 
 // 获取学生姓名
 const studentName = ref(route.params.name as string)
