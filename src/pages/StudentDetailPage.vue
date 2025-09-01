@@ -1,4 +1,3 @@
-<!-- src/pages/StudentDetailPage.vue -->
 <template>
   <div class="student-detail-page">
     <h1 class="page-title">学生学情（{{ studentName }}）</h1>
@@ -50,6 +49,19 @@
           <el-select v-model="statType" placeholder="作业类型" style="width: 180px;">
             <el-option label="全部" value="all" />
           </el-select>
+        </div>
+        <div class="filter-item">
+          <label>作业布置时间：</label>
+          <el-date-picker
+            v-model="dateRange"
+            type="daterange"
+            range-separator=" - "
+            start-placeholder="开始时间"
+            end-placeholder="结束时间"
+            value-format="YYYY-MM-DD"
+            format="YYYY-MM-DD"
+            style="width: 300px;"
+          />
         </div>
 
       </div>
@@ -413,6 +425,7 @@ const knowledgeChartOption = computed(() => {
 const statSubject = ref('math')
 const statType = ref('all')
 const statMetric = ref('correctRate')
+const dateRange = ref<[string, string]>(['', ''])
 
 const queryAssignments = () => {
   console.log('查询作业数据')

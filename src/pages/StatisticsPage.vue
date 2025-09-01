@@ -7,19 +7,6 @@
       <!-- 筛选区域 -->
       <div class="filter-container">
         <div class="filter-item">
-          <label>作业布置时间：</label>
-          <el-date-picker
-            v-model="dateRange"
-            type="daterange"
-            range-separator=" - "
-            start-placeholder="开始时间"
-            end-placeholder="结束时间"
-            value-format="YYYY-MM-DD"
-            format="YYYY-MM-DD"
-            style="width: 300px;"
-          />
-        </div>
-        <div class="filter-item">
           <label>作业类型：</label>
           <el-select v-model="assignmentType" placeholder="全部" style="width: 180px;">
             <el-option label="全部" value="all" />
