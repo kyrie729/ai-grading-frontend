@@ -4,79 +4,35 @@
     <h1 class="page-title">学生学情（{{ studentName }}）</h1>
     <el-button @click="$router.back()" class="back-button">返回上一页</el-button>
 
-    <!-- 作业情况 -->
+    <!-- 答题情况分析 -->
     <div class="section">
-      <h2 class="section-title">作业情况</h2>
-      <div class="filter-container">
-        <div class="filter-item">
-          <label>作业状态：</label>
-          <el-select v-model="status" placeholder="全部" style="width: 180px;">
-            <el-option label="全部" value="all" />
-            <el-option label="已提交" value="submitted" />
-            <el-option label="未提交" value="unsubmitted" />
-          </el-select>
-        </div>
-        <div class="filter-item">
-          <label>作业类型：</label>
-          <el-select v-model="type" placeholder="全部" style="width: 180px;">
-            <el-option label="全部" value="all" />
-            <el-option label="常规作业" value="regular" />
-          </el-select>
-        </div>
-        <div class="filter-item">
-          <label>科目：</label>
-          <el-select v-model="subject" placeholder="科目" style="width: 180px;">
-            <el-option label="初中数学" value="math" />
-          </el-select>
-        </div>
-        <div class="filter-item">
-          <el-button type="primary" @click="queryAssignments" style="margin-right: 8px;">
-            <i class="el-icon-search"></i> 查询
-          </el-button>
-          <el-button @click="resetFilters">
-            <i class="el-icon-refresh"></i> 重置
-          </el-button>
-        </div>
+      <h2 class="section-title">答题情况分析</h2>
+
+      <!-- 雷达图 -->
+      <div class="chart-container" style="margin-bottom: 20px;">
+        <v-chart :option="radarChartOption" :style="{ height: '400px', width: '100%' }" autoresize />
       </div>
 
-      <el-table :data="assignments" border style="width: 100%" :header-cell-style="{ background: '#e6f7ff', color: '#303133', fontWeight: '500' }">
-        <el-table-column prop="index" label="序号" width="60" align="center" />
-        <el-table-column prop="studentName" label="学生" align="center" />
-        <el-table-column prop="assignmentDate" label="作业" align="center" />
-        <el-table-column prop="subject" label="科目" align="center" />
-        <el-table-column prop="status" label="作业状态" align="center" />
-        <el-table-column prop="type" label="作业类型" align="center" />
-        <el-table-column prop="submitTime" label="提交时间" align="center" />
-        <el-table-column prop="answerTime" label="答题时间" align="center" />
-        <el-table-column prop="questionCount" label="题量" align="center" />
-        <el-table-column prop="correctRate" label="正确率" align="center" />
-        <el-table-column prop="score" label="成绩" align="center" />
-        <el-table-column label="操作" align="center">
-          <template #default="{ row }">
-            <a href="#" class="detail-link" @click.prevent="viewAssignmentDetail(row)">详情</a>
-          </template>
-        </el-table-column>
-      </el-table>
+      <!-- 柱状图 -->
+      <div class="chart-container">
+        <v-chart :option="barChartOption" :style="{ height: '400px', width: '100%' }" autoresize />
+      </div>
     </div>
 
-    <!-- 作业提交情况统计 -->
+    <!-- 详细答题情况 -->
     <div class="section">
-      <h2 class="section-title">作业提交情况统计</h2>
-      <el-table :data="submissionStats" border style="width: 100%" :header-cell-style="{ background: '#e6f7ff', color: '#303133', fontWeight: '500' }">
-        <el-table-column prop="index" label="序号" width="60" align="center" />
-        <el-table-column prop="month" label="月份" align="center" />
-        <el-table-column prop="assignedCount" label="布置次数" align="center" />
-        <el-table-column prop="submittedCount" label="提交次数" align="center" />
-        <el-table-column prop="unsubmittedCount" label="未提交次数" align="center" />
-        <el-table-column prop="submissionRate" label="提交率" align="center" />
-        <el-table-column prop="gradedCount" label="已批改次数" align="center" />
-        <el-table-column prop="ungradedCount" label="未批改次数" align="center" />
-        <el-table-column prop="gradingRate" label="批改率" align="center" />
+      <h2 class="section-title">详细答题情况</h2>
+      <el-table :data="detailedAnswers" border style="width: 100%" :header-cell-style="{ background: '#e6f7ff', color: '#303133', fontWeight: '500' }">
+        <el-table-column prop="questionId" label="题号" align="center" />
+        <el-table-column prop="score" label="得分" align="center" />
+        <el-table-column prop="maxScore" label="满分" align="center" />
+        <el-table-column prop="progress" label="进度" align="center">
+          <template #default="{ row }">
+            <el-progress :percentage="row.progress" :status="row.status" />
+          </template>
+        </el-table-column>
+        <el-table-column prop="comment" label="评语" align="center" />
       </el-table>
-      <!-- 作业提交情况图表 -->
-      <div class="chart-container">
-        <v-chart :option="submissionChartOption" :style="{ height: '400px', width: '100%' }" autoresize />
-      </div>
     </div>
 
     <!-- 成绩统计 -->
@@ -185,16 +141,75 @@ const knowledgeStats = ref([
   { index: 5, knowledgePoint: '圆的性质', exerciseCount: 35, correctCount: 28, wrongCount: 7, correctRate: '80%', level: '良好' }
 ])
 
-// 作业提交情况统计图表配置
-const submissionChartOption = computed(() => {
-  const months = submissionStats.value.map(item => item.month)
-  const submittedData = submissionStats.value.map(item => item.submittedCount)
-  const unsubmittedData = submissionStats.value.map(item => item.unsubmittedCount)
-  const gradedData = submissionStats.value.map(item => item.gradedCount)
-  
+// 详细答题情况数据
+const detailedAnswers = ref([
+  { questionId: '6', score: 6, maxScore: 6, progress: 100, status: 'success', comment: '解答正确。计算了奶油冰棍每箱的销售收入（1.5×20=30元），并计算了每支水果冰棍的...' },
+  { questionId: '7', score: 5, maxScore: 6, progress: 83, status: 'exception', comment: '解答基本正确。王兵家用水量计算正确（1348.5-1327.2=21.3吨），但水费计算时误用了...' },
+  { questionId: '五1', score: 4, maxScore: 4, progress: 100, status: 'success', comment: '解答正确。题目要求用数字7654×组成一位小数乘一位小数的乘积算式使积最大，学生给...' },
+  { questionId: '五2', score: 6, maxScore: 6, progress: 100, status: 'success', comment: '解答正确。学生先计算100克以内的费用（100÷20=5段，5×1.2=6元），然后计算超出部...' },
+  { questionId: '4', score: 4, maxScore: 4, progress: 100, status: 'success', comment: '解答正确。根据37×44=1628，学生正确推导出：3.7×44=162.8，37×0.44=16.28，162...' }
+])
+
+// 雷达图配置
+const radarChartOption = computed(() => {
+  const categories = [
+    '题号6', '题号三6', '题号三5', '题号三4', '题号三3', '题号三2', '题号三1',
+    '题号11', '题号10', '题号9', '题号8', '题号7', '题号5', '题号4', '题号五2', '题号五1'
+  ]
+  const values = [5, 5.5, 5, 4.5, 4, 3.5, 3, 2.5, 2, 1.5, 1, 0.5, 0, 0, 0, 0]
+
   return {
     title: {
-      text: '作业提交情况统计',
+      text: '学生答题情况分析',
+      left: 'center',
+      textStyle: {
+        fontSize: 16,
+        fontWeight: 'bold'
+      }
+    },
+    tooltip: {
+      trigger: 'item'
+    },
+    legend: {
+      data: ['得分情况'],
+      bottom: '10%'
+    },
+    radar: {
+      name: {
+        textStyle: {
+          color: '#303133'
+        }
+      },
+      indicator: categories.map(item => ({ name: item, max: 6 }))
+    },
+    series: [
+      {
+        name: '得分情况',
+        type: 'radar',
+        data: [{ value: values, name: '得分情况' }],
+        areaStyle: {
+          opacity: 0.3
+        },
+        lineStyle: {
+          color: '#409eff'
+        },
+        itemStyle: {
+          color: '#409eff'
+        }
+      }
+    ]
+  }
+})
+
+// 柱状图配置
+const barChartOption = computed(() => {
+  const xData = ['6', '五1', '4', '6', '8', '10', '三1', '三3', '三5']
+  const scores = [6, 4, 4, 3, 2, 2, 2, 2, 2]
+  const fullScores = [6, 4, 4, 3, 3, 2, 2, 2, 2]
+
+  return {
+    title: {
+      text: '学生答题情况分析',
       left: 'center',
       textStyle: {
         fontSize: 16,
@@ -208,7 +223,7 @@ const submissionChartOption = computed(() => {
       }
     },
     legend: {
-      data: ['已提交', '未提交', '已批改'],
+      data: ['得分', '满分'],
       top: '10%'
     },
     grid: {
@@ -217,42 +232,28 @@ const submissionChartOption = computed(() => {
       bottom: '3%',
       containLabel: true
     },
-    xAxis: [
-      {
-        type: 'category',
-        data: months
-      }
-    ],
-    yAxis: [
-      {
-        type: 'value'
-      }
-    ],
+    xAxis: {
+      type: 'category',
+      data: xData
+    },
+    yAxis: {
+      type: 'value',
+      min: 0,
+      max: 6
+    },
     series: [
       {
-        name: '已提交',
+        name: '得分',
         type: 'bar',
-        stack: '总量',
-        barGap: 0,
-        data: submittedData,
+        data: scores,
         itemStyle: {
-          color: '#5470c6'
+          color: '#409eff'
         }
       },
       {
-        name: '未提交',
+        name: '满分',
         type: 'bar',
-        stack: '总量',
-        data: unsubmittedData,
-        itemStyle: {
-          color: '#ee6666'
-        }
-      },
-      {
-        name: '已批改',
-        type: 'bar',
-        stack: '批改',
-        data: gradedData,
+        data: fullScores,
         itemStyle: {
           color: '#91cc75'
         }
@@ -267,7 +268,7 @@ const scoreChartOption = computed(() => {
   const avgScores = scoreStats.value.map(item => parseFloat(item.avgScore))
   const maxScores = scoreStats.value.map(item => parseFloat(item.maxScore))
   const minScores = scoreStats.value.map(item => parseFloat(item.minScore))
-  
+
   return {
     title: {
       text: '成绩统计',
@@ -339,7 +340,7 @@ const scoreChartOption = computed(() => {
 const knowledgeChartOption = computed(() => {
   const knowledgePoints = knowledgeStats.value.map(item => item.knowledgePoint)
   const correctRates = knowledgeStats.value.map(item => parseFloat(item.correctRate))
-  
+
   return {
     title: {
       text: '知识点掌握情况',
@@ -396,9 +397,6 @@ const knowledgeChartOption = computed(() => {
 })
 
 // 筛选条件
-const status = ref('all')
-const type = ref('all')
-const subject = ref('math')
 const statSubject = ref('math')
 const statType = ref('all')
 const statMetric = ref('correctRate')
@@ -408,9 +406,7 @@ const queryAssignments = () => {
 }
 
 const resetFilters = () => {
-  status.value = 'all'
-  type.value = 'all'
-  subject.value = 'math'
+  // 无需重置，因为已移除原筛选逻辑
 }
 
 const viewAssignmentDetail = (row: any) => {
