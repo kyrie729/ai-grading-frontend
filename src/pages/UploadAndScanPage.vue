@@ -1,38 +1,6 @@
 <template>
   <div class="upload-and-scan-page">
-    <!-- 页面头部 -->
-    <div class="page-header">
-      <div class="header-content">
-        <h1 class="page-title">
-          <AiGradingLogo class="logo-icon" />
-          作业和试卷上传与扫描
-        </h1>
-      </div>
-      <div class="header-actions">
-        <el-select
-          v-if="activeTab === 'scan'"
-          v-model="selectedScene"
-          placeholder="请选择场景"
-          size="small"
-          class="scene-select"
-          style="width: 200px; margin-right: 16px;"
-        >
-          <el-option
-            label="印刷题+手写答案"
-            value="print-handwritten"
-          />
-          <el-option
-            label="印刷题+单面手写答题卡"
-            value="print-single-handwritten"
-          />
-          <el-option
-            label="印刷题+双面手写答题卡"
-            value="print-double-handwritten"
-          />
-        </el-select>
 
-      </div>
-    </div>
 
     <!-- 创建作业按钮 -->
     <div v-if="!showAssignmentForm && !currentAssignment" class="create-assignment-section">
@@ -479,6 +447,28 @@
               </el-button>
             </div>
           </template>
+          <div class="scene-selection-container">
+            <el-select
+              v-model="selectedScene"
+              placeholder="请选择场景"
+              size="small"
+              class="scene-select"
+              style="width: 220px; margin: 16px 0 0 auto; display: block;"
+            >
+              <el-option
+                label="印刷题+手写答案"
+                value="print-handwritten"
+              />
+              <el-option
+                label="印刷题+单面手写答题卡"
+                value="print-single-handwritten"
+              />
+              <el-option
+                label="印刷题+双面手写答题卡"
+                value="print-double-handwritten"
+              />
+            </el-select>
+          </div>
           <el-tabs v-model="activeScanTab" class="scan-tabs">
             <!-- 扫描仪标签页 -->
             <el-tab-pane label="扫描仪" name="scanner">
@@ -1390,48 +1380,17 @@ onMounted(() => {
 
 <style scoped>
 .upload-and-scan-page {
-  padding: 24px;
+  padding: 0;
   max-width: 100%;
   margin: 0 auto;
-  background: linear-gradient(135deg, #f5f7fa 0%, #e4edf9 100%);
+  background: linear-gradient(135deg, #f0f4f8 0%, #e6eef7 100%);
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   min-height: 100vh;
-}
-
-/* 页面头部 */
-.page-header {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 30px;
-  color: #303133;
-  padding: 10px 20px;
-  background-color: rgba(255, 255, 255, 0.7);
-  border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  flex-direction: column;
 }
 
-.header-content {
-  flex: 1;
-}
 
-.page-title {
-  font-size: 24px;
-  font-weight: 600;
-  margin: 0;
-  color: #303133;
-}
-
-.page-description {
-  color: #606266;
-  font-size: 14px;
-  margin: 8px 0 0;
-}
-
-.header-actions {
-  flex-shrink: 0;
-  margin-left: 20px;
-}
 
 /* 主标签页 */
 .main-tabs {
@@ -1460,10 +1419,27 @@ onMounted(() => {
   border-top-right-radius: 12px;
 }
 
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
 .upload-header-actions {
   display: flex;
   align-items: center;
   gap: 16px;
+}
+
+.scene-select {
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 6px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.scene-selection-container {
+  text-align: right;
+  padding: 0 20px;
 }
 
 /* 表单样式 */
@@ -1740,17 +1716,19 @@ onMounted(() => {
 }
 
 .ai-button.large {
-  padding: 16px 48px;
-  font-size: 20px;
+  padding: 18px 56px;
+  font-size: 22px;
   font-weight: 600;
-  border-radius: 30px;
-  box-shadow: 0 4px 16px rgba(64, 158, 255, 0.3);
-  transition: all 0.3s ease;
+  border-radius: 35px;
+  box-shadow: 0 8px 25px rgba(64, 158, 255, 0.35);
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  letter-spacing: 1px;
 }
 
 .ai-button.large:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(64, 158, 255, 0.4);
+  transform: translateY(-5px);
+  box-shadow: 0 12px 35px rgba(64, 158, 255, 0.5);
+  background: linear-gradient(90deg, #55a1ff, #9a45f0);
 }
 
 .ai-button.small {
@@ -2013,29 +1991,17 @@ onMounted(() => {
 /* 响应式设计 */
 @media (max-width: 768px) {
   .upload-and-scan-page {
-    padding: 16px;
-  }
-
-  .page-header {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 12px;
-    margin-bottom: 20px;
-  }
-
-  .header-actions {
-    margin-left: 0;
-    display: flex;
-    justify-content: center;
-  }
-
-  .page-title {
-    font-size: 20px;
-    text-align: center;
+    padding: 0;
   }
 
   .create-assignment-section {
-    min-height: calc(100vh - 150px);
+    flex: 1;
+    padding: 10px;
+  }
+
+  .custom-card {
+    border-radius: 0;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
   }
 
   .create-assignment-header {
@@ -2055,12 +2021,13 @@ onMounted(() => {
     flex-direction: column;
     align-items: center;
     gap: 20px;
-    margin-bottom: 30px;
+    margin: 30px 0;
   }
 
   .feature-card {
     width: 100%;
     max-width: 280px;
+    padding: 20px 15px;
   }
 
   .feature-icon {
@@ -2078,6 +2045,11 @@ onMounted(() => {
   .ai-button.large {
     padding: 14px 36px;
     font-size: 18px;
+    border-radius: 30px;
+  }
+
+  .hint-text {
+    font-size: 14px;
   }
 
   .card-header {
@@ -2085,6 +2057,16 @@ onMounted(() => {
     align-items: flex-start;
     gap: 8px;
     padding: 16px;
+  }
+
+  .scene-selection-container {
+    padding: 0 16px;
+    text-align: center;
+  }
+
+  .scene-select {
+    width: 100% !important;
+    margin: 12px 0 !important;
   }
 
   .upload-stats {
@@ -2218,43 +2200,33 @@ onMounted(() => {
   }
 }
 
-.logo-icon {
-  width: 32px;
-  height: 32px;
-  vertical-align: middle;
-  margin-right: 10px;
-}
-
-.button-icon {
-  margin-right: 5px;
-  vertical-align: middle;
-}
-
-/* 移动端适配 */
-@media (max-width: 768px) {
-  .logo-icon {
-    width: 28px;
-    height: 28px;
-  }
-}
 
 .create-assignment-section {
-  margin-bottom: 24px;
   display: flex;
   justify-content: center;
   align-items: center;
-  min-height: calc(100vh - 200px);
+  flex: 1;
+  padding: 20px;
+  background: transparent;
 }
 
 .custom-card {
   width: 100%;
   max-width: 1200px;
   margin: 0 auto;
+  border: none;
+  border-radius: 0;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  transition: all 0.4s ease;
+  overflow: hidden;
 }
 
 .create-assignment-header {
   text-align: center;
   padding: 40px 20px 20px;
+  animation: fadeInDown 0.8s ease-out;
 }
 
 .create-assignment-header h1 {
@@ -2262,6 +2234,7 @@ onMounted(() => {
   color: #303133;
   margin-bottom: 20px;
   font-weight: 600;
+  animation: fadeIn 1s ease-out;
 }
 
 .assignment-description {
@@ -2271,6 +2244,27 @@ onMounted(() => {
   max-width: 800px;
   margin-left: auto;
   margin-right: auto;
+  animation: fadeIn 1.2s ease-out;
+}
+
+@keyframes fadeInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 .create-assignment-content {
@@ -2280,13 +2274,25 @@ onMounted(() => {
   padding: 30px;
   min-height: 400px;
   justify-content: center;
+  animation: fadeInUp 0.8s ease-out;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .feature-cards {
   display: flex;
   justify-content: center;
   gap: 40px;
-  margin-bottom: 50px;
+  margin: 40px 0 50px;
   flex-wrap: wrap;
   width: 100%;
 }
@@ -2294,16 +2300,33 @@ onMounted(() => {
 .feature-card {
   text-align: center;
   width: 220px;
-  padding: 20px;
-  border-radius: 12px;
-  background-color: #f8f9fa;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-  transition: all 0.3s ease;
+  padding: 25px 20px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.8);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  backdrop-filter: blur(5px);
+  animation: fadeInUp 0.6s ease-out forwards;
+  opacity: 0;
+}
+
+.feature-card:nth-child(1) {
+  animation-delay: 0.1s;
+}
+
+.feature-card:nth-child(2) {
+  animation-delay: 0.3s;
+}
+
+.feature-card:nth-child(3) {
+  animation-delay: 0.5s;
 }
 
 .feature-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 6px 16px rgba(64, 158, 255, 0.2);
+  transform: translateY(-8px);
+  box-shadow: 0 12px 30px rgba(64, 158, 255, 0.25);
+  background: rgba(255, 255, 255, 0.95);
 }
 
 .feature-icon {
@@ -2330,6 +2353,7 @@ onMounted(() => {
   color: #909399;
   margin-top: 20px;
   font-style: italic;
+  animation: fadeIn 1.4s ease-out;
 }
 
 .upload-method-selection-dialog {
