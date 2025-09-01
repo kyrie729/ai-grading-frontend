@@ -1391,19 +1391,24 @@ onMounted(() => {
 <style scoped>
 .upload-and-scan-page {
   padding: 24px;
-  max-width: 1400px;
+  max-width: 100%;
   margin: 0 auto;
-  background-color: #f5f7fa;
+  background: linear-gradient(135deg, #f5f7fa 0%, #e4edf9 100%);
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  min-height: 100vh;
 }
 
 /* 页面头部 */
 .page-header {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 24px;
+  align-items: center;
+  margin-bottom: 30px;
   color: #303133;
+  padding: 10px 20px;
+  background-color: rgba(255, 255, 255, 0.7);
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 
 .header-content {
@@ -1735,8 +1740,17 @@ onMounted(() => {
 }
 
 .ai-button.large {
-  padding: 12px 24px;
-  font-size: 16px;
+  padding: 16px 48px;
+  font-size: 20px;
+  font-weight: 600;
+  border-radius: 30px;
+  box-shadow: 0 4px 16px rgba(64, 158, 255, 0.3);
+  transition: all 0.3s ease;
+}
+
+.ai-button.large:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(64, 158, 255, 0.4);
 }
 
 .ai-button.small {
@@ -2006,6 +2020,7 @@ onMounted(() => {
     flex-direction: column;
     align-items: stretch;
     gap: 12px;
+    margin-bottom: 20px;
   }
 
   .header-actions {
@@ -2016,6 +2031,53 @@ onMounted(() => {
 
   .page-title {
     font-size: 20px;
+    text-align: center;
+  }
+
+  .create-assignment-section {
+    min-height: calc(100vh - 150px);
+  }
+
+  .create-assignment-header {
+    padding: 20px 10px 10px;
+  }
+
+  .create-assignment-header h1 {
+    font-size: 24px;
+  }
+
+  .assignment-description {
+    font-size: 16px;
+    margin-bottom: 30px;
+  }
+
+  .feature-cards {
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 30px;
+  }
+
+  .feature-card {
+    width: 100%;
+    max-width: 280px;
+  }
+
+  .feature-icon {
+    font-size: 48px;
+  }
+
+  .feature-card h3 {
+    font-size: 20px;
+  }
+
+  .feature-card p {
+    font-size: 15px;
+  }
+
+  .ai-button.large {
+    padding: 14px 36px;
+    font-size: 18px;
   }
 
   .card-header {
@@ -2178,67 +2240,96 @@ onMounted(() => {
 
 .create-assignment-section {
   margin-bottom: 24px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: calc(100vh - 200px);
+}
+
+.custom-card {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
 }
 
 .create-assignment-header {
   text-align: center;
-  padding: 20px 20px 0;
+  padding: 40px 20px 20px;
 }
 
-.create-assignment-header h2 {
-  font-size: 24px;
+.create-assignment-header h1 {
+  font-size: 32px;
   color: #303133;
-  margin-bottom: 12px;
+  margin-bottom: 20px;
+  font-weight: 600;
 }
 
 .assignment-description {
-  font-size: 16px;
+  font-size: 18px;
   color: #606266;
-  margin-bottom: 24px;
+  margin-bottom: 40px;
+  max-width: 800px;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .create-assignment-content {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 20px;
+  padding: 30px;
+  min-height: 400px;
+  justify-content: center;
 }
 
 .feature-cards {
   display: flex;
   justify-content: center;
-  gap: 24px;
-  margin-bottom: 30px;
+  gap: 40px;
+  margin-bottom: 50px;
   flex-wrap: wrap;
+  width: 100%;
 }
 
 .feature-card {
   text-align: center;
-  width: 180px;
+  width: 220px;
+  padding: 20px;
+  border-radius: 12px;
+  background-color: #f8f9fa;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  transition: all 0.3s ease;
+}
+
+.feature-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 6px 16px rgba(64, 158, 255, 0.2);
 }
 
 .feature-icon {
-  font-size: 48px;
+  font-size: 64px;
   color: #409eff;
-  margin-bottom: 16px;
+  margin-bottom: 20px;
 }
 
 .feature-card h3 {
-  font-size: 18px;
+  font-size: 22px;
   color: #303133;
-  margin-bottom: 8px;
+  margin-bottom: 12px;
+  font-weight: 500;
 }
 
 .feature-card p {
-  font-size: 14px;
+  font-size: 16px;
   color: #606266;
-  line-height: 1.5;
+  line-height: 1.6;
 }
 
 .hint-text {
-  font-size: 14px;
+  font-size: 16px;
   color: #909399;
-  margin-top: 16px;
+  margin-top: 20px;
+  font-style: italic;
 }
 
 .upload-method-selection-dialog {
