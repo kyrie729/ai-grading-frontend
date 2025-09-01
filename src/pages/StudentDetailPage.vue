@@ -85,6 +85,31 @@
     <!-- 知识点掌握情况统计 -->
     <div class="section" v-show="activeTab === 'period' || activeTab === 'all'">
       <h2 class="section-title">知识点掌握情况统计</h2>
+      <div class="filter-container">
+        <div class="filter-item">
+          <label>科目：</label>
+          <el-select v-model="knowledgeSubject" placeholder="科目" style="width: 180px;">
+            <el-option label="初中数学" value="math" />
+          </el-select>
+        </div>
+        <div class="filter-item">
+          <label>作业布置时间：</label>
+          <el-date-picker
+            v-model="knowledgeDateRange"
+            type="daterange"
+            range-separator=" - "
+            start-placeholder="开始时间"
+            end-placeholder="结束时间"
+            value-format="YYYY-MM-DD"
+            format="YYYY-MM-DD"
+            style="width: 300px;"
+          />
+        </div>
+        <div class="filter-item">
+          <el-button type="primary" @click="queryKnowledgePoints">查询</el-button>
+          <el-button @click="resetKnowledgeFilters">重置</el-button>
+        </div>
+      </div>
       <el-table :data="knowledgeStats" border style="width: 100%" :header-cell-style="{ background: '#e6f7ff', color: '#303133', fontWeight: '500' }">
         <el-table-column prop="index" label="序号" width="60" align="center" />
         <el-table-column prop="knowledgePoint" label="知识点" align="center" />
@@ -421,11 +446,15 @@ const knowledgeChartOption = computed(() => {
   }
 })
 
-// 筛选条件
+// 成绩统计筛选条件
 const statSubject = ref('math')
 const statType = ref('all')
 const statMetric = ref('correctRate')
 const dateRange = ref<[string, string]>(['', ''])
+
+// 知识点掌握情况筛选条件
+const knowledgeSubject = ref('math')
+const knowledgeDateRange = ref<[string, string]>(['', ''])
 
 const queryAssignments = () => {
   console.log('查询作业数据')
@@ -433,6 +462,19 @@ const queryAssignments = () => {
 
 const resetFilters = () => {
   // 无需重置，因为已移除原筛选逻辑
+}
+
+// 知识点掌握情况查询和重置功能
+const queryKnowledgePoints = () => {
+  console.log('查询知识点掌握情况:', {
+    subject: knowledgeSubject.value,
+    dateRange: knowledgeDateRange.value
+  })
+}
+
+const resetKnowledgeFilters = () => {
+  knowledgeSubject.value = 'math'
+  knowledgeDateRange.value = ['', '']
 }
 
 const viewAssignmentDetail = (row: any) => {
