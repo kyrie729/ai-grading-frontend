@@ -623,6 +623,8 @@ const classSubjectData = ref([
   { subject: '高中数学', tasks: 63, completionRate: 26.9, gradingRate: 33.3, scoreRate: 25.4, videoTime: 44 * 60 + 20 },
   { subject: '高中英语', tasks: 6, completionRate: 16.7, gradingRate: 16.7, scoreRate: 8.7, videoTime: 0 * 60 + 12 },
   { subject: '高中化学', tasks: 4, completionRate: 100, gradingRate: 66.7, scoreRate: 1.4, videoTime: 12 * 60 + 23 },
+  { subject: '高中物理', tasks: 3, completionRate: 85, gradingRate: 80, scoreRate: 72.5, videoTime: 20 * 60 + 15 },
+  { subject: '高中生物', tasks: 5, completionRate: 75, gradingRate: 70, scoreRate: 68.3, videoTime: 22 * 60 + 10 },
   { subject: '高中历史', tasks: 1, completionRate: 100, gradingRate: 100, scoreRate: 66.2, videoTime: 0 * 60 + 2 },
   { subject: '高中地理', tasks: 2, completionRate: 100, gradingRate: 100, scoreRate: 63.5, videoTime: 0 * 60 + 2 },
   { subject: '高中政治', tasks: 1, completionRate: 100, gradingRate: 100, scoreRate: 64.2, videoTime: 0 * 60 + 2 }
@@ -663,6 +665,8 @@ const subjectData = ref([
   { subject: '高中数学', tasks: 63, completionRate: 26.9, gradingRate: 33.3, scoreRate: 25.4, videoTime: 44 * 60 + 20 },
   { subject: '高中英语', tasks: 6, completionRate: 16.7, gradingRate: 16.7, scoreRate: 8.7, videoTime: 0 * 60 + 12 },
   { subject: '高中化学', tasks: 4, completionRate: 100, gradingRate: 66.7, scoreRate: 1.4, videoTime: 12 * 60 + 23 },
+  { subject: '高中物理', tasks: 3, completionRate: 80, gradingRate: 75, scoreRate: 65.2, videoTime: 15 * 60 + 30 },
+  { subject: '高中生物', tasks: 5, completionRate: 70, gradingRate: 60, scoreRate: 58.7, videoTime: 18 * 60 + 45 },
   { subject: '高中历史', tasks: 1, completionRate: 100, gradingRate: 100, scoreRate: 66.2, videoTime: 0 * 60 + 2 },
   { subject: '高中地理', tasks: 2, completionRate: 100, gradingRate: 100, scoreRate: 63.5, videoTime: 0 * 60 + 2 },
   { subject: '高中政治', tasks: 1, completionRate: 100, gradingRate: 100, scoreRate: 64.2, videoTime: 0 * 60 + 2 }
@@ -708,7 +712,7 @@ function formatDuration(seconds: number): string {
   const hours = Math.floor(seconds / 3600)
   const minutes = Math.floor((seconds % 3600) / 60)
   const secs = seconds % 60
-  
+
   return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`
 }
 
@@ -828,28 +832,28 @@ function hideTooltip() {
 // 生成平滑路径
 function generateSmoothPath(data: number[]): string {
   if (!data || data.length === 0) return '';
-  
+
   const points = data.map((value, index) => {
     const x = (index / (data.length - 1)) * 100;
     const y = 100 - (value * 10);
     return { x, y };
   });
-  
+
   if (points.length < 2) return '';
-  
+
   let path = `M ${points[0].x} ${points[0].y}`;
-  
+
   for (let i = 1; i < points.length; i++) {
     const current = points[i];
     const prev = points[i - 1];
-    
+
     // 使用二次贝塞尔曲线创建平滑效果
     const controlX = (prev.x + current.x) / 2;
     const controlY = (prev.y + current.y) / 2;
-    
+
     path += ` Q ${controlX} ${controlY} ${current.x} ${current.y}`;
   }
-  
+
   return path;
 }
 
@@ -1584,33 +1588,33 @@ onMounted(() => {
   .analytics-page {
     padding: 16px;
   }
-  
+
   .page-header {
     flex-direction: column;
     gap: 16px;
     padding: 20px;
   }
-  
+
   .header-actions {
     width: 100%;
     justify-content: center;
   }
-  
+
   .stat-card {
     margin-bottom: 16px;
   }
-  
+
   .ring-chart {
     width: 250px;
     height: 250px;
   }
-  
+
   .ring-center {
     width: 100px;
     height: 100px;
     padding: 16px;
   }
-  
+
   .ring-center-number {
     font-size: 20px;
   }
@@ -1620,74 +1624,74 @@ onMounted(() => {
   .analytics-page {
     padding: 12px;
   }
-  
+
   .page-header {
     padding: 16px;
     margin-bottom: 16px;
   }
-  
+
   .page-title {
     font-size: 20px;
   }
-  
+
   .navigation-card {
     margin-bottom: 16px;
   }
-  
+
   .stat-card {
     margin-bottom: 12px;
   }
-  
+
   .card-content {
     padding: 16px;
   }
-  
+
   .stat-value {
     font-size: 24px;
   }
-  
+
   .chart-container {
     height: 60px;
   }
-  
+
   .data-display h2 {
     font-size: 18px;
     margin-bottom: 16px;
   }
-  
+
   .comparison-chart {
     padding: 16px;
     min-height: 300px;
   }
-  
+
   .bars-container {
     height: 250px;
   }
-  
+
   .bar-group {
     width: 60px;
     margin: 0 6px;
   }
-  
+
   .ring-chart {
     width: 200px;
     height: 200px;
   }
-  
+
   .ring-center {
     width: 80px;
     height: 80px;
     padding: 12px;
   }
-  
+
   .ring-center-number {
     font-size: 18px;
   }
-  
+
   .comparison-bar {
     padding: 8px;
   }
-  
+
   .bar-container {
     height: 20px;
   }
@@ -1697,60 +1701,60 @@ onMounted(() => {
   .analytics-page {
     padding: 8px;
   }
-  
+
   .page-header {
     padding: 12px;
   }
-  
+
   .page-title {
     font-size: 18px;
   }
-  
+
   .header-actions {
     flex-direction: column;
     gap: 8px;
   }
-  
+
   .header-actions .el-button {
     width: 100%;
   }
-  
+
   .stat-value {
     font-size: 20px;
   }
-  
+
   .chart-container {
     height: 50px;
   }
-  
+
   .bars-container {
     height: 200px;
   }
-  
+
   .bar-group {
     width: 40px;
     margin: 0 4px;
   }
-  
+
   .bar-label {
     font-size: 12px;
   }
-  
+
   .ring-chart {
     width: 180px;
     height: 180px;
   }
-  
+
   .ring-center {
     width: 70px;
     height: 70px;
     padding: 10px;
   }
-  
+
   .ring-center-number {
     font-size: 16px;
   }
-  
+
   .comparison-chart {
     padding: 12px;
     min-height: 250px;
