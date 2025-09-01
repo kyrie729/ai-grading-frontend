@@ -37,7 +37,28 @@
     <!-- 创建作业按钮 -->
     <div v-if="!showAssignmentForm && !currentAssignment" class="create-assignment-section">
       <el-card class="custom-card" shadow="never">
+        <div class="create-assignment-header">
+          <h1>基于智能体的智慧学习系统</h1>
+          <p class="assignment-description">开始新的批改任务，上传学生作业或试卷进行AI智能批改</p>
+        </div>
         <div class="create-assignment-content">
+          <div class="feature-cards">
+            <div class="feature-card">
+              <el-icon class="feature-icon"><Document /></el-icon>
+              <h3>批量上传</h3>
+              <p>支持多种格式文件批量上传，提高工作效率</p>
+            </div>
+            <div class="feature-card">
+              <el-icon class="feature-icon"><Camera /></el-icon>
+              <h3>扫描识别</h3>
+              <p>连接扫描仪直接扫描纸质作业，自动识别内容</p>
+            </div>
+            <div class="feature-card">
+              <el-icon class="feature-icon"><MagicStick /></el-icon>
+              <h3>AI批改</h3>
+              <p>智能AI批改，快速准确，减轻教师负担</p>
+            </div>
+          </div>
           <el-button
             @click="showAssignmentForm = true"
             class="ai-button large"
@@ -45,6 +66,7 @@
           >
             创建作业
           </el-button>
+          <p class="hint-text">点击上方按钮开始创建新的作业批改任务</p>
         </div>
       </el-card>
     </div>
@@ -611,7 +633,7 @@
             </el-tab-pane>
           </el-tabs>
         </el-card>
-        
+
         <!-- 作业列表 -->
         <el-card class="assignment-list custom-card" shadow="never">
           <template #header>
@@ -740,7 +762,7 @@
 import { ref, reactive, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox, type FormInstance, type FormRules } from 'element-plus'
-import { Document, Camera, Upload } from '@element-plus/icons-vue'
+import { Document, Camera, Upload, MagicStick } from '@element-plus/icons-vue'
 import { useUploadStore } from '@/stores/upload'
 import { useGradingStore } from '@/stores/grading'
 import { addScannedGradingResult } from '@/api/grading'
@@ -931,7 +953,7 @@ async function reselectAssignment() {
       console.error('删除作业失败:', error)
     }
   }
-  
+
   // 重置所有状态
   uploadStore.setCurrentAssignment(null)
   selectedFiles.value = []
@@ -2158,11 +2180,65 @@ onMounted(() => {
   margin-bottom: 24px;
 }
 
+.create-assignment-header {
+  text-align: center;
+  padding: 20px 20px 0;
+}
+
+.create-assignment-header h2 {
+  font-size: 24px;
+  color: #303133;
+  margin-bottom: 12px;
+}
+
+.assignment-description {
+  font-size: 16px;
+  color: #606266;
+  margin-bottom: 24px;
+}
+
 .create-assignment-content {
   display: flex;
-  justify-content: center;
+  flex-direction: column;
   align-items: center;
-  height: 200px;
+  padding: 20px;
+}
+
+.feature-cards {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  margin-bottom: 30px;
+  flex-wrap: wrap;
+}
+
+.feature-card {
+  text-align: center;
+  width: 180px;
+}
+
+.feature-icon {
+  font-size: 48px;
+  color: #409eff;
+  margin-bottom: 16px;
+}
+
+.feature-card h3 {
+  font-size: 18px;
+  color: #303133;
+  margin-bottom: 8px;
+}
+
+.feature-card p {
+  font-size: 14px;
+  color: #606266;
+  line-height: 1.5;
+}
+
+.hint-text {
+  font-size: 14px;
+  color: #909399;
+  margin-top: 16px;
 }
 
 .upload-method-selection-dialog {
@@ -2187,6 +2263,25 @@ onMounted(() => {
     width: 100%;
     margin-left: 0 !important;
     margin-bottom: 12px;
+  }
+
+  .feature-cards {
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .feature-card {
+    width: 100%;
+    max-width: 250px;
+  }
+
+  .create-assignment-header h2 {
+    font-size: 20px;
+  }
+
+  .assignment-description {
+    font-size: 14px;
   }
 }
 </style>
