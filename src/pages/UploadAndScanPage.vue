@@ -172,6 +172,14 @@
               >
                 创建作业和试卷
               </el-button>
+              <el-button
+                @click="showAssignmentForm = false"
+                :size="isMobile ? 'small' : 'default'"
+                :style="{ width: isMobile ? '100%' : 'auto', marginLeft: '10px' }"
+                class="ai-button secondary"
+              >
+                返回
+              </el-button>
             </el-form-item>
 
             <!-- 上传方式选择 -->
