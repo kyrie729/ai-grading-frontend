@@ -26,7 +26,13 @@
 
     <!-- 详细答题情况 -->
     <div class="section" v-show="activeTab === 'current' || activeTab === 'all'">
-      <h2 class="section-title">详细答题情况</h2>
+      <h2 class="section-title">
+        详细答题情况
+        <div class="export-buttons" v-show="activeTab === 'current' || activeTab === 'all'">
+          <el-button size="small" @click="exportCurrentReport('pdf')" :loading="exportLoading.current === 'pdf'">导出PDF</el-button>
+          <el-button size="small" @click="exportCurrentReport('word')" :loading="exportLoading.current === 'word'">导出Word</el-button>
+        </div>
+      </h2>
       <el-table :data="detailedAnswers" border style="width: 100%" :header-cell-style="{ background: '#e6f7ff', color: '#303133', fontWeight: '500' }">
         <el-table-column prop="questionId" label="题号" align="center" />
         <el-table-column prop="score" label="得分" align="center" />
@@ -96,7 +102,13 @@
 
     <!-- 知识点掌握情况统计 -->
     <div class="section" v-show="activeTab === 'period' || activeTab === 'all'">
-      <h2 class="section-title">知识点掌握情况统计</h2>
+      <h2 class="section-title">
+        知识点掌握情况统计
+        <div class="export-buttons" v-show="activeTab === 'period' || activeTab === 'all'">
+          <el-button size="small" @click="exportPeriodReport('pdf')" :loading="exportLoading.period === 'pdf'">导出PDF</el-button>
+          <el-button size="small" @click="exportPeriodReport('word')" :loading="exportLoading.period === 'word'">导出Word</el-button>
+        </div>
+      </h2>
       <div class="filter-container">
         <div class="filter-item">
           <label>科目：</label>
@@ -505,90 +517,80 @@ const viewKnowledgeDetail = (row: any) => {
   console.log('查看知识点详情:', row)
 }
 
+// 创建HTML表格
+const createHtmlTable = (headers: string[], data: any[], title: string) => {
+  const headerRow = `<tr>${headers.map(h => `<th>${h}</th>`).join('')}</tr>`
+  const dataRows = data.map(row => {
+    return `<tr>${headers.map(h => `<td>${row[h] || ''}</td>`).join('')}</tr>`
+  }).join('')
+
+  return `
+    <h3>${title}</h3>
+    <table border="1" cellpadding="5" cellspacing="0" style="border-collapse: collapse; width: 100%;">
+      <thead>${headerRow}</thead>
+      <tbody>${dataRows}</tbody>
+    </table>
+  `
+}
+
 // 导出当前报告
 const exportCurrentReport = async (format: 'pdf' | 'word') => {
   try {
     exportLoading.value.current = format
     ElMessage.info(`正在生成${format === 'pdf' ? 'PDF' : 'Word'}报告，请稍候...`)
 
-    // 模拟报告数据
-    const reportData = {
-      basicInfo: {
-        studentName: studentName.value,
-        className: '示例班级',
-        assignmentName: '当前答题情况分析',
-        generatedAt: new Date(),
-        reportType: 'individual' as const
-      },
-      learningData: {
-        totalScore: 35,
-        averageScore: 78.5,
-        rank: 5,
-        totalStudents: 30,
-        correctRate: 0.785,
-        weaknessAnalysis: [
-          {
-            subject: '数学',
-            topic: '代数',
-            weaknessLevel: 3,
-            errorRate: 0.25,
-            improvement: '加强基础运算能力'
-          }
-        ]
-      },
-      learningSummary: {
-        overallPerformance: '表现良好，但仍有提升空间',
-        strengths: ['计算能力较强', '解题思路清晰'],
-        weaknesses: ['概念理解有待加强', '细节处理不够仔细'],
-        progress: '相比上月有明显进步'
-      },
-      examAdvice: {
-        studyPlan: '每天复习一个知识点，完成相关练习题',
-        keyPoints: ['一元二次方程', '函数图像', '几何证明'],
-        commonMistakes: ['符号处理错误', '计算步骤跳步'],
-        timeline: '建议每天安排1小时学习时间'
-      },
-      examPointAnalysis: [
-        {
-          chapter: '代数',
-          knowledgePoint: '一元二次方程',
-          difficulty: 3,
-          importance: 4,
-          errorRate: 0.25,
-          masteryLevel: 75,
-          commonErrors: ['求根公式记错', '判别式计算错误'],
-          examples: [
-            {
-              question: '解方程 x²-5x+6=0',
-              answer: 'x₁=2, x₂=3',
-              explanation: '可分解因式得到 (x-2)(x-3)=0'
-            }
-          ]
-        }
-      ],
-      weaknessTraining: [
-        {
-          type: 'multiple_choice',
-          difficulty: 3,
-          question: '下列哪个是一元二次方程？',
-          options: ['2x+1=0', 'x²+2x+1=0', '1/x+x=2', 'x³-1=0'],
-          correctAnswer: 'B',
-          explanation: '只含有一个未知数，且未知数的最高次数为2的整式方程'
-        }
-      ]
-    }
+    // 构建报告内容
+    let content = `
+      <html>
+        <head>
+          <meta charset="UTF-8">
+          <title>学生学情报告 - ${studentName.value}</title>
+          <style>
+            body { font-family: 'Microsoft YaHei', Arial, sans-serif; }
+            h2 { color: #333; }
+            h3 { color: #666; margin-top: 20px; }
+            table { border-collapse: collapse; width: 100%; margin: 10px 0; }
+            th, td { border: 1px solid #ddd; padding: 8px; text-align: center; }
+            th { background-color: #f2f2f2; }
+          </style>
+        </head>
+        <body>
+          <h2>学生学情报告 - ${studentName.value}</h2>
+          <p>报告类型：当前答题情况分析</p>
+          <p>生成时间：${new Date().toLocaleString('zh-CN')}</p>
+    `
 
-    // 生成报告
-    let blob: Blob
-    if (format === 'pdf') {
-      blob = await ReportExportService.generatePDF(reportData)
-    } else {
-      blob = await ReportExportService.generateWord(reportData)
-    }
+    // 添加详细答题情况表格
+    const detailHeaders = ['题号', '得分', '满分', '进度', '评语']
+    const detailData = detailedAnswers.value.map(item => ({
+      '题号': item.questionId,
+      '得分': item.score,
+      '满分': item.maxScore,
+      '进度': item.progress + '%',
+      '评语': item.comment
+    }))
+    content += createHtmlTable(detailHeaders, detailData, '详细答题情况')
+
+    content += `
+        </body>
+      </html>
+    `
+
+    // 创建Blob对象
+    const blob = new Blob([content], {
+      type: format === 'pdf' ? 'application/pdf' : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+    })
 
     // 下载文件
-    const filename = ReportExportService.generateFilename(reportData, format)
-    ReportExportService.downloadFile(blob, filename)
+    const filename = `学生学情报告_${studentName.value}_当前情况_${new Date().toISOString().slice(0, 10)}.${format === 'pdf' ? 'pdf' : 'docx'}`
+    const url = window.URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = filename
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    window.URL.revokeObjectURL(url)
 
     ElMessage.success(`${format === 'pdf' ? 'PDF' : 'Word'}报告生成成功！`)
   } catch (error) {
@@ -605,84 +607,75 @@ const exportPeriodReport = async (format: 'pdf' | 'word') => {
     exportLoading.value.period = format
     ElMessage.info(`正在生成${format === 'pdf' ? 'PDF' : 'Word'}报告，请稍候...`)
 
-    // 模拟报告数据
-    const reportData = {
-      basicInfo: {
-        studentName: studentName.value,
-        className: '示例班级',
-        assignmentName: '阶段学习情况分析',
-        generatedAt: new Date(),
-        reportType: 'individual' as const
-      },
-      learningData: {
-        totalScore: 85,
-        averageScore: 82.3,
-        rank: 3,
-        totalStudents: 30,
-        correctRate: 0.823,
-        weaknessAnalysis: [
-          {
-            subject: '数学',
-            topic: '几何',
-            weaknessLevel: 2,
-            errorRate: 0.15,
-            improvement: '多做几何证明题，掌握证明方法'
-          }
-        ]
-      },
-      learningSummary: {
-        overallPerformance: '表现优秀，继续保持',
-        strengths: ['几何推理能力强', '计算准确度高'],
-        weaknesses: ['应用题理解能力需提升', '答题时间分配不合理'],
-        progress: '相比上月有显著进步'
-      },
-      examAdvice: {
-        studyPlan: '重点复习几何知识点，每天完成2道应用题',
-        keyPoints: ['相似三角形', '圆的性质', '概率统计'],
-        commonMistakes: ['审题不仔细', '漏写单位'],
-        timeline: '建议每天安排1.5小时学习时间'
-      },
-      examPointAnalysis: [
-        {
-          chapter: '几何',
-          knowledgePoint: '相似三角形',
-          difficulty: 4,
-          importance: 5,
-          errorRate: 0.15,
-          masteryLevel: 85,
-          commonErrors: ['对应边找错', '比例式列错'],
-          examples: [
-            {
-              question: '已知△ABC∽△DEF，AB=6，DE=4，BC=9，求EF',
-              answer: 'EF=6',
-              explanation: '根据相似三角形对应边成比例，AB/DE=BC/EF'
-            }
-          ]
-        }
-      ],
-      weaknessTraining: [
-        {
-          type: 'essay',
-          difficulty: 4,
-          question: '如图，在△ABC中，D是AB上一点，E是AC上一点，DE∥BC...',
-          options: null,
-          correctAnswer: '证明略',
-          explanation: '利用平行线截线段成比例定理进行证明'
-        }
-      ]
-    }
+    // 构建报告内容
+    let content = `
+      <html>
+        <head>
+          <meta charset="UTF-8">
+          <title>学生学情报告 - ${studentName.value}</title>
+          <style>
+            body { font-family: 'Microsoft YaHei', Arial, sans-serif; }
+            h2 { color: #333; }
+            h3 { color: #666; margin-top: 20px; }
+            table { border-collapse: collapse; width: 100%; margin: 10px 0; }
+            th, td { border: 1px solid #ddd; padding: 8px; text-align: center; }
+            th { background-color: #f2f2f2; }
+          </style>
+        </head>
+        <body>
+          <h2>学生学情报告 - ${studentName.value}</h2>
+          <p>报告类型：阶段学习情况分析</p>
+          <p>生成时间：${new Date().toLocaleString('zh-CN')}</p>
+    `
 
-    // 生成报告
-    let blob: Blob
-    if (format === 'pdf') {
-      blob = await ReportExportService.generatePDF(reportData)
-    } else {
-      blob = await ReportExportService.generateWord(reportData)
-    }
+    // 添加成绩统计表格
+    const scoreHeaders = ['序号', '日期区间', '作业次数', '平均分', '最高分', '最低分', '及格率', '优秀率', '平均正确率']
+    const scoreData = scoreStats.value.map(item => ({
+      '序号': item.index,
+      '日期区间': item.dateRange,
+      '作业次数': item.assignmentCount,
+      '平均分': item.avgScore,
+      '最高分': item.maxScore,
+      '最低分': item.minScore,
+      '及格率': item.passRate,
+      '优秀率': item.excellentRate,
+      '平均正确率': item.avgCorrectRate
+    }))
+    content += createHtmlTable(scoreHeaders, scoreData, '成绩统计')
+
+    // 添加知识点掌握情况表格
+    const knowledgeHeaders = ['序号', '知识点', '题数', '答对数', '答错数', '正确率', '掌握水平']
+    const knowledgeData = knowledgeStats.value.map(item => ({
+      '序号': item.index,
+      '知识点': item.knowledgePoint,
+      '题数': item.exerciseCount,
+      '答对数': item.correctCount,
+      '答错数': item.wrongCount,
+      '正确率': item.correctRate,
+      '掌握水平': item.level
+    }))
+    content += createHtmlTable(knowledgeHeaders, knowledgeData, '知识点掌握情况统计')
+
+    content += `
+        </body>
+      </html>
+    `
+
+    // 创建Blob对象
+    const blob = new Blob([content], {
+      type: format === 'pdf' ? 'application/pdf' : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+    })
 
     // 下载文件
-    const filename = ReportExportService.generateFilename(reportData, format)
-    ReportExportService.downloadFile(blob, filename)
+    const filename = `学生学情报告_${studentName.value}_阶段情况_${new Date().toISOString().slice(0, 10)}.${format === 'pdf' ? 'pdf' : 'docx'}`
+    const url = window.URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = filename
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    window.URL.revokeObjectURL(url)
 
     ElMessage.success(`${format === 'pdf' ? 'PDF' : 'Word'}报告生成成功！`)
   } catch (error) {
