@@ -931,6 +931,15 @@ function resetAssignment() {
   showAssignmentForm.value = false
 }
 function reselectAssignment() {
+  // 如果当前有选中的作业且该作业没有文件，则从历史记录中删除
+  if (currentAssignment.value) {
+    const assignment = uploadStore.assignments.find(a => a.id === currentAssignment.value?.id);
+    if (assignment && (!assignment.files || assignment.files.length === 0)) {
+      // 移除没有文件的作业
+      uploadStore.deleteAssignment(currentAssignment.value.id);
+    }
+  }
+
   // 重置当前作业
   resetAssignment()
   // 显示作业表单
