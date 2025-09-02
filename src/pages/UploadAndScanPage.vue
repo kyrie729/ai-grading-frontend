@@ -1191,22 +1191,6 @@ function sendToAiGrading(extractedResult: { text: string; time: string }) {
   gradingStore.addGradingResult(gradingResult)
   ElMessage.success('已将结果发送到AI批改')
 
-  // 更新作业文件数量
-  if (currentAssignment.value) {
-    // 创建模拟的文件信息
-    const fileInfo = {
-      name: `抽取结果${Date.now()}.txt`,
-      size: extractedResult.text.length,
-      type: 'text/plain'
-    }
-
-    // 将文件添加到当前作业
-    if (!currentAssignment.value.files) {
-      currentAssignment.value.files = []
-    }
-    currentAssignment.value.files.push(fileInfo)
-  }
-
   // 更新作业状态为已上传
   uploadStore.updateAssignmentStatus(currentAssignment.value.id, AssignmentStatus.UPLOADED)
   // 跳转到AI批改页面
@@ -1346,7 +1330,7 @@ async function startScan() {
 
             // 更新上传进度
             const fileId = `scan-${Date.now()}-${recognizedResults.value.length}`
-            uploadProgress.value[fileId] = {
+            uploadStore.uploadProgress[fileId] = {
               fileId,
               fileName: fileInfo.name,
               progress: 100,
