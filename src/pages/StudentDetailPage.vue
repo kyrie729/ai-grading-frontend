@@ -5,7 +5,13 @@
 
     <!-- 答题情况分析 -->
     <div class="section" v-show="activeTab === 'current' || activeTab === 'all'">
-      <h2 class="section-title">答题情况分析</h2>
+      <h2 class="section-title">
+        答题情况分析
+        <div class="export-buttons" v-show="activeTab === 'current' || activeTab === 'all'">
+          <el-button size="small" @click="exportCurrentReport('pdf')" :loading="exportLoading.current === 'pdf'">导出PDF</el-button>
+          <el-button size="small" @click="exportCurrentReport('word')" :loading="exportLoading.current === 'word'">导出Word</el-button>
+        </div>
+      </h2>
 
       <!-- 雷达图 -->
       <div class="chart-container" style="margin-bottom: 20px;">
@@ -36,7 +42,13 @@
 
     <!-- 成绩统计 -->
     <div class="section" v-show="activeTab === 'period' || activeTab === 'all'">
-      <h2 class="section-title">成绩统计</h2>
+      <h2 class="section-title">
+        成绩统计
+        <div class="export-buttons" v-show="activeTab === 'period' || activeTab === 'all'">
+          <el-button size="small" @click="exportPeriodReport('pdf')" :loading="exportLoading.period === 'pdf'">导出PDF</el-button>
+          <el-button size="small" @click="exportPeriodReport('word')" :loading="exportLoading.period === 'word'">导出Word</el-button>
+        </div>
+      </h2>
       <div class="filter-container">
         <div class="filter-item">
           <label>科目：</label>
@@ -135,14 +147,22 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { ElMessage } from 'element-plus'
 import VChart from 'vue-echarts'
 import * as echarts from 'echarts'
+import { ReportExportService } from '@/services/reportExport'
 
 const route = useRoute()
 const router = useRouter()
 
 // 控制显示哪个标签页的内容
 const activeTab = ref<'current' | 'period' | 'all'>('all')
+
+// 导出加载状态
+const exportLoading = ref({
+  current: '',
+  period: ''
+})
 
 // 监听路由查询参数变化
 watch(
@@ -484,6 +504,194 @@ const viewAssignmentDetail = (row: any) => {
 const viewKnowledgeDetail = (row: any) => {
   console.log('查看知识点详情:', row)
 }
+
+// 导出当前报告
+const exportCurrentReport = async (format: 'pdf' | 'word') => {
+  try {
+    exportLoading.value.current = format
+    ElMessage.info(`正在生成${format === 'pdf' ? 'PDF' : 'Word'}报告，请稍候...`)
+
+    // 模拟报告数据
+    const reportData = {
+      basicInfo: {
+        studentName: studentName.value,
+        className: '示例班级',
+        assignmentName: '当前答题情况分析',
+        generatedAt: new Date(),
+        reportType: 'individual' as const
+      },
+      learningData: {
+        totalScore: 35,
+        averageScore: 78.5,
+        rank: 5,
+        totalStudents: 30,
+        correctRate: 0.785,
+        weaknessAnalysis: [
+          {
+            subject: '数学',
+            topic: '代数',
+            weaknessLevel: 3,
+            errorRate: 0.25,
+            improvement: '加强基础运算能力'
+          }
+        ]
+      },
+      learningSummary: {
+        overallPerformance: '表现良好，但仍有提升空间',
+        strengths: ['计算能力较强', '解题思路清晰'],
+        weaknesses: ['概念理解有待加强', '细节处理不够仔细'],
+        progress: '相比上月有明显进步'
+      },
+      examAdvice: {
+        studyPlan: '每天复习一个知识点，完成相关练习题',
+        keyPoints: ['一元二次方程', '函数图像', '几何证明'],
+        commonMistakes: ['符号处理错误', '计算步骤跳步'],
+        timeline: '建议每天安排1小时学习时间'
+      },
+      examPointAnalysis: [
+        {
+          chapter: '代数',
+          knowledgePoint: '一元二次方程',
+          difficulty: 3,
+          importance: 4,
+          errorRate: 0.25,
+          masteryLevel: 75,
+          commonErrors: ['求根公式记错', '判别式计算错误'],
+          examples: [
+            {
+              question: '解方程 x²-5x+6=0',
+              answer: 'x₁=2, x₂=3',
+              explanation: '可分解因式得到 (x-2)(x-3)=0'
+            }
+          ]
+        }
+      ],
+      weaknessTraining: [
+        {
+          type: 'multiple_choice',
+          difficulty: 3,
+          question: '下列哪个是一元二次方程？',
+          options: ['2x+1=0', 'x²+2x+1=0', '1/x+x=2', 'x³-1=0'],
+          correctAnswer: 'B',
+          explanation: '只含有一个未知数，且未知数的最高次数为2的整式方程'
+        }
+      ]
+    }
+
+    // 生成报告
+    let blob: Blob
+    if (format === 'pdf') {
+      blob = await ReportExportService.generatePDF(reportData)
+    } else {
+      blob = await ReportExportService.generateWord(reportData)
+    }
+
+    // 下载文件
+    const filename = ReportExportService.generateFilename(reportData, format)
+    ReportExportService.downloadFile(blob, filename)
+
+    ElMessage.success(`${format === 'pdf' ? 'PDF' : 'Word'}报告生成成功！`)
+  } catch (error) {
+    console.error('导出报告失败:', error)
+    ElMessage.error('报告生成失败，请稍后重试')
+  } finally {
+    exportLoading.value.current = ''
+  }
+}
+
+// 导出阶段报告
+const exportPeriodReport = async (format: 'pdf' | 'word') => {
+  try {
+    exportLoading.value.period = format
+    ElMessage.info(`正在生成${format === 'pdf' ? 'PDF' : 'Word'}报告，请稍候...`)
+
+    // 模拟报告数据
+    const reportData = {
+      basicInfo: {
+        studentName: studentName.value,
+        className: '示例班级',
+        assignmentName: '阶段学习情况分析',
+        generatedAt: new Date(),
+        reportType: 'individual' as const
+      },
+      learningData: {
+        totalScore: 85,
+        averageScore: 82.3,
+        rank: 3,
+        totalStudents: 30,
+        correctRate: 0.823,
+        weaknessAnalysis: [
+          {
+            subject: '数学',
+            topic: '几何',
+            weaknessLevel: 2,
+            errorRate: 0.15,
+            improvement: '多做几何证明题，掌握证明方法'
+          }
+        ]
+      },
+      learningSummary: {
+        overallPerformance: '表现优秀，继续保持',
+        strengths: ['几何推理能力强', '计算准确度高'],
+        weaknesses: ['应用题理解能力需提升', '答题时间分配不合理'],
+        progress: '相比上月有显著进步'
+      },
+      examAdvice: {
+        studyPlan: '重点复习几何知识点，每天完成2道应用题',
+        keyPoints: ['相似三角形', '圆的性质', '概率统计'],
+        commonMistakes: ['审题不仔细', '漏写单位'],
+        timeline: '建议每天安排1.5小时学习时间'
+      },
+      examPointAnalysis: [
+        {
+          chapter: '几何',
+          knowledgePoint: '相似三角形',
+          difficulty: 4,
+          importance: 5,
+          errorRate: 0.15,
+          masteryLevel: 85,
+          commonErrors: ['对应边找错', '比例式列错'],
+          examples: [
+            {
+              question: '已知△ABC∽△DEF，AB=6，DE=4，BC=9，求EF',
+              answer: 'EF=6',
+              explanation: '根据相似三角形对应边成比例，AB/DE=BC/EF'
+            }
+          ]
+        }
+      ],
+      weaknessTraining: [
+        {
+          type: 'essay',
+          difficulty: 4,
+          question: '如图，在△ABC中，D是AB上一点，E是AC上一点，DE∥BC...',
+          options: null,
+          correctAnswer: '证明略',
+          explanation: '利用平行线截线段成比例定理进行证明'
+        }
+      ]
+    }
+
+    // 生成报告
+    let blob: Blob
+    if (format === 'pdf') {
+      blob = await ReportExportService.generatePDF(reportData)
+    } else {
+      blob = await ReportExportService.generateWord(reportData)
+    }
+
+    // 下载文件
+    const filename = ReportExportService.generateFilename(reportData, format)
+    ReportExportService.downloadFile(blob, filename)
+
+    ElMessage.success(`${format === 'pdf' ? 'PDF' : 'Word'}报告生成成功！`)
+  } catch (error) {
+    console.error('导出报告失败:', error)
+    ElMessage.error('报告生成失败，请稍后重试')
+  } finally {
+    exportLoading.value.period = ''
+  }
+}
 </script>
 
 <style scoped>
@@ -519,6 +727,14 @@ const viewKnowledgeDetail = (row: any) => {
   font-weight: 600;
   color: #303133;
   border-bottom: 1px solid #e4e7ed;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.export-buttons {
+  display: flex;
+  gap: 8px;
 }
 
 .filter-container {
@@ -607,6 +823,16 @@ const viewKnowledgeDetail = (row: any) => {
   .el-select,
   .el-button {
     width: 100%;
+  }
+
+  .section-title {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .export-buttons {
+    align-self: flex-end;
   }
 }
 </style>
