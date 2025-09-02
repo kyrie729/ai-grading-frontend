@@ -3,18 +3,8 @@
     <div class="section-header">
       <h3>易错题相似题练习</h3>
       <div class="header-actions">
-        <el-button @click="showAnalysis = !showAnalysis">
-          {{ showAnalysis ? '隐藏分析' : '查看分析' }}
-        </el-button>
-        <el-button 
-          type="primary" 
-          @click="startPractice"
-          :disabled="unmasteredErrors.length === 0"
-        >
-          开始练习
-        </el-button>
         <el-dropdown @command="handleExport">
-          <el-button>
+          <el-button type="primary">
             导出相似题<i class="el-icon-arrow-down el-icon--right"></i>
           </el-button>
           <template #dropdown>
@@ -37,8 +27,8 @@
           <div class="analysis-card">
             <h4>错误类型分布</h4>
             <div class="chart-container">
-              <div 
-                v-for="type in analysis.errorTypes" 
+              <div
+                v-for="type in analysis.errorTypes"
                 :key="type.type"
                 class="progress-item"
               >
@@ -46,19 +36,19 @@
                   <span>{{ getErrorTypeLabel(type.type) }}</span>
                   <span>{{ type.count }}次 ({{ type.percentage }}%)</span>
                 </div>
-                <el-progress 
-                  :percentage="type.percentage" 
+                <el-progress
+                  :percentage="type.percentage"
                   :color="getErrorTypeColor(type.type)"
                 />
               </div>
             </div>
           </div>
-          
+
           <div class="analysis-card">
             <h4>知识点掌握情况</h4>
             <div class="knowledge-points">
-              <div 
-                v-for="point in analysis.knowledgePointErrors" 
+              <div
+                v-for="point in analysis.knowledgePointErrors"
                 :key="point.knowledgePoint"
                 class="knowledge-item"
               >
@@ -66,8 +56,8 @@
                   <span>{{ point.knowledgePoint }}</span>
                   <span class="error-rate">错误率: {{ (point.errorRate * 100).toFixed(1) }}%</span>
                 </div>
-                <el-progress 
-                  :percentage="point.errorRate * 100" 
+                <el-progress
+                  :percentage="point.errorRate * 100"
                   :color="getMasteryColor(point.errorRate)"
                 />
               </div>
@@ -85,7 +75,7 @@
         <el-option label="英语" value="英语" />
         <el-option label="物理" value="物理" />
       </el-select>
-      
+
       <el-select v-model="selectedErrorType" placeholder="错误类型" clearable>
         <el-option label="全部" value="" />
         <el-option label="概念错误" value="conceptual" />
@@ -93,7 +83,7 @@
         <el-option label="理解错误" value="misunderstanding" />
         <el-option label="粗心错误" value="careless" />
       </el-select>
-      
+
       <el-select v-model="masteredFilter" placeholder="掌握状态" clearable>
         <el-option label="未掌握" value="false" />
         <el-option label="已掌握" value="true" />
@@ -102,126 +92,150 @@
 
     <!-- 错题列表 -->
     <div class="error-list">
-      <div 
-        v-for="error in filteredErrors" 
-        :key="error.id"
-        class="error-card"
-        :class="{ mastered: error.mastered }"
-      >
-        <div class="error-header">
-          <div class="error-info">
-            <h4>{{ error.question.content }}</h4>
-            <div class="error-meta">
-              <el-tag size="small" :type="getDifficultyTag(error.question.difficulty)">
-                {{ error.question.difficulty }}
-              </el-tag>
-              <el-tag size="small" :type="getErrorTypeTag(error.errorType)">
-                {{ getErrorTypeLabel(error.errorType) }}
-              </el-tag>
-              <span class="attempt-count">尝试次数: {{ error.attemptCount }}</span>
-              <span class="score">{{ error.score }}/{{ error.maxScore }}分</span>
+      <el-table :data="filteredErrors" style="width: 100%">
+        <el-table-column prop="question.content" label="题目内容" min-width="300">
+          <template #default="{ row }">
+            <div class="table-question-content">
+              <span>{{ truncateContent(row.question.content, 100) }}</span>
+              <div class="table-knowledge-points">
+                <el-tag
+                  v-for="point in row.question.knowledgePoints.slice(0, 2)"
+                  :key="point"
+                  size="small"
+                  class="table-tag"
+                >
+                  {{ point }}
+                </el-tag>
+              </div>
             </div>
-          </div>
-          <div class="error-actions">
-            <el-button 
-              v-if="!error.mastered"
-              size="small" 
-              @click="markAsMastered(error.id)"
+          </template>
+        </el-table-column>
+
+        <el-table-column prop="question.subject" label="学科" width="80">
+          <template #default="{ row }">
+            <el-tag size="small" :type="getSubjectTag(row.question.subject)">
+              {{ row.question.subject }}
+            </el-tag>
+          </template>
+        </el-table-column>
+
+        <el-table-column prop="question.difficulty" label="难度" width="70">
+          <template #default="{ row }">
+            <el-tag size="small" :type="getDifficultyTag(row.question.difficulty)">
+              {{ row.question.difficulty }}
+            </el-tag>
+          </template>
+        </el-table-column>
+
+        <el-table-column prop="errorType" label="错误类型" width="90">
+          <template #default="{ row }">
+            <el-tag size="small" :type="getErrorTypeTag(row.errorType)">
+              {{ getErrorTypeLabel(row.errorType) }}
+            </el-tag>
+          </template>
+        </el-table-column>
+
+        <el-table-column prop="attemptCount" label="错误次数" width="80" />
+
+        <el-table-column prop="mastered" label="状态" width="80">
+          <template #default="{ row }">
+            <el-tag
+              size="small"
+              :type="row.mastered ? 'success' : 'warning'"
+            >
+              {{ row.mastered ? '已掌握' : '待复习' }}
+            </el-tag>
+          </template>
+        </el-table-column>
+
+        <el-table-column prop="score" label="得分" width="80">
+          <template #default="{ row }">
+            {{ row.score }}/{{ row.maxScore }}
+          </template>
+        </el-table-column>
+
+        <el-table-column label="操作" width="200" fixed="right">
+          <template #default="{ row }">
+            <el-button
+              v-if="!row.mastered"
+              size="small"
+              @click="markAsMastered(row.id)"
             >
               标记掌握
             </el-button>
-            <el-button 
-              size="small" 
-              @click="showSimilarQuestions(error)"
+            <el-button
+              size="small"
+              @click="showSimilarQuestions(row)"
             >
               相似题目
             </el-button>
-          </div>
-        </div>
-
-        <div class="error-content">
-          <div class="question-details">
-            <div class="student-answer">
-              <h5>你的答案:</h5>
-              <span class="answer wrong">{{ formatAnswer(error.studentAnswer) }}</span>
-            </div>
-            <div class="correct-answer">
-              <h5>正确答案:</h5>
-              <span class="answer correct">{{ formatAnswer(error.question.correctAnswer) }}</span>
-            </div>
-            <div v-if="error.question.explanation" class="explanation">
-              <h5>解析:</h5>
-              <p>{{ error.question.explanation }}</p>
-            </div>
-            <div v-if="error.errorAnalysis" class="error-analysis">
-              <h5>错误分析:</h5>
-              <p>{{ error.errorAnalysis }}</p>
-            </div>
-          </div>
-
-          <div class="knowledge-points">
-            <h5>知识点:</h5>
-            <div class="tags">
-              <el-tag 
-                v-for="point in error.question.knowledgePoints" 
-                :key="point" 
-                size="small" 
-                class="tag"
-              >
-                {{ point }}
-              </el-tag>
-            </div>
-          </div>
-        </div>
-
-        <!-- 相似题目 -->
-        <div v-if="expandedErrorId === error.id" class="similar-questions">
-          <h5>相似题目</h5>
-          <div v-if="loadingSimilar" class="loading">
-            <el-skeleton :rows="2" animated />
-          </div>
-          <div v-else-if="similarQuestions.length > 0" class="similar-list">
-            <div 
-              v-for="similar in similarQuestions" 
-              :key="similar.id"
-              class="similar-item"
-            >
-              <div class="similar-content">
-                <h6>{{ similar.question.content }}</h6>
-                <div class="similar-meta">
-                  <el-tag size="small" :type="getDifficultyTag(similar.question.difficulty)">
-                    {{ similar.question.difficulty }}
-                  </el-tag>
-                  <span class="similarity">相似度: {{ Math.round(similar.similarity * 100) }}%</span>
-                  <el-tag size="small" :type="getSimilarityTypeTag(similar.difficulty)">
-                    {{ getSimilarityTypeLabel(similar.difficulty) }}
-                  </el-tag>
-                </div>
-                <div class="similarity-reasons">
-                  <strong>相似理由:</strong> {{ similar.similarityReasons.join(', ') }}
-                </div>
-              </div>
-              <div class="similar-actions">
-                <el-button size="small" @click="practiceSimilarQuestion(similar)">
-                  练习此题
-                </el-button>
-              </div>
-            </div>
-          </div>
-          <div v-else class="no-similar">
-            <el-empty description="暂无相似题目" />
-            <el-button 
-              type="primary" 
-              size="small" 
-              @click="generateSimilar(error.questionId)"
-              :loading="generatingSimilar"
-            >
-              生成相似题目
-            </el-button>
-          </div>
-        </div>
-      </div>
+          </template>
+        </el-table-column>
+      </el-table>
     </div>
+
+    <!-- 相似题目弹窗 -->
+    <el-dialog v-model="similarDialogVisible" title="相似题目" width="80%">
+      <div v-if="loadingSimilar" class="loading">
+        <el-skeleton :rows="2" animated />
+      </div>
+      <div v-else-if="similarQuestions.length > 0" class="similar-list">
+        <el-table :data="similarQuestions" style="width: 100%">
+          <el-table-column prop="question.content" label="题目内容" min-width="300">
+            <template #default="{ row }">
+              <div class="table-question-content">
+                <span>{{ truncateContent(row.question.content, 100) }}</span>
+              </div>
+            </template>
+          </el-table-column>
+
+          <el-table-column prop="question.difficulty" label="难度" width="80">
+            <template #default="{ row }">
+              <el-tag size="small" :type="getDifficultyTag(row.question.difficulty)">
+                {{ row.question.difficulty }}
+              </el-tag>
+            </template>
+          </el-table-column>
+
+          <el-table-column prop="similarity" label="相似度" width="100">
+            <template #default="{ row }">
+              {{ Math.round(row.similarity * 100) }}%
+            </template>
+          </el-table-column>
+
+          <el-table-column prop="difficulty" label="相对难度" width="100">
+            <template #default="{ row }">
+              <el-tag size="small" :type="getSimilarityTypeTag(row.difficulty)">
+                {{ getSimilarityTypeLabel(row.difficulty) }}
+              </el-tag>
+            </template>
+          </el-table-column>
+
+          <el-table-column label="操作" width="150" fixed="right">
+            <template #default="{ row }">
+              <el-button size="small" @click="practiceSimilarQuestion(row)">
+                练习此题
+              </el-button>
+            </template>
+          </el-table-column>
+        </el-table>
+      </div>
+      <div v-else class="no-similar">
+        <el-empty description="暂无相似题目" />
+        <el-button
+          type="primary"
+          size="small"
+          @click="generateSimilar(selectedError.questionId)"
+          :loading="generatingSimilar"
+        >
+          生成相似题目
+        </el-button>
+      </div>
+
+      <template #footer>
+        <el-button @click="similarDialogVisible = false">关闭</el-button>
+      </template>
+    </el-dialog>
 
     <div v-if="filteredErrors.length === 0" class="no-data">
       <el-empty description="暂无错题记录" />
@@ -242,11 +256,12 @@ const selectedSubject = ref('')
 const selectedErrorType = ref('')
 const masteredFilter = ref('')
 const showAnalysis = ref(false)
-const expandedErrorId = ref('')
+const similarDialogVisible = ref(false)
 const loadingSimilar = ref(false)
 const generatingSimilar = ref(false)
 const similarQuestions = ref<SimilarQuestion[]>([])
 const allSimilarQuestions = ref<SimilarQuestion[]>([]) // 存储所有相似题的数组
+const selectedError = ref<ErrorQuestion | null>(null) // 存储当前选中的错题
 
 // 计算属性
 const loading = computed(() => errorQuestionStore.loading)
@@ -256,19 +271,19 @@ const unmasteredErrors = computed(() => errorQuestionStore.unmasteredErrors)
 
 const filteredErrors = computed(() => {
   let errors = errorQuestionStore.errorQuestions
-  
+
   if (selectedSubject.value) {
     errors = errors.filter(e => e.question.subject === selectedSubject.value)
   }
-  
+
   if (selectedErrorType.value) {
     errors = errors.filter(e => e.errorType === selectedErrorType.value)
   }
-  
+
   if (masteredFilter.value !== '') {
     errors = errors.filter(e => e.mastered === (masteredFilter.value === 'true'))
   }
-  
+
   return errors
 })
 
@@ -282,36 +297,32 @@ const loadAnalysis = async () => {
 }
 
 const showSimilarQuestions = async (error: ErrorQuestion) => {
-  if (expandedErrorId.value === error.id) {
-    expandedErrorId.value = ''
-    return
-  }
-  
-  expandedErrorId.value = error.id
+  selectedError.value = error
+  similarDialogVisible.value = true
   loadingSimilar.value = true
-  
+
   await errorQuestionStore.fetchSimilarQuestions(error.questionId)
   similarQuestions.value = errorQuestionStore.getSimilarQuestions(error.questionId)
-  
+
   // 更新所有相似题数组，避免重复添加
   const existingIds = allSimilarQuestions.value.map(q => q.id)
   const newSimilar = similarQuestions.value.filter(q => !existingIds.includes(q.id))
   allSimilarQuestions.value = [...allSimilarQuestions.value, ...newSimilar]
-  
+
   loadingSimilar.value = false
 }
 
 const generateSimilar = async (questionId: string) => {
   generatingSimilar.value = true
-  
+
   await errorQuestionStore.generateSimilarQuestionsForError(questionId)
   similarQuestions.value = errorQuestionStore.getSimilarQuestions(questionId)
-  
+
   // 更新所有相似题数组，避免重复添加
   const existingIds = allSimilarQuestions.value.map(q => q.id)
   const newSimilar = similarQuestions.value.filter(q => !existingIds.includes(q.id))
   allSimilarQuestions.value = [...allSimilarQuestions.value, ...newSimilar]
-  
+
   generatingSimilar.value = false
 }
 
@@ -332,11 +343,11 @@ const practiceSimilarQuestion = (similar: SimilarQuestion) => {
 const handleExport = async (format: 'pdf' | 'word') => {
   try {
     ElMessage.info('正在生成文件...')
-    
+
     // 如果还没有获取过所有相似题，则先获取
     if (allSimilarQuestions.value.length === 0) {
       ElMessage.info('正在收集所有相似题目...')
-      
+
       // 获取所有错题的相似题
       for (const error of filteredErrors.value) {
         await errorQuestionStore.fetchSimilarQuestions(error.questionId)
@@ -344,25 +355,25 @@ const handleExport = async (format: 'pdf' | 'word') => {
         allSimilarQuestions.value = [...allSimilarQuestions.value, ...similar]
       }
     }
-    
+
     // 获取所有相似题目数据
     const exportSimilarQuestions = allSimilarQuestions.value
-    
+
     if (exportSimilarQuestions.length === 0) {
       ElMessage.warning('暂无相似题目可导出')
       return
     }
-    
+
     let blob: Blob
     if (format === 'pdf') {
       blob = await ErrorBookExportService.generateSimilarQuestionsPDF(exportSimilarQuestions)
     } else {
       blob = await ErrorBookExportService.generateSimilarQuestionsWord(exportSimilarQuestions)
     }
-    
+
     const filename = ErrorBookExportService.generateFilename('similar-questions', format)
     ErrorBookExportService.downloadFile(blob, filename)
-    
+
     ElMessage.success('导出成功')
   } catch (error) {
     console.error('导出失败:', error)
@@ -391,6 +402,21 @@ const getErrorTypeTag = (type: string) => {
     other: ''
   }
   return map[type] || ''
+}
+
+const getSubjectTag = (subject: string) => {
+  const map: Record<string, string> = {
+    数学: 'primary',
+    语文: 'success',
+    英语: 'warning',
+    物理: 'danger',
+    化学: 'info',
+    生物: '',
+    历史: 'primary',
+    地理: 'success',
+    政治: 'warning'
+  }
+  return map[subject] || ''
 }
 
 const getErrorTypeColor = (type: string) => {
@@ -442,6 +468,11 @@ const formatAnswer = (answer: string | string[]) => {
     return answer.join(', ')
   }
   return answer
+}
+
+const truncateContent = (content: string, length = 50) => {
+  if (content.length <= length) return content
+  return content.substring(0, length) + '...'
 }
 
 // 生命周期
@@ -526,160 +557,23 @@ onMounted(() => {
   margin-bottom: 20px;
 }
 
-.error-list {
-  display: grid;
-  gap: 20px;
-}
-
-.error-card {
-  border: 1px solid #e4e7ed;
-  border-radius: 8px;
-  padding: 16px;
-  transition: all 0.3s ease;
-}
-
-.error-card:hover {
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-}
-
-.error-card.mastered {
-  background-color: #f0f9ff;
-  border-color: #67c23a;
-}
-
-.error-header {
+.table-question-content {
   display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 12px;
+  flex-direction: column;
+  gap: 4px;
 }
 
-.error-info h4 {
-  margin: 0 0 8px 0;
-  font-size: 16px;
-  font-weight: 600;
-}
-
-.error-meta {
+.table-knowledge-points {
   display: flex;
-  gap: 8px;
-  align-items: center;
-  flex-wrap: wrap;
+  gap: 4px;
 }
 
-.attempt-count, .score {
-  color: #909399;
-  font-size: 12px;
-}
-
-.error-actions {
-  display: flex;
-  gap: 8px;
-}
-
-.error-content {
-  margin-bottom: 16px;
-}
-
-.question-details {
-  margin-bottom: 12px;
-}
-
-.student-answer, .correct-answer, .explanation, .error-analysis {
-  margin-bottom: 8px;
-}
-
-.student-answer h5, .correct-answer h5, .explanation h5, .error-analysis h5 {
-  margin: 0 0 4px 0;
-  font-size: 14px;
-  color: #303133;
-}
-
-.answer {
-  font-weight: 500;
-}
-
-.answer.wrong {
-  color: #f56c6c;
-}
-
-.answer.correct {
-  color: #67c23a;
-}
-
-.explanation p, .error-analysis p {
-  margin: 0;
-  color: #606266;
-  font-size: 14px;
-}
-
-.knowledge-points h5 {
-  margin: 0 0 8px 0;
-  font-size: 14px;
-  color: #303133;
-}
-
-.tags {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-
-.tag {
+.table-tag {
   margin-right: 0;
 }
 
-.similar-questions {
-  margin-top: 16px;
-  padding-top: 16px;
-  border-top: 1px solid #e4e7ed;
-}
-
-.similar-questions h5 {
-  margin: 0 0 12px 0;
-  font-size: 14px;
-  color: #303133;
-}
-
 .similar-list {
-  display: grid;
-  gap: 12px;
-}
-
-.similar-item {
-  border: 1px solid #e4e7ed;
-  border-radius: 6px;
-  padding: 12px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.similar-content h6 {
-  margin: 0 0 8px 0;
-  font-size: 14px;
-}
-
-.similar-meta {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  margin-bottom: 8px;
-}
-
-.similarity {
-  color: #909399;
-  font-size: 12px;
-}
-
-.similarity-reasons {
-  font-size: 12px;
-  color: #606266;
-}
-
-.similar-actions {
-  display: flex;
-  gap: 8px;
+  margin-top: 16px;
 }
 
 .no-similar {
