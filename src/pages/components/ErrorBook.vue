@@ -1,7 +1,23 @@
 <template>
   <div class="error-book">
+    <!-- 学科切换栏 -->
+    <div class="subject-tabs-linear">
+      <div
+        v-for="subject in subjects"
+        :key="subject.code"
+        class="subject-tab-linear"
+        :class="{ active: currentSubject === subject.code }"
+        @click="switchSubject(subject.code)"
+      >
+        <div class="subject-icon">
+          <component :is="subject.icon" />
+        </div>
+        <div class="subject-name">{{ subject.name }}</div>
+      </div>
+    </div>
+
     <div class="section-header">
-      <h3>我的错题本</h3>
+      <h3>{{ currentSubjectName }}错题本</h3>
       <div class="header-actions">
         <el-button @click="refreshData" :loading="loading">
           刷新
@@ -32,7 +48,7 @@
             <el-icon><Document /></el-icon>
           </div>
         </div>
-        
+
         <div class="stat-card">
           <div class="stat-content">
             <div class="stat-number">{{ errorStats.mastered }}</div>
@@ -42,7 +58,7 @@
             <el-icon><Check /></el-icon>
           </div>
         </div>
-        
+
         <div class="stat-card">
           <div class="stat-content">
             <div class="stat-number">{{ errorStats.unmastered }}</div>
@@ -52,7 +68,7 @@
             <el-icon><Warning /></el-icon>
           </div>
         </div>
-        
+
         <div class="stat-card">
           <div class="stat-content">
             <div class="stat-number">{{ errorStats.masteryRate.toFixed(1) }}%</div>
@@ -65,89 +81,6 @@
       </div>
     </div>
 
-    <!-- 学习进度图表 -->
-    <div class="progress-section">
-      <div class="progress-cards">
-        <div class="progress-card">
-          <h4>知识点掌握情况</h4>
-          <div class="knowledge-mastery">
-            <div 
-              v-for="mastery in knowledgeMastery" 
-              :key="mastery.knowledgePoint"
-              class="mastery-item"
-            >
-              <div class="mastery-info">
-                <span class="knowledge-name">{{ mastery.knowledgePoint }}</span>
-                <span class="mastery-level">{{ getMasteryLevelLabel(mastery.masteryLevel) }}</span>
-              </div>
-              <div class="mastery-progress">
-                <el-progress 
-                  :percentage="(1 - mastery.errorRate) * 100" 
-                  :color="getMasteryColor(mastery.errorRate)"
-                  :stroke-width="8"
-                />
-              </div>
-              <div class="mastery-stats">
-                <span class="error-count">错误 {{ mastery.errorCount }}/{{ mastery.totalCount }}</span>
-                <span class="recommendation">{{ mastery.recommendedActions[0] }}</span>
-              </div>
-            </div>
-          </div>
-        </div>
-        
-        <div class="progress-card">
-          <h4>学习建议</h4>
-          <div class="learning-suggestions">
-            <div v-if="weakKnowledgePoints.length > 0" class="suggestion-item">
-              <h5>薄弱知识点</h5>
-              <div class="weak-points">
-                <el-tag 
-                  v-for="point in weakKnowledgePoints.slice(0, 5)" 
-                  :key="point.knowledgePoint"
-                  size="small"
-                  type="danger"
-                  class="weak-tag"
-                >
-                  {{ point.knowledgePoint }}
-                </el-tag>
-              </div>
-            </div>
-            
-            <div class="suggestion-item">
-              <h5>今日学习目标</h5>
-              <div class="daily-goal">
-                <el-progress 
-                  :percentage="dailyProgress" 
-                  :format="formatDailyProgress"
-                />
-                <p class="goal-text">建议复习 {{ todayGoal }} 道错题</p>
-              </div>
-            </div>
-            
-            <div class="suggestion-item">
-              <h5>学习计划</h5>
-              <div class="study-plan">
-                <el-button 
-                  type="primary" 
-                  size="small" 
-                  @click="startTodayPractice"
-                  :disabled="unmasteredErrors.length === 0"
-                >
-                  开始今日练习
-                </el-button>
-                <el-button 
-                  size="small" 
-                  @click="generateStudyPlan"
-                >
-                  生成学习计划
-                </el-button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
     <!-- 筛选和搜索 -->
     <div class="filter-section">
       <el-input
@@ -155,147 +88,49 @@
         placeholder="搜索题目内容或知识点"
         style="width: 200px;"
         clearable
+        size="small"
       >
         <template #prefix>
           <el-icon><Search /></el-icon>
         </template>
       </el-input>
-      
-      <el-select v-model="selectedSubject" placeholder="选择学科" clearable>
-        <el-option label="全部" value="" />
-        <el-option label="数学" value="数学" />
-        <el-option label="英语" value="英语" />
-        <el-option label="物理" value="物理" />
-        <el-option label="化学" value="化学" />
-      </el-select>
-      
-      <el-select v-model="selectedDifficulty" placeholder="难度" clearable>
+
+      <el-select v-model="selectedDifficulty" placeholder="难度" clearable size="small" style="width: 100px;">
         <el-option label="全部" value="" />
         <el-option label="简单" value="easy" />
         <el-option label="中等" value="medium" />
         <el-option label="困难" value="hard" />
       </el-select>
-      
-      <el-select v-model="selectedErrorType" placeholder="错误类型" clearable>
+
+      <el-select v-model="selectedErrorType" placeholder="错误类型" clearable size="small" style="width: 120px;">
         <el-option label="全部" value="" />
         <el-option label="概念错误" value="conceptual" />
         <el-option label="计算错误" value="calculation" />
         <el-option label="理解错误" value="misunderstanding" />
         <el-option label="粗心错误" value="careless" />
       </el-select>
-      
-      <el-select v-model="sortBy" placeholder="排序方式">
+
+      <el-select v-model="sortBy" placeholder="排序" size="small" style="width: 110px;">
         <el-option label="最新错题" value="newest" />
         <el-option label="错误次数" value="frequency" />
         <el-option label="难度" value="difficulty" />
         <el-option label="掌握程度" value="mastery" />
       </el-select>
-      
-      <el-button-group>
-        <el-button 
-          :type="viewMode === 'card' ? 'primary' : 'default'"
-          @click="viewMode = 'card'"
-          size="small"
-        >
-          <el-icon><Grid /></el-icon>
-        </el-button>
-        <el-button 
-          :type="viewMode === 'list' ? 'primary' : 'default'"
-          @click="viewMode = 'list'"
-          size="small"
-        >
-          <el-icon><List /></el-icon>
-        </el-button>
-      </el-button-group>
     </div>
 
     <!-- 错题列表 -->
     <div class="error-book-content">
-      <div v-if="viewMode === 'card'" class="card-view">
-        <div 
-          v-for="error in filteredErrors" 
-          :key="error.id"
-          class="error-book-card"
-          :class="{ mastered: error.mastered }"
-        >
-          <div class="card-header">
-            <div class="card-info">
-              <h4>{{ truncateContent(error.question.content) }}</h4>
-              <div class="card-meta">
-                <el-tag size="small" :type="getDifficultyTag(error.question.difficulty)">
-                  {{ error.question.difficulty }}
-                </el-tag>
-                <el-tag size="small" :type="getSubjectTag(error.question.subject)">
-                  {{ error.question.subject }}
-                </el-tag>
-                <el-tag size="small" :type="getErrorTypeTag(error.errorType)">
-                  {{ getErrorTypeLabel(error.errorType) }}
-                </el-tag>
-                <span class="error-count">错误{{ error.attemptCount }}次</span>
-              </div>
-            </div>
-            <div class="card-status">
-              <el-tag 
-                size="small" 
-                :type="error.mastered ? 'success' : 'warning'"
-              >
-                {{ error.mastered ? '已掌握' : '待复习' }}
-              </el-tag>
-            </div>
-          </div>
-          
-          <div class="card-content">
-            <div class="knowledge-points">
-              <el-icon><CollectionTag /></el-icon>
-              <span>{{ error.question.knowledgePoints.join(', ') }}</span>
-            </div>
-            
-            <div class="error-summary">
-              <div class="answer-comparison">
-                <span class="label">我的答案:</span>
-                <span class="wrong-answer">{{ formatAnswer(error.studentAnswer) }}</span>
-              </div>
-              <div class="answer-comparison">
-                <span class="label">正确答案:</span>
-                <span class="correct-answer">{{ formatAnswer(error.question.correctAnswer) }}</span>
-              </div>
-            </div>
-          </div>
-          
-          <div class="card-actions">
-            <el-button size="small" @click="viewErrorDetail(error)">
-              查看详情
-            </el-button>
-            <el-button 
-              v-if="!error.mastered"
-              size="small" 
-              type="primary"
-              @click="practiceError(error)"
-            >
-              重新练习
-            </el-button>
-            <el-button 
-              v-if="!error.mastered"
-              size="small" 
-              @click="markAsMastered(error.id)"
-            >
-              标记掌握
-            </el-button>
-          </div>
-        </div>
-      </div>
-
-      <div v-else class="list-view">
+      <div class="list-view">
         <el-table :data="filteredErrors" style="width: 100%">
           <el-table-column prop="question.content" label="题目内容" min-width="300">
             <template #default="{ row }">
               <div class="table-question-content">
                 <span>{{ truncateContent(row.question.content, 100) }}</span>
                 <div class="table-knowledge-points">
-                  <el-tag 
-                    v-for="point in row.question.knowledgePoints.slice(0, 2)" 
-                    :key="point" 
-                    size="small" 
+                  <el-tag
+                    v-for="point in row.question.knowledgePoints.slice(0, 2)"
+                    :key="point"
+                    size="small"
                     class="table-tag"
                   >
                     {{ point }}
@@ -304,7 +139,7 @@
               </div>
             </template>
           </el-table-column>
-          
+
           <el-table-column prop="question.subject" label="学科" width="80">
             <template #default="{ row }">
               <el-tag size="small" :type="getSubjectTag(row.question.subject)">
@@ -312,7 +147,7 @@
               </el-tag>
             </template>
           </el-table-column>
-          
+
           <el-table-column prop="question.difficulty" label="难度" width="70">
             <template #default="{ row }">
               <el-tag size="small" :type="getDifficultyTag(row.question.difficulty)">
@@ -320,7 +155,7 @@
               </el-tag>
             </template>
           </el-table-column>
-          
+
           <el-table-column prop="errorType" label="错误类型" width="90">
             <template #default="{ row }">
               <el-tag size="small" :type="getErrorTypeTag(row.errorType)">
@@ -328,34 +163,34 @@
               </el-tag>
             </template>
           </el-table-column>
-          
+
           <el-table-column prop="attemptCount" label="错误次数" width="80" />
-          
+
           <el-table-column prop="mastered" label="状态" width="80">
             <template #default="{ row }">
-              <el-tag 
-                size="small" 
+              <el-tag
+                size="small"
                 :type="row.mastered ? 'success' : 'warning'"
               >
                 {{ row.mastered ? '已掌握' : '待复习' }}
               </el-tag>
             </template>
           </el-table-column>
-          
+
           <el-table-column prop="createdAt" label="错误时间" width="120">
             <template #default="{ row }">
               {{ formatDate(row.createdAt) }}
             </template>
           </el-table-column>
-          
+
           <el-table-column label="操作" width="200" fixed="right">
             <template #default="{ row }">
               <el-button size="small" @click="viewErrorDetail(row)">
                 详情
               </el-button>
-              <el-button 
+              <el-button
                 v-if="!row.mastered"
-                size="small" 
+                size="small"
                 type="primary"
                 @click="practiceError(row)"
               >
@@ -379,8 +214,8 @@
           <div class="question-content">
             <p>{{ selectedError.question.content }}</p>
             <div v-if="selectedError.question.options" class="options-list">
-              <div 
-                v-for="option in selectedError.question.options" 
+              <div
+                v-for="option in selectedError.question.options"
                 :key="option.key"
                 class="option-item"
               >
@@ -390,7 +225,7 @@
             </div>
           </div>
         </div>
-        
+
         <div class="detail-section">
           <h4>答题情况</h4>
           <div class="answer-comparison">
@@ -408,27 +243,27 @@
             </div>
           </div>
         </div>
-        
+
         <div v-if="selectedError.question.explanation" class="detail-section">
           <h4>解析</h4>
           <div class="explanation">
             <p>{{ selectedError.question.explanation }}</p>
           </div>
         </div>
-        
+
         <div v-if="selectedError.errorAnalysis" class="detail-section">
           <h4>错误分析</h4>
           <div class="error-analysis">
             <p>{{ selectedError.errorAnalysis }}</p>
           </div>
         </div>
-        
+
         <div class="detail-section">
           <h4>知识点</h4>
           <div class="knowledge-tags">
-            <el-tag 
-              v-for="point in selectedError.question.knowledgePoints" 
-              :key="point" 
+            <el-tag
+              v-for="point in selectedError.question.knowledgePoints"
+              :key="point"
               class="knowledge-tag"
             >
               {{ point }}
@@ -436,12 +271,12 @@
           </div>
         </div>
       </div>
-      
+
       <template #footer>
         <el-button @click="detailDialogVisible = false">关闭</el-button>
-        <el-button 
+        <el-button
           v-if="!selectedError?.mastered"
-          type="primary" 
+          type="primary"
           @click="practiceError(selectedError)"
         >
           重新练习
@@ -452,30 +287,51 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useErrorQuestionStore } from '@/stores/errorQuestion'
 import type { ErrorQuestion } from '@/types'
 import { ErrorBookExportService } from '@/services/errorBookExport'
 import { ElMessage } from 'element-plus'
-import { 
-  Document, 
-  Check, 
-  Warning, 
-  TrendCharts, 
-  Search, 
-  Grid, 
-  List, 
-  CollectionTag 
+import {
+  Document,
+  Check,
+  Warning,
+  TrendCharts,
+  Search,
+  Grid,
+  List,
+  CollectionTag,
+  Edit,
+  Reading,
+  ChatLineRound,
+  SetUp,
+  Compass,
+  Management,
+  Notebook,
+  Files,
+  Picture
 } from '@element-plus/icons-vue'
+
+// 定义九个学科
+const subjects = [
+  { code: 'chinese', name: '语文', icon: 'Reading' },
+  { code: 'math', name: '数学', icon: 'Edit' },
+  { code: 'english', name: '英语', icon: 'ChatLineRound' },
+  { code: 'physics', name: '物理', icon: 'SetUp' },
+  { code: 'chemistry', name: '化学', icon: 'Compass' },
+  { code: 'biology', name: '生物', icon: 'Management' },
+  { code: 'history', name: '历史', icon: 'Notebook' },
+  { code: 'geography', name: '地理', icon: 'Files' },
+  { code: 'politics', name: '政治', icon: 'Picture' }
+]
 
 const errorQuestionStore = useErrorQuestionStore()
 
+const currentSubject = ref('chinese')
 const searchKeyword = ref('')
-const selectedSubject = ref('')
 const selectedDifficulty = ref('')
 const selectedErrorType = ref('')
 const sortBy = ref('newest')
-const viewMode = ref('card')
 const detailDialogVisible = ref(false)
 const selectedError = ref<ErrorQuestion | null>(null)
 
@@ -483,39 +339,49 @@ const selectedError = ref<ErrorQuestion | null>(null)
 const loading = computed(() => errorQuestionStore.loading)
 const error = computed(() => errorQuestionStore.error)
 const errorStats = computed(() => errorQuestionStore.errorStats)
-const knowledgeMastery = computed(() => errorQuestionStore.knowledgeMastery)
+const knowledgeMastery = computed(() => {
+  // 只显示当前学科的知识点掌握情况
+  return errorQuestionStore.knowledgeMastery.filter(m =>
+    errorQuestionStore.errorQuestions
+      .filter(e => e.question.subject === getSubjectName(currentSubject.value))
+      .some(e => e.question.knowledgePoints.includes(m.knowledgePoint))
+  )
+})
 const weakKnowledgePoints = computed(() => errorQuestionStore.weakKnowledgePoints)
 const unmasteredErrors = computed(() => errorQuestionStore.unmasteredErrors)
 
+const currentSubjectName = computed(() => {
+  const subject = subjects.find(s => s.code === currentSubject.value)
+  return subject ? subject.name : '语文'
+})
+
 const filteredErrors = computed(() => {
-  let errors = [...errorQuestionStore.errorQuestions]
-  
+  // 只显示当前学科的错题
+  let errors = [...errorQuestionStore.errorQuestions].filter(
+    e => e.question.subject === getSubjectName(currentSubject.value)
+  )
+
   // 搜索过滤
   if (searchKeyword.value) {
     const keyword = searchKeyword.value.toLowerCase()
-    errors = errors.filter(error => 
+    errors = errors.filter(error =>
       error.question.content.toLowerCase().includes(keyword) ||
-      error.question.knowledgePoints.some(point => 
+      error.question.knowledgePoints.some(point =>
         point.toLowerCase().includes(keyword)
       )
     )
   }
-  
-  // 学科过滤
-  if (selectedSubject.value) {
-    errors = errors.filter(e => e.question.subject === selectedSubject.value)
-  }
-  
+
   // 难度过滤
   if (selectedDifficulty.value) {
     errors = errors.filter(e => e.question.difficulty === selectedDifficulty.value)
   }
-  
+
   // 错误类型过滤
   if (selectedErrorType.value) {
     errors = errors.filter(e => e.errorType === selectedErrorType.value)
   }
-  
+
   // 排序
   switch (sortBy.value) {
     case 'newest':
@@ -532,7 +398,7 @@ const filteredErrors = computed(() => {
       errors.sort((a, b) => (a.mastered ? 1 : 0) - (b.mastered ? 1 : 0))
       break
   }
-  
+
   return errors
 })
 
@@ -553,6 +419,27 @@ const loadData = async () => {
 
 const refreshData = () => {
   loadData()
+}
+
+// 切换学科
+const switchSubject = (subjectCode: string) => {
+  currentSubject.value = subjectCode
+}
+
+// 获取学科名称
+const getSubjectName = (subjectCode: string) => {
+  const subjectMap: Record<string, string> = {
+    math: '数学',
+    chinese: '语文',
+    english: '英语',
+    physics: '物理',
+    chemistry: '化学',
+    biology: '生物',
+    history: '历史',
+    geography: '地理',
+    politics: '政治'
+  }
+  return subjectMap[subjectCode] || '语文'
 }
 
 const viewErrorDetail = (error: ErrorQuestion) => {
@@ -581,25 +468,25 @@ const generateStudyPlan = () => {
 const handleExport = async (format: 'pdf' | 'word') => {
   try {
     ElMessage.info('正在生成文件...')
-    
+
     // 获取所有错题数据
     const allErrorQuestions = filteredErrors.value
-    
+
     if (allErrorQuestions.length === 0) {
       ElMessage.warning('暂无错题可导出')
       return
     }
-    
+
     let blob: Blob
     if (format === 'pdf') {
       blob = await ErrorBookExportService.generateErrorBookPDF(allErrorQuestions)
     } else {
       blob = await ErrorBookExportService.generateErrorBookWord(allErrorQuestions)
     }
-    
-    const filename = ErrorBookExportService.generateFilename('error-book', format)
+
+    const filename = ErrorBookExportService.generateFilename(`${currentSubjectName.value}-error-book`, format)
     ErrorBookExportService.downloadFile(blob, filename)
-    
+
     ElMessage.success('导出成功')
   } catch (error) {
     console.error('导出失败:', error)
@@ -636,9 +523,14 @@ const getDifficultyTag = (difficulty: string) => {
 const getSubjectTag = (subject: string) => {
   const map: Record<string, string> = {
     数学: 'primary',
-    英语: 'success',
-    物理: 'warning',
-    化学: 'danger'
+    语文: 'success',
+    英语: 'warning',
+    物理: 'danger',
+    化学: 'info',
+    生物: '',
+    历史: 'primary',
+    地理: 'success',
+    政治: 'warning'
   }
   return map[subject] || ''
 }
@@ -685,6 +577,12 @@ const formatDailyProgress = (percentage: number) => {
   return `今日进度 ${Math.round(percentage)}%`
 }
 
+// 监听学科变化，重新加载数据
+watch(currentSubject, () => {
+  // 这里可以添加特定学科的数据加载逻辑
+  console.log(`切换到学科: ${currentSubject.value}`)
+})
+
 // 生命周期
 onMounted(() => {
   loadData()
@@ -694,6 +592,54 @@ onMounted(() => {
 <style scoped>
 .error-book {
   min-height: 600px;
+}
+
+/* 学科切换栏样式 - 线性标签页版本 */
+.subject-tabs-linear {
+  display: flex;
+  border-bottom: 1px solid #e4e7ed;
+  margin-bottom: 20px;
+  padding: 0 10px;
+}
+
+.subject-tab-linear {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 15px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+  color: #606266;
+}
+
+.subject-tab-linear:hover {
+  color: #409eff;
+}
+
+.subject-tab-linear.active {
+  color: #409eff;
+}
+
+.subject-tab-linear.active::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background-color: #409eff;
+}
+
+.subject-icon {
+  font-size: 18px;
+  margin-bottom: 4px;
+}
+
+.subject-name {
+  font-size: 14px;
+  font-weight: 500;
 }
 
 .section-header {
@@ -775,217 +721,16 @@ onMounted(() => {
   color: #e6a23c;
 }
 
-.progress-section {
-  margin-bottom: 20px;
-}
-
-.progress-cards {
-  display: grid;
-  grid-template-columns: 2fr 1fr;
-  gap: 20px;
-}
-
-.progress-card {
-  border: 1px solid #e4e7ed;
-  border-radius: 8px;
-  padding: 16px;
-}
-
-.progress-card h4 {
-  margin: 0 0 16px 0;
-  color: #303133;
-}
-
-.knowledge-mastery {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.mastery-item {
-  border: 1px solid #e4e7ed;
-  border-radius: 6px;
-  padding: 12px;
-}
-
-.mastery-info {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 8px;
-}
-
-.knowledge-name {
-  font-weight: 500;
-  color: #303133;
-}
-
-.mastery-level {
-  font-size: 12px;
-  padding: 2px 6px;
-  border-radius: 4px;
-  background-color: #f0f9ff;
-  color: #409eff;
-}
-
-.mastery-stats {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 8px;
-  font-size: 12px;
-}
-
-.error-count {
-  color: #f56c6c;
-}
-
-.recommendation {
-  color: #909399;
-}
-
-.learning-suggestions {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.suggestion-item h5 {
-  margin: 0 0 8px 0;
-  color: #303133;
-  font-size: 14px;
-}
-
-.weak-points {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.weak-tag {
-  margin-right: 0;
-}
-
-.daily-goal {
-  margin-top: 8px;
-}
-
-.goal-text {
-  margin: 8px 0 0 0;
-  font-size: 12px;
-  color: #909399;
-}
-
-.study-plan {
-  display: flex;
-  gap: 8px;
-}
-
 .filter-section {
   display: flex;
   gap: 10px;
   align-items: center;
   margin-bottom: 20px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
 }
 
 .error-book-content {
   margin-bottom: 20px;
-}
-
-.card-view {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
-  gap: 20px;
-}
-
-.error-book-card {
-  border: 1px solid #e4e7ed;
-  border-radius: 8px;
-  padding: 16px;
-  transition: all 0.3s ease;
-}
-
-.error-book-card:hover {
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-}
-
-.error-book-card.mastered {
-  background-color: #f0f9ff;
-  border-color: #67c23a;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 12px;
-}
-
-.card-info h4 {
-  margin: 0 0 8px 0;
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 1.4;
-}
-
-.card-meta {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-  flex-wrap: wrap;
-}
-
-.error-count {
-  color: #909399;
-  font-size: 12px;
-}
-
-.card-content {
-  margin-bottom: 16px;
-}
-
-.knowledge-points {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 8px;
-  font-size: 14px;
-  color: #606266;
-}
-
-.error-summary {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.answer-comparison {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 14px;
-}
-
-.answer-comparison .label {
-  color: #909399;
-  min-width: 60px;
-}
-
-.wrong-answer {
-  color: #f56c6c;
-  font-weight: 500;
-}
-
-.correct-answer {
-  color: #67c23a;
-  font-weight: 500;
-}
-
-.card-actions {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
 }
 
 .list-view {

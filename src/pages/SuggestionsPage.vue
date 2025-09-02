@@ -6,20 +6,7 @@
         <h1>智能学习助手</h1>
         <p>基于你的作业和试卷批改情况，为你提供个性化学习支持</p>
       </div>
-      <div class="header-stats">
-        <div class="stat-item">
-          <div class="stat-number">{{ totalStats.totalErrors }}</div>
-          <div class="stat-label">总错题</div>
-        </div>
-        <div class="stat-item">
-          <div class="stat-number">{{ totalStats.mastered }}</div>
-          <div class="stat-label">已掌握</div>
-        </div>
-        <div class="stat-item">
-          <div class="stat-number">{{ totalStats.recommendations }}</div>
-          <div class="stat-label">待学习</div>
-        </div>
-      </div>
+      
     </div>
 
     <!-- 功能标签页 -->
@@ -212,29 +199,29 @@ onMounted(() => {
   .smart-learning-page {
     padding: 16px;
   }
-  
+
   .page-header {
     flex-direction: column;
     gap: 16px;
     text-align: center;
     padding: 16px;
   }
-  
+
   .header-stats {
     gap: 24px;
   }
-  
+
   .stat-number {
     font-size: 24px;
   }
-  
+
   .content-tabs :deep(.el-tabs__item) {
     padding: 0 16px;
     height: 44px;
     line-height: 44px;
     font-size: 14px;
   }
-  
+
   .content-tabs :deep(.el-tab-pane) {
     padding: 16px;
   }
