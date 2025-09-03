@@ -149,52 +149,56 @@ const viewPeriodDetail = (row: any) => {
 
 <style scoped>
 .statistics-page {
-  padding: 24px;
-  max-width: 1200px;
+  padding: 32px;
+  max-width: 1400px;
   margin: 0 auto;
   background-color: #f5f7fa;
+  transform: scale(1.05);
+  transform-origin: top center;
 }
 
 .section {
-  margin-bottom: 32px;
+  margin-bottom: 40px;
   background: white;
-  border-radius: 8px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
   overflow: hidden;
 }
 
 .section-title {
-  padding: 16px 24px;
-  font-size: 18px;
+  padding: 20px 30px;
+  font-size: 22px;
   font-weight: 600;
   color: #303133;
-  border-bottom: 1px solid #e4e7ed;
+  border-bottom: 2px solid #e4e7ed;
 }
 
 .filter-container {
   display: flex;
   flex-wrap: wrap;
-  gap: 16px;
-  padding: 16px 24px;
+  gap: 20px;
+  padding: 20px 30px;
   background: #f0f2f5;
 }
 
 .filter-item {
   display: flex;
   align-items: center;
-  gap: 8px;
-  min-width: 200px;
+  gap: 12px;
+  min-width: 240px;
 }
 
 .filter-item label {
   font-weight: 500;
   color: #606266;
+  font-size: 16px;
 }
 
 .el-date-editor,
 .el-select,
 .el-button {
-  width: 180px;
+  width: 200px;
+  font-size: 16px;
 }
 
 /* 操作链接样式 */
@@ -212,46 +216,148 @@ const viewPeriodDetail = (row: any) => {
 .el-table th {
   background-color: #e6f7ff;
   color: #303133;
-  font-weight: 500;
+  font-weight: 600;
+  font-size: 16px;
+  padding: 12px 0;
+}
+
+.el-table td {
+  padding: 12px 0;
 }
 
 .el-table .cell {
-  font-size: 14px;
+  font-size: 16px;
   text-align: center;
 }
 
 /* 按钮图标 */
 .el-button i {
-  margin-right: 4px;
+  margin-right: 6px;
+  font-size: 16px;
 }
 
 /* 操作按钮组 */
 .button-group {
   display: flex;
-  gap: 4px;
+  gap: 8px;
   justify-content: center;
 }
 
 .action-button {
-  padding: 4px 8px;
-  font-size: 12px;
-  min-height: 24px;
+  padding: 8px 16px;
+  font-size: 14px;
+  min-height: 32px;
+  border-radius: 6px;
+}
+
+/* 表格列宽调整 */
+:deep(.el-table__body-wrapper) .el-table__body td {
+  height: 50px;
+}
+
+:deep(.el-table__header-wrapper) .el-table__header th {
+  height: 50px;
+}
+
+/* 大屏优化 */
+@media (min-width: 1200px) {
+  .statistics-page {
+    max-width: 1600px;
+    padding: 40px;
+  }
+  
+  .section-title {
+    font-size: 24px;
+    padding: 24px 32px;
+  }
+  
+  .filter-container {
+    padding: 24px 32px;
+  }
+  
+  .el-table th {
+    font-size: 18px;
+    padding: 16px 0;
+  }
+  
+  .el-table .cell {
+    font-size: 18px;
+  }
+  
+  .action-button {
+    padding: 10px 20px;
+    font-size: 16px;
+    min-height: 36px;
+  }
+  
+  :deep(.el-table__body-wrapper) .el-table__body td {
+    height: 55px;
+  }
+
+  :deep(.el-table__header-wrapper) .el-table__header th {
+    height: 55px;
+  }
 }
 
 @media (max-width: 768px) {
+  .statistics-page {
+    padding: 16px;
+    transform: scale(1);
+  }
+  
+  .section {
+    margin-bottom: 24px;
+    border-radius: 8px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+  }
+
+  .section-title {
+    padding: 16px 20px;
+    font-size: 18px;
+  }
+
   .filter-container {
     flex-direction: column;
-    gap: 8px;
+    gap: 12px;
+    padding: 16px 20px;
   }
 
   .filter-item {
     width: 100%;
+    min-width: auto;
+  }
+
+  .filter-item label {
+    font-size: 14px;
   }
 
   .el-date-editor,
   .el-select,
   .el-button {
     width: 100%;
+  }
+  
+  .el-table th {
+    font-size: 14px;
+    padding: 8px 0;
+  }
+  
+  .el-table .cell {
+    font-size: 14px;
+  }
+  
+  .action-button {
+    padding: 6px 12px;
+    font-size: 12px;
+    min-height: 28px;
+  }
+  
+  :deep(.el-table__body-wrapper) .el-table__body td {
+    height: 40px;
+  }
+
+  :deep(.el-table__header-wrapper) .el-table__header th {
+    height: 40px;
   }
 }
 </style>
