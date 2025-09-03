@@ -1,0 +1,19 @@
+{
+    "message": "问题",
+    "re_chat": False,
+    "form_data": {
+        "subject": "数学",
+        "grade": "初一",
+        "single_select": "2",
+        "multi_select": "1",
+        "true_false": "0",
+        "essay_num": "0",
+        "application_num": "0",
+        "difficulty": "中",
+        "knowledge_point": "三角形",
+        "region": "广东省",
+        },
+    "image_list": [],
+    "document_list": [],
+    "audio_list": []
+}
