@@ -67,14 +67,6 @@ const router = createRouter({
       meta: {
         title: '智能建议',
       },
-    },
-    {
-      path: ROUTES.ASSIGNMENT,
-      name: 'Assignment',
-      component: () => import('../pages/AssignmentPage.vue'),
-      meta: {
-        title: '布置作业',
-      },
     }
   ],
 })
