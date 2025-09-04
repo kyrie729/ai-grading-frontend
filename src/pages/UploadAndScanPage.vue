@@ -1,4 +1,4 @@
-<template>
+》<template>
   <div class="upload-and-scan-page">
     <!-- 创建作业按钮界面 -->
     <div v-if="!currentAssignment && !showAssignmentForm" class="create-assignment-section">
