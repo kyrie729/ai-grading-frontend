@@ -1391,6 +1391,7 @@ onMounted(() => {
   background-color: white;
   box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
   width: 100%;
+  height: 100%;
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -1447,6 +1448,7 @@ onMounted(() => {
 /* 表单样式 */
 .el-form {
   padding: 20px;
+  height: 700px;
 }
 
 .el-form-item {
