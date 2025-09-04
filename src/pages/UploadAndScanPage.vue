@@ -170,23 +170,24 @@
           <el-button
             @click="selectUploadMethod('manual')"
             type="primary"
-            class="upload-method-button large"
+            class="upload-method-button large expanded"
           >
             <el-icon><Upload /></el-icon>
             <div class="method-text">
               <div class="method-title">手动上传</div>
+              <div class="method-desc">支持 JPG、PNG、PDF 等格式文件上传</div>
             </div>
           </el-button>
 
           <el-button
             @click="selectUploadMethod('scanner')"
             type="success"
-            class="upload-method-button large"
-            style="margin-left: 16px;"
+            class="upload-method-button large expanded"
           >
             <el-icon><Camera /></el-icon>
             <div class="method-text">
               <div class="method-title">扫描仪上传</div>
+              <div class="method-desc">连接扫描仪设备直接扫描纸质作业</div>
             </div>
           </el-button>
         </div>
@@ -1439,36 +1440,53 @@ onMounted(() => {
 }
 
 .el-form-item {
-  margin-bottom: 20px;
+  margin-bottom: 60px;
 }
 
 .el-form-item__label {
   font-weight: 500;
   color: #303133;
 }
-
-/* 上传方式选择样式 */
 .upload-method-selection {
   display: flex;
-  gap: 16px;
+  gap: 24px;
   flex-wrap: wrap;
-  padding: 20px;
+  padding: 40px;
+  justify-content: center;
+  align-items: stretch;
+  height: 100%;
 }
 
 .upload-method-button {
   flex: 1;
-  min-width: 200px;
+  min-width: 250px;
   height: auto;
-  padding: 20px;
+  padding: 30px;
   display: flex;
   align-items: center;
   justify-content: flex-start;
   text-align: left;
+  border-radius: 16px;
+  font-weight: 500;
+  font-size: 18px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+  border: none;
+}
+
+.upload-method-button:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+}
+
+.upload-method-button.expanded {
+  flex: 1 1 auto;
+  min-height: 160px;
 }
 
 .upload-method-button .el-icon {
-  font-size: 24px;
-  margin-right: 12px;
+  font-size: 36px;
+  margin-right: 20px;
 }
 
 .method-text {
@@ -1476,15 +1494,16 @@ onMounted(() => {
 }
 
 .method-title {
-  font-size: 16px;
-  font-weight: 500;
+  font-size: 20px;
+  font-weight: 600;
   color: #303133;
-  margin-bottom: 4px;
+  margin-bottom: 8px;
 }
 
 .method-desc {
-  font-size: 12px;
+  font-size: 14px;
   color: #909399;
+  line-height: 1.5;
 }
 
 .el-input,
