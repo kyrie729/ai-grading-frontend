@@ -101,12 +101,19 @@ const sortField = ref('correctRate')
 const sortOrder = ref('desc')
 
 // 模拟数据
+// ... existing code ...
+// 模拟数据
 const assignmentStats = ref([
   { index: 1, studentName: '小优-高中生', correctRate: '-', averageScore: '-', highestScore: '-', lowestScore: '-', gradeRank: '-', classRank: '-', errorCount: 0 },
   { index: 2, studentName: '', correctRate: '-', averageScore: '-', highestScore: '-', lowestScore: '-', gradeRank: '-', classRank: '-', errorCount: 0 },
   { index: 3, studentName: '小优-初中生', correctRate: '10.12%', averageScore: '3.42', highestScore: '85', lowestScore: '20', gradeRank: '25', classRank: '5', errorCount: 96 },
-  { index: 4, studentName: '小优-小学', correctRate: '16.37%', averageScore: '5.35', highestScore: '92', lowestScore: '30', gradeRank: '18', classRank: '3', errorCount: 99 }
+  { index: 4, studentName: '小优-小学', correctRate: '16.37%', averageScore: '5.35', highestScore: '92', lowestScore: '30', gradeRank: '18', classRank: '3', errorCount: 99 },
+  { index: 5, studentName: '学生A', correctRate: '25.62%', averageScore: '8.42', highestScore: '95', lowestScore: '60', gradeRank: '12', classRank: '2', errorCount: 85 },
+  { index: 6, studentName: '学生B', correctRate: '75.12%', averageScore: '9.22', highestScore: '100', lowestScore: '80', gradeRank: '3', classRank: '1', errorCount: 25 },
+  { index: 7, studentName: '学生C', correctRate: '45.32%', averageScore: '7.15', highestScore: '90', lowestScore: '50', gradeRank: '15', classRank: '4', errorCount: 54 },
+  { index: 8, studentName: '学生D', correctRate: '30.27%', averageScore: '6.33', highestScore: '88', lowestScore: '42', gradeRank: '20', classRank: '6', errorCount: 72 }
 ])
+// ... existing code ...
 
 // Deleted:const selfStudyStats = ref([
 // Deleted:  { index: 1, studentName: '小优-高中生', subject: '数学', practiceCount: 46, questionCount: 327, accuracyRate: '69.57%', difficulty: '较易', videoCount: 40, studyTime: 154, todayStudyTime: 20 },
@@ -155,6 +162,7 @@ const viewPeriodDetail = (row: any) => {
   background-color: #f5f7fa;
   transform: scale(1.05);
   transform-origin: top center;
+
 }
 
 .section {
@@ -265,31 +273,31 @@ const viewPeriodDetail = (row: any) => {
     max-width: 1600px;
     padding: 40px;
   }
-  
+
   .section-title {
     font-size: 24px;
     padding: 24px 32px;
   }
-  
+
   .filter-container {
     padding: 24px 32px;
   }
-  
+
   .el-table th {
     font-size: 18px;
     padding: 16px 0;
   }
-  
+
   .el-table .cell {
     font-size: 18px;
   }
-  
+
   .action-button {
     padding: 10px 20px;
     font-size: 16px;
     min-height: 36px;
   }
-  
+
   :deep(.el-table__body-wrapper) .el-table__body td {
     height: 55px;
   }
@@ -304,7 +312,7 @@ const viewPeriodDetail = (row: any) => {
     padding: 16px;
     transform: scale(1);
   }
-  
+
   .section {
     margin-bottom: 24px;
     border-radius: 8px;
@@ -336,22 +344,22 @@ const viewPeriodDetail = (row: any) => {
   .el-button {
     width: 100%;
   }
-  
+
   .el-table th {
     font-size: 14px;
     padding: 8px 0;
   }
-  
+
   .el-table .cell {
     font-size: 14px;
   }
-  
+
   .action-button {
     padding: 6px 12px;
     font-size: 12px;
     min-height: 28px;
   }
-  
+
   :deep(.el-table__body-wrapper) .el-table__body td {
     height: 40px;
   }
