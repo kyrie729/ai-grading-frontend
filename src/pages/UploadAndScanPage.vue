@@ -161,7 +161,7 @@
     <div v-else-if="currentAssignment && !uploadMethod">
       <el-card class="upload-method-card custom-card" shadow="never">
         <template #header>
-          <div class="card-header">
+          <div class="card-header"
             <span>选择上传方式</span>
             <el-tag type="info" size="small">作业: {{ currentAssignment.title }}</el-tag>
           </div>
