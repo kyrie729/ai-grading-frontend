@@ -46,94 +46,80 @@
           </div>
         </template>
 
-        <el-form
+         <el-form
           ref="assignmentFormRef"
           :model="assignmentForm"
           :rules="assignmentRules"
           label-width="100px"
         >
-          <el-row :gutter="getResponsiveGutter({ xs: 12, sm: 16, md: 20 })">
-            <el-col :span="getResponsiveSpan({ xs: 24, sm: 12, md: 12 })">
-              <el-form-item label="标题" prop="title">
-                <el-input
-                  v-model="assignmentForm.title"
-                  placeholder="请输入作业或试卷标题"
-                  maxlength="50"
-                  show-word-limit
-                  :size="isMobile ? 'small' : 'default'"
-                />
-              </el-form-item>
-            </el-col>
-            <el-col :span="getResponsiveSpan({ xs: 24, sm: 12, md: 12 })">
-              <el-form-item label="类型" prop="type">
-                <el-select
-                  v-model="assignmentForm.type"
-                  placeholder="请选择作业或试卷类型"
-                  style="width: 100%"
-                  :size="isMobile ? 'small' : 'default'"
-                >
-                  <el-option
-                    v-for="option in assignmentTypeOptions"
-                    :key="option.value"
-                    :label="option.label"
-                    :value="option.value"
-                  />
-                </el-select>
-              </el-form-item>
-            </el-col>
-          </el-row>
+          <el-form-item label="标题" prop="title">
+            <el-input
+              v-model="assignmentForm.title"
+              placeholder="请输入作业或试卷标题"
+              maxlength="50"
+              show-word-limit
+              :size="isMobile ? 'small' : 'default'"
+            />
+          </el-form-item>
 
-          <el-row :gutter="getResponsiveGutter({ xs: 12, sm: 16, md: 20 })">
-            <el-col :span="getResponsiveSpan({ xs: 24, sm: 12, md: 12 })">
-              <el-form-item label="科目" prop="subject">
-                <el-select
-                  v-model="assignmentForm.subject"
-                  placeholder="请选择科目"
-                  style="width: 100%"
-                  :size="isMobile ? 'small' : 'default'"
-                >
-                  <el-option
-                    v-for="option in subjectOptions"
-                    :key="option.value"
-                    :label="option.label"
-                    :value="option.value"
-                  />
-                </el-select>
-              </el-form-item>
-            </el-col>
-          </el-row>
+          <el-form-item label="类型" prop="type">
+            <el-select
+              v-model="assignmentForm.type"
+              placeholder="请选择作业或试卷类型"
+              style="width: 100%"
+              :size="isMobile ? 'small' : 'default'"
+            >
+              <el-option
+                v-for="option in assignmentTypeOptions"
+                :key="option.value"
+                :label="option.label"
+                :value="option.value"
+              />
+            </el-select>
+          </el-form-item>
 
-          <el-row :gutter="getResponsiveGutter({ xs: 12, sm: 16, md: 20 })">
-            <el-col :span="getResponsiveSpan({ xs: 24, sm: 12, md: 12 })">
-              <el-form-item label="满分分值" prop="maxScore">
-                <el-input-number
-                  v-model="assignmentForm.maxScore"
-                  :min="1"
-                  :max="1000"
-                  placeholder="请输入满分分值"
-                  style="width: 100%"
-                  :size="isMobile ? 'small' : 'default'"
-                />
-              </el-form-item>
-            </el-col>
-            <el-col :span="getResponsiveSpan({ xs: 24, sm: 12, md: 12 })">
-              <el-form-item label="班级" prop="classId">
-                <el-select
-                  v-model="assignmentForm.classId"
-                  placeholder="请选择班级"
-                  style="width: 100%"
-                  :size="isMobile ? 'small' : 'default'"
-                >
-                  <el-option
-                    v-for="option in classOptions"
-                    :key="option.value"
-                    :label="option.label"
-                    :value="option.value"
-                  />
-                </el-select>
-              </el-form-item>
-            </el-col>
-          </el-row>
+          <el-form-item label="科目" prop="subject">
+            <el-select
+              v-model="assignmentForm.subject"
+              placeholder="请选择科目"
+              style="width: 100%"
+              :size="isMobile ? 'small' : 'default'"
+            >
+              <el-option
+                v-for="option in subjectOptions"
+                :key="option.value"
+                :label="option.label"
+                :value="option.value"
+              />
+            </el-select>
+          </el-form-item>
+
+          <el-form-item label="满分分值" prop="maxScore">
+            <el-input-number
+              v-model="assignmentForm.maxScore"
+              :min="1"
+              :max="1000"
+              placeholder="请输入满分分值"
+              style="width: 100%"
+              :size="isMobile ? 'small' : 'default'"
+            />
+          </el-form-item>
+
+          <el-form-item label="班级" prop="classId">
+            <el-select
+              v-model="assignmentForm.classId"
+              placeholder="请选择班级"
+              style="width: 100%"
+              :size="isMobile ? 'small' : 'default'"
+            >
+              <el-option
+                v-for="option in classOptions"
+                :key="option.value"
+                :label="option.label"
+                :value="option.value"
+              />
+            </el-select>
+          </el-form-item>
 
           <el-form-item label="描述">
             <el-input
@@ -146,6 +132,7 @@
               :size="isMobile ? 'small' : 'default'"
             />
           </el-form-item>
+
 
           <el-form-item>
             <el-button
