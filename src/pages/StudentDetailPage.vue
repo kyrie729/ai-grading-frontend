@@ -119,13 +119,14 @@
       </div>
     </div>
 
-    <!-- 成绩统计 -->
-    <div class="section" v-show="activeTab === 'period' || activeTab === 'all'">
+    <!-- 阶段详情统计 -->
+    <div class="section" v-show="activeTab === 'period' || activeTab === 'all'" ref="periodContentRef">
       <h2 class="section-title">
-        成绩统计
+        阶段详情统计
         <div class="export-buttons" v-show="activeTab === 'period' || activeTab === 'all'">
           <el-button size="small" @click="exportPeriodReport('pdf')" :loading="exportLoading.period === 'pdf'">导出PDF</el-button>
           <el-button size="small" @click="exportPeriodReport('word')" :loading="exportLoading.period === 'word'">导出Word</el-button>
+          <el-button size="small" @click="savePeriodAsImage">保存为图片</el-button>
         </div>
       </h2>
       <div class="filter-container">
@@ -156,74 +157,36 @@
         </div>
 
       </div>
-      <el-table :data="scoreStats" border style="width: 100%" :header-cell-style="{ background: '#e6f7ff', color: '#303133', fontWeight: '500' }">
-        <el-table-column prop="index" label="序号" width="60" align="center" />
-        <el-table-column prop="dateRange" label="日期区间" align="center" />
-        <el-table-column prop="assignmentCount" label="作业次数" align="center" />
-        <el-table-column prop="avgScore" label="平均分" align="center" />
-        <el-table-column prop="maxScore" label="最高分" align="center" />
-        <el-table-column prop="minScore" label="最低分" align="center" />
-        <el-table-column prop="passRate" label="及格率" align="center" />
-        <el-table-column prop="excellentRate" label="优秀率" align="center" />
-        <el-table-column prop="avgCorrectRate" label="平均正确率" align="center" />
-      </el-table>
-      <!-- 成绩统计图表 -->
-      <div class="chart-container">
-        <v-chart :option="scoreChartOption" :style="{ height: '400px', width: '100%' }" autoresize />
+      
+      <!-- 合并后的统计表格 -->
+      <div class="combined-table-container">
+        <el-table :data="combinedStats" border style="width: 100%" :header-cell-style="{ background: '#e6f7ff', color: '#303133', fontWeight: '500' }">
+          <el-table-column prop="type" label="类型" width="120" align="center" />
+          <el-table-column prop="index" label="序号" width="60" align="center" />
+          <el-table-column prop="name" label="名称" align="center" />
+          <el-table-column prop="count" label="次数/题数" align="center" />
+          <el-table-column prop="correct" label="正确数" align="center" />
+          <el-table-column prop="incorrect" label="错误数" align="center" />
+          <el-table-column prop="rate" label="正确率" align="center" />
+          <el-table-column prop="level" label="掌握水平" align="center" />
+          <el-table-column label="操作" align="center" width="80">
+            <template #default="{ row }">
+              <a href="#" class="detail-link" v-if="row.type === '知识点'" @click.prevent="viewKnowledgeDetail(row)">详情</a>
+              <span v-else>--</span>
+            </template>
+          </el-table-column>
+        </el-table>
       </div>
-    </div>
-
-    <!-- 知识点掌握情况统计 -->
-    <div class="section" v-show="activeTab === 'period' || activeTab === 'all'">
-      <h2 class="section-title">
-        知识点掌握情况统计
-        <div class="export-buttons" v-show="activeTab === 'period' || activeTab === 'all'">
-          <el-button size="small" @click="exportPeriodReport('pdf')" :loading="exportLoading.period === 'pdf'">导出PDF</el-button>
-          <el-button size="small" @click="exportPeriodReport('word')" :loading="exportLoading.period === 'word'">导出Word</el-button>
-        </div>
-      </h2>
-      <div class="filter-container">
-        <div class="filter-item">
-          <label>科目：</label>
-          <el-select v-model="knowledgeSubject" placeholder="科目" style="width: 180px;">
-            <el-option label="初中数学" value="math" />
-          </el-select>
-        </div>
-        <div class="filter-item">
-          <label>作业布置时间：</label>
-          <el-date-picker
-            v-model="knowledgeDateRange"
-            type="daterange"
-            range-separator=" - "
-            start-placeholder="开始时间"
-            end-placeholder="结束时间"
-            value-format="YYYY-MM-DD"
-            format="YYYY-MM-DD"
-            style="width: 300px;"
-          />
-        </div>
-        <div class="filter-item">
-          <el-button type="primary" @click="queryKnowledgePoints">查询</el-button>
-          <el-button @click="resetKnowledgeFilters">重置</el-button>
-        </div>
-      </div>
-      <el-table :data="knowledgeStats" border style="width: 100%" :header-cell-style="{ background: '#e6f7ff', color: '#303133', fontWeight: '500' }">
-        <el-table-column prop="index" label="序号" width="60" align="center" />
-        <el-table-column prop="knowledgePoint" label="知识点" align="center" />
-        <el-table-column prop="exerciseCount" label="题数" align="center" />
-        <el-table-column prop="correctCount" label="答对数" align="center" />
-        <el-table-column prop="wrongCount" label="答错数" align="center" />
-        <el-table-column prop="correctRate" label="正确率" align="center" />
-        <el-table-column prop="level" label="掌握水平" align="center" />
-        <el-table-column label="操作" align="center">
-          <template #default="{ row }">
-            <a href="#" class="detail-link" @click.prevent="viewKnowledgeDetail(row)">详情</a>
-          </template>
-        </el-table-column>
-      </el-table>
-      <!-- 知识点掌握情况图表 -->
+      <!-- 图表展示 -->
       <div class="chart-container">
-        <v-chart :option="knowledgeChartOption" :style="{ height: '400px', width: '100%' }" autoresize />
+        <div class="charts-wrapper">
+          <div class="chart-item">
+            <v-chart :option="scoreChartOption" :style="{ height: '400px', width: '100%' }" autoresize />
+          </div>
+          <div class="chart-item">
+            <v-chart :option="knowledgeChartOption" :style="{ height: '400px', width: '100%' }" autoresize />
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -254,6 +217,7 @@ const exportLoading = ref({
 const radarChartRef = ref<HTMLElement | null>(null)
 const barChartRef = ref<HTMLElement | null>(null)
 const contentRef = ref<HTMLElement | null>(null)
+const periodContentRef = ref<HTMLElement | null>(null)
 let radarChart: echarts.ECharts | null = null
 let barChart: echarts.ECharts | null = null
 
@@ -303,6 +267,41 @@ const knowledgeStats = ref([
   { index: 4, knowledgePoint: '概率初步', exerciseCount: 15, correctCount: 12, wrongCount: 3, correctRate: '80%', level: '良好' },
   { index: 5, knowledgePoint: '圆的性质', exerciseCount: 35, correctCount: 28, wrongCount: 7, correctRate: '80%', level: '良好' }
 ])
+
+// 合并后的统计数据
+const combinedStats = computed(() => {
+  const combined = []
+  
+  // 添加成绩统计数据
+  scoreStats.value.forEach((item, index) => {
+    combined.push({
+      type: '成绩',
+      index: item.index,
+      name: item.dateRange,
+      count: item.assignmentCount,
+      correct: '-',
+      incorrect: '-',
+      rate: item.avgCorrectRate,
+      level: '-'
+    })
+  })
+  
+  // 添加知识点掌握情况数据
+  knowledgeStats.value.forEach((item, index) => {
+    combined.push({
+      type: '知识点',
+      index: item.index,
+      name: item.knowledgePoint,
+      count: item.exerciseCount,
+      correct: item.correctCount,
+      incorrect: item.wrongCount,
+      rate: item.correctRate,
+      level: item.level
+    })
+  })
+  
+  return combined
+})
 
 // 详细答题情况数据
 const detailedAnswers = ref([
@@ -895,6 +894,38 @@ const saveAsImage = async () => {
     const link = document.createElement('a')
     link.href = image
     link.download = `学生学情报告_${studentName.value}_${new Date().toISOString().slice(0, 10)}.png`
+    link.click()
+
+    ElMessage.success('图片保存成功！')
+  } catch (error) {
+    console.error('保存图片失败:', error)
+    ElMessage.error('图片保存失败，请稍后重试')
+  }
+}
+
+// 保存阶段详情为图片功能
+const savePeriodAsImage = async () => {
+  if (!periodContentRef.value) {
+    ElMessage.error('无法找到要保存的内容')
+    return
+  }
+
+  try {
+    ElMessage.info('正在生成图片，请稍候...')
+
+    // 等待图表渲染完成
+    await new Promise(resolve => setTimeout(resolve, 500))
+
+    const canvas = await html2canvas(periodContentRef.value, {
+      useCORS: true,
+      scale: 2, // 提高图片质量
+      backgroundColor: '#f5f7fa'
+    })
+
+    const image = canvas.toDataURL('image/png')
+    const link = document.createElement('a')
+    link.href = image
+    link.download = `阶段详情统计_${studentName.value}_${new Date().toISOString().slice(0, 10)}.png`
     link.click()
 
     ElMessage.success('图片保存成功！')
