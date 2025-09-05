@@ -157,7 +157,7 @@
         </div>
 
       </div>
-      
+
       <!-- 合并后的统计表格 -->
       <div class="combined-table-container">
         <el-table :data="combinedStats" border style="width: 100%" :header-cell-style="{ background: '#e6f7ff', color: '#303133', fontWeight: '500' }">
@@ -271,7 +271,7 @@ const knowledgeStats = ref([
 // 合并后的统计数据
 const combinedStats = computed(() => {
   const combined = []
-  
+
   // 添加成绩统计数据
   scoreStats.value.forEach((item, index) => {
     combined.push({
@@ -285,7 +285,7 @@ const combinedStats = computed(() => {
       level: '-'
     })
   })
-  
+
   // 添加知识点掌握情况数据
   knowledgeStats.value.forEach((item, index) => {
     combined.push({
@@ -299,7 +299,7 @@ const combinedStats = computed(() => {
       level: item.level
     })
   })
-  
+
   return combined
 })
 
@@ -960,7 +960,12 @@ const savePeriodAsImage = async () => {
   align-self: flex-end; /* 改为右对齐 */
   margin-right: calc((100% - 1300px) / 2); /* 与容器右侧对齐 */
 }
-
+.combined-table-container {
+  width: 100%;
+  max-width: 1600px;
+  padding: 0 20px;
+  margin: 0 auto;
+}
 .section {
   margin-bottom: 32px;
   background: white;
@@ -968,7 +973,7 @@ const savePeriodAsImage = async () => {
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
   overflow: hidden;
   width: 100%;
-  max-width: 1400px;
+  max-width: 1600px;
   display: flex;
   flex-direction: column;
   align-items: center;
