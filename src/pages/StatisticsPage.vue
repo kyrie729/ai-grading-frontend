@@ -362,7 +362,7 @@ const viewPeriodDetail = (row: any) => {
 
   :deep(.el-table__body-wrapper) .el-table__body td {
     height: 40px;
-  }
+  }npm install html2canvas
 
   :deep(.el-table__header-wrapper) .el-table__header th {
     height: 40px;

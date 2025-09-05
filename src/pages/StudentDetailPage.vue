@@ -10,11 +10,12 @@
         <div class="export-buttons" v-show="activeTab === 'current' || activeTab === 'all'">
           <el-button size="small" @click="exportCurrentReport('pdf')" :loading="exportLoading.current === 'pdf'">导出PDF</el-button>
           <el-button size="small" @click="exportCurrentReport('word')" :loading="exportLoading.current === 'word'">导出Word</el-button>
+          <el-button size="small" @click="saveAsImage">保存为图片</el-button>
         </div>
       </h2>
 
       <!-- 使用Python文件中的HTML模板替换原内容 -->
-      <div class="hqs-container">
+      <div class="hqs-container" ref="contentRef">
         <!-- 统计卡片 -->
         <div class="hqs-stats-cards">
           <div class="hqs-stat-card hqs-total">
@@ -235,6 +236,7 @@ import { ElMessage } from 'element-plus'
 import VChart from 'vue-echarts'
 import * as echarts from 'echarts'
 import { ReportExportService } from '@/services/reportExport'
+import html2canvas from 'html2canvas'
 
 const route = useRoute()
 const router = useRouter()
@@ -251,6 +253,7 @@ const exportLoading = ref({
 // 图表引用
 const radarChartRef = ref<HTMLElement | null>(null)
 const barChartRef = ref<HTMLElement | null>(null)
+const contentRef = ref<HTMLElement | null>(null)
 let radarChart: echarts.ECharts | null = null
 let barChart: echarts.ECharts | null = null
 
@@ -866,6 +869,38 @@ const exportPeriodReport = async (format: 'pdf' | 'word') => {
     ElMessage.error('报告生成失败，请稍后重试')
   } finally {
     exportLoading.value.period = ''
+  }
+}
+
+// 保存为图片功能
+const saveAsImage = async () => {
+  if (!contentRef.value) {
+    ElMessage.error('无法找到要保存的内容')
+    return
+  }
+
+  try {
+    ElMessage.info('正在生成图片，请稍候...')
+
+    // 等待图表渲染完成
+    await new Promise(resolve => setTimeout(resolve, 500))
+
+    const canvas = await html2canvas(contentRef.value, {
+      useCORS: true,
+      scale: 2, // 提高图片质量
+      backgroundColor: '#f5f7fa'
+    })
+
+    const image = canvas.toDataURL('image/png')
+    const link = document.createElement('a')
+    link.href = image
+    link.download = `学生学情报告_${studentName.value}_${new Date().toISOString().slice(0, 10)}.png`
+    link.click()
+
+    ElMessage.success('图片保存成功！')
+  } catch (error) {
+    console.error('保存图片失败:', error)
+    ElMessage.error('图片保存失败，请稍后重试')
   }
 }
 </script>
