@@ -302,8 +302,9 @@
       <ClassLearningReport
         :report-data="currentCompleteReport"
         :loading="previewLoading"
+        ref="classReportRef"
       />
-      
+
       <template #footer>
         <el-button @click="showClassVisualizationDialog = false" class="ai-button secondary">
           关闭
@@ -314,6 +315,13 @@
           class="ai-button"
         >
           下载报告
+        </el-button>
+        <el-button
+          type="success"
+          @click="saveAsImage"
+          class="ai-button"
+        >
+          保存为图片
         </el-button>
       </template>
     </el-dialog>
@@ -344,7 +352,7 @@
             导出Word
           </el-button>
         </div>
-        
+
         <div class="template-content">
           <ReportTemplate
             v-if="currentCompleteReport"
@@ -535,14 +543,14 @@ function getDisplayTitle(report: ReportInfo): string {
   if (report.title && report.title.trim() !== '') {
     return report.title;
   }
-  
+
   // 否则生成一个默认标题
   const assignment = assignments.value.find(a => a.id === report.assignmentId);
   const assignmentTitle = assignment ? assignment.title : '未知作业';
   const typeText = getTypeText(report.type);
   const formatText = (report.format || '').toUpperCase();
   const dateText = formatDate(report.createdAt);
-  
+
   return `${assignmentTitle}-${typeText}-${formatText}-${dateText}`;
 }
 
@@ -580,19 +588,19 @@ async function handleGenerate() {
 
     // 调用生成报告的方法，并获取新生成的报告ID
     const newReportId = await reportStore.generateReport(params)
-    
+
     // 等待报告创建完成后刷新列表
     if (newReportId) {
       // 短暂延迟确保服务器已保存新报告
       await new Promise(resolve => setTimeout(resolve, 500))
       await loadData()
-      
+
       // 显示成功消息，包含标题信息
       ElMessage.success(`报告 "${title}" 生成任务已提交`)
     }
-    
+
     showGenerateDialog.value = false
-    
+
     // 重置表单
     generateForm.value = {
       title: '',
@@ -612,7 +620,7 @@ async function handleGenerate() {
 async function handlePreview(report: ReportInfo) {
   try {
     previewLoading.value = true
-    
+
     if (report.type === 'class') {
       // 班级报告，显示可视化图表
       showClassVisualizationDialog.value = true;
@@ -644,7 +652,7 @@ async function handlePreview(report: ReportInfo) {
 async function handleGenerateComplete() {
   try {
     await generateFormRef.value?.validate()
-    
+
     // 准备标题 - 如果用户未输入则生成默认标题
     let title = generateForm.value.title?.trim() || '';
     if (!title) {
@@ -655,7 +663,7 @@ async function handleGenerateComplete() {
       ElMessage.warning('请选择作业')
       return
     }
-    
+
     if (generateForm.value.type === 'individual' && !generateForm.value.studentIds?.length) {
       ElMessage.warning('请选择学生')
       return
@@ -673,19 +681,19 @@ async function handleGenerateComplete() {
     }
 
     await reportStore.generateCompleteReport(params)
-    
+
     // 生成完成后刷新报告列表
     await loadData()
-    
+
     showGenerateDialog.value = false
-    
+
     // 如果是班级报告，显示班级可视化对话框，否则显示模板对话框
     if (generateForm.value.type === 'class') {
       showClassVisualizationDialog.value = true
     } else {
       showTemplateDialog.value = true
     }
-    
+
     currentCompleteReport.value = reportStore.completeReportData
     ElMessage.success(`完整报告 "${title}" 生成成功`)
   } catch (error) {
@@ -702,17 +710,17 @@ async function handleExport(format: 'pdf' | 'word') {
 
   try {
     isExporting.value = true
-    
+
     let blob: Blob
     if (format === 'pdf') {
       blob = await ReportExportService.generatePDF(currentCompleteReport.value)
     } else {
       blob = await ReportExportService.generateWord(currentCompleteReport.value)
     }
-    
+
     const filename = ReportExportService.generateFilename(currentCompleteReport.value, format)
     ReportExportService.downloadFile(blob, filename)
-    
+
     ElMessage.success(`${format.toUpperCase()} 报告导出成功`)
   } catch (error) {
     ElMessage.error('导出失败')
@@ -763,7 +771,7 @@ async function handleDelete(report: ReportInfo) {
 
     await reportStore.deleteReport(report.id)
     ElMessage.success('删除成功')
-    
+
     // 删除后刷新列表
     await loadData()
   } catch (error) {
@@ -786,7 +794,7 @@ async function handleDropdownCommand(command: string, report: ReportInfo) {
 
       await reportStore.regenerateReport(report.id)
       ElMessage.success('重新生成任务已提交')
-      
+
       // 重新生成后刷新列表
       await loadData()
     } catch (error) {
@@ -817,7 +825,69 @@ function getStatusText(status: ReportStatus): string {
     default: return '未知'
   }
 }
+// 添加引用
+const classReportRef = ref<InstanceType<typeof ClassLearningReport> | null>(null)
 
+// 保存为图片的方法
+async function saveAsImage() {
+  try {
+    // 确保有报告数据
+    if (!currentCompleteReport.value) {
+      ElMessage.warning('没有可保存的报告数据')
+      return
+    }
+
+    // 获取ClassLearningReport组件的DOM元素
+    const reportElement = classReportRef.value?.$el
+    if (!reportElement) {
+      ElMessage.error('无法获取报告元素')
+      return
+    }
+
+    // 动态导入html2canvas
+    const html2canvas = (await import('html2canvas')).default
+
+    // 显示加载状态
+    previewLoading.value = true
+
+    // 使用html2canvas将DOM元素转换为canvas
+    const canvas = await html2canvas(reportElement, {
+      scale: 2, // 提高图片质量
+      useCORS: true,
+      backgroundColor: '#ffffff'
+    })
+
+    // 将canvas转换为blob
+    const blob = await new Promise<Blob | null>((resolve) => {
+      canvas.toBlob(resolve, 'image/png')
+    })
+
+    if (!blob) {
+      throw new Error('图片生成失败')
+    }
+
+    // 创建下载链接
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `${currentCompleteReport.value.basicInfo.title || '班级学习报告'}-${new Date().getTime()}.png`
+
+    // 触发下载
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+
+    // 清理URL对象
+    URL.revokeObjectURL(url)
+
+    ElMessage.success('图片保存成功')
+  } catch (error) {
+    console.error('保存图片失败:', error)
+    ElMessage.error('保存图片失败: ' + (error instanceof Error ? error.message : '未知错误'))
+  } finally {
+    previewLoading.value = false
+  }
+}
 function getTypeText(type: ReportType): string {
   switch (type) {
     case 'individual': return '个人报告'
@@ -827,7 +897,7 @@ function getTypeText(type: ReportType): string {
 }
 
 // 监听表单变化，当作业或报告类型变化时，自动建议标题
-watch([() => generateForm.value.assignmentId, () => generateForm.value.type], 
+watch([() => generateForm.value.assignmentId, () => generateForm.value.type],
   ([newAssignmentId, newType]) => {
     // 只有当用户未输入标题时才自动生成建议标题
     if (!generateForm.value.title.trim() && newAssignmentId && newType) {
@@ -1137,16 +1207,16 @@ onMounted(() => {
   .report-list {
     overflow-x: auto;
   }
-  
+
   .report-table {
     min-width: 800px;
   }
-  
+
   :deep(.el-table th) {
     padding: 12px 8px;
     font-size: 13px;
   }
-  
+
   :deep(.el-table td) {
     padding: 12px 8px;
     font-size: 13px;
@@ -1157,12 +1227,12 @@ onMounted(() => {
   .report-table {
     min-width: 700px;
   }
-  
+
   :deep(.el-table th) {
     padding: 8px 4px;
     font-size: 12px;
   }
-  
+
   :deep(.el-table td) {
     padding: 8px 4px;
     font-size: 12px;
