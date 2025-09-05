@@ -1,4 +1,4 @@
-》<template>
+<template>
   <div class="upload-and-scan-page">
     <!-- 创建作业按钮界面 -->
     <div v-if="!currentAssignment && !showAssignmentForm" class="create-assignment-section">
@@ -37,8 +37,8 @@
       </el-card>
     </div>
 
-    <!-- 创建作业表单界面 -->
-    <div v-else-if="showAssignmentForm && !currentAssignment">
+    <!-- 创建作业表单和上传方式选择界面 -->
+    <div v-else-if="showAssignmentForm || (currentAssignment && !uploadMethod)">
       <el-card class="assignment-config custom-card" shadow="never">
         <template #header>
           <div class="card-header">
@@ -46,7 +46,7 @@
           </div>
         </template>
 
-         <el-form
+        <el-form
           ref="assignmentFormRef"
           :model="assignmentForm"
           :rules="assignmentRules"
@@ -133,9 +133,39 @@
             />
           </el-form-item>
 
+          <!-- 上传方式选择 -->
+          <el-form-item v-if="currentAssignment" label="上传方式">
+            <div class="upload-method-selection">
+              <el-button
+                @click="selectUploadMethod('manual')"
+                :type="uploadMethod === 'manual' ? 'primary' : 'default'"
+                class="upload-method-button"
+              >
+                <el-icon><Upload /></el-icon>
+                <div class="method-text">
+                  <div class="method-title">手动上传</div>
+                  <div class="method-desc">支持 JPG、PNG、PDF 等格式文件上传</div>
+                </div>
+              </el-button>
+
+              <el-button
+                @click="selectUploadMethod('scanner')"
+                :type="uploadMethod === 'scanner' ? 'primary' : 'default'"
+                class="upload-method-button"
+                style="margin-left: 16px;"
+              >
+                <el-icon><Camera /></el-icon>
+                <div class="method-text">
+                  <div class="method-title">扫描仪上传</div>
+                  <div class="method-desc">连接扫描仪设备直接扫描纸质作业</div>
+                </div>
+              </el-button>
+            </div>
+          </el-form-item>
 
           <el-form-item>
             <el-button
+              v-if="!currentAssignment"
               @click="createAssignment"
               :loading="uploadStore.isLoading"
               :size="isMobile ? 'small' : 'default'"
@@ -143,6 +173,15 @@
               class="ai-button"
             >
               创建作业和试卷
+            </el-button>
+            <el-button
+              v-if="currentAssignment"
+              @click="reselectAssignment"
+              :size="isMobile ? 'small' : 'default'"
+              :style="{ width: isMobile ? '100%' : 'auto' }"
+              class="ai-button secondary"
+            >
+              重新选择作业
             </el-button>
             <el-button
               @click="showAssignmentForm = false"
@@ -155,52 +194,9 @@
           </el-form-item>
         </el-form>
       </el-card>
-    </div>
-
-    <!-- 上传方式选择界面 -->
-    <div v-else-if="currentAssignment && !uploadMethod">
-      <el-card class="upload-method-card custom-card" shadow="never">
-        <template #header>
-          <div class="card-header">
-            <span>选择上传方式</span>
-            <el-tag type="info" size="small">作业: {{ currentAssignment.title }}</el-tag>
-          </div>
-        </template>
-        <div class="upload-method-selection">
-          <el-button
-            @click="selectUploadMethod('manual')"
-            type="primary"
-            class="upload-method-button large expanded"
-          >
-            <el-icon><Upload /></el-icon>
-            <div class="method-text">
-              <div class="method-title">手动上传</div>
-              <div class="method-desc">支持 JPG、PNG、PDF 等格式文件上传</div>
-            </div>
-          </el-button>
-
-          <el-button
-            @click="selectUploadMethod('scanner')"
-            type="success"
-            class="upload-method-button large expanded"
-          >
-            <el-icon><Camera /></el-icon>
-            <div class="method-text">
-              <div class="method-title">扫描仪上传</div>
-              <div class="method-desc">连接扫描仪设备直接扫描纸质作业</div>
-            </div>
-          </el-button>
-        </div>
-
-                <div style="text-align: center; margin-top: 20px;">
-          <el-button @click="reselectAssignment" class="ai-button small secondary">
-            重新选择作业
-          </el-button>
-        </div>
-      </el-card>
 
       <!-- 历史上传列表 -->
-      <el-card class="assignment-list custom-card" shadow="never">
+      <el-card class="assignment-list custom-card" shadow="never" v-if="!showAssignmentForm || currentAssignment">
         <template #header>
           <div class="card-header">
             <span>历史上传</span>
