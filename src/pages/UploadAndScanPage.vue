@@ -1839,6 +1839,7 @@ onMounted(() => {
   padding: 20px 0;
   margin-bottom: 20px;
   border-bottom: 1px solid #e4e7ed;
+
 }
 
 .batch-submit-section .hint {
@@ -1853,6 +1854,8 @@ onMounted(() => {
   border: 1px solid #e4e7ed;
   border-radius: 8px;
   background-color: #fff;
+  width: 100%;
+  height: 100%;
 }
 
 .result-text {
