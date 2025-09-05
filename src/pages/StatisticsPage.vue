@@ -157,7 +157,7 @@ const viewPeriodDetail = (row: any) => {
 <style scoped>
 .statistics-page {
   padding: 32px;
-  max-width: 1400px;
+  max-width: 2000px;
   margin: 0 auto;
   background-color: #f5f7fa;
   transform: scale(1.05);
@@ -169,7 +169,7 @@ const viewPeriodDetail = (row: any) => {
   margin-bottom: 40px;
   background: white;
   border-radius: 12px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   overflow: hidden;
 }
 
