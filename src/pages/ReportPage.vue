@@ -327,6 +327,7 @@
     </el-dialog>
 
     <!-- 报告模板对话框 -->
+        <!-- 报告模板对话框 -->
     <el-dialog
       v-model="showTemplateDialog"
       title="完整报告预览"
@@ -357,6 +358,7 @@
           <ReportTemplate
             v-if="currentCompleteReport"
             :report-data="currentCompleteReport"
+            ref="reportTemplateRef"
           />
         </div>
       </div>
@@ -364,6 +366,14 @@
       <template #footer>
         <el-button @click="showTemplateDialog = false" class="ai-button secondary">
           关闭
+        </el-button>
+        <el-button
+          type="success"
+          @click="saveTemplateAsImage"
+          :loading="previewLoading"
+          class="ai-button"
+        >
+          保存为图片
         </el-button>
       </template>
     </el-dialog>
@@ -405,7 +415,8 @@ import { formatDate, formatFileSize } from '@/utils'
 // 存储
 const reportStore = useReportStore()
 const gradingStore = useGradingStore()
-
+// 在现有的ref声明中添加
+const reportTemplateRef = ref<InstanceType<typeof ReportTemplate> | null>(null)
 // 响应式数据
 const loading = ref(false)
 const filterStatus = ref('')
@@ -447,7 +458,66 @@ const generateRules = {
     { required: true, message: '请选择导出格式', trigger: 'change' }
   ]
 }
+// 在其他方法后面添加保存模板为图片的方法
+async function saveTemplateAsImage() {
+  try {
+    // 确保有报告数据
+    if (!currentCompleteReport.value) {
+      ElMessage.warning('没有可保存的报告数据')
+      return
+    }
 
+    // 获取ReportTemplate组件的DOM元素
+    const reportElement = reportTemplateRef.value?.$el
+    if (!reportElement) {
+      ElMessage.error('无法获取报告元素')
+      return
+    }
+
+    // 动态导入html2canvas
+    const html2canvas = (await import('html2canvas')).default
+
+    // 显示加载状态
+    previewLoading.value = true
+
+    // 使用html2canvas将DOM元素转换为canvas
+    const canvas = await html2canvas(reportElement, {
+      scale: 2, // 提高图片质量
+      useCORS: true,
+      backgroundColor: '#ffffff'
+    })
+
+    // 将canvas转换为blob
+    const blob = await new Promise<Blob | null>((resolve) => {
+      canvas.toBlob(resolve, 'image/png')
+    })
+
+    if (!blob) {
+      throw new Error('图片生成失败')
+    }
+
+    // 创建下载链接
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `${currentCompleteReport.value.basicInfo.title || '个人学习报告'}-${new Date().getTime()}.png`
+
+    // 触发下载
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+
+    // 清理URL对象
+    URL.revokeObjectURL(url)
+
+    ElMessage.success('图片保存成功')
+  } catch (error) {
+    console.error('保存图片失败:', error)
+    ElMessage.error('保存图片失败: ' + (error instanceof Error ? error.message : '未知错误'))
+  } finally {
+    previewLoading.value = false
+  }
+}
 // 模拟数据
 const assignments = ref<Assignment[]>([
   { id: '1', title: '数学第一单元测试', type: 'test' } as Assignment,
