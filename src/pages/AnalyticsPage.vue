@@ -11,6 +11,9 @@
           <el-icon><Refresh /></el-icon>
           刷新数据
         </el-button>
+        <el-button @click="saveAsImage" class="ai-button">
+          保存为图片
+        </el-button>
         <DataExport
           v-if="analyticsData"
           :params="currentParams"
@@ -29,7 +32,7 @@
     </el-card>
 
     <!-- 班级维度内容 -->
-    <div v-if="activeDimension === 'class'" class="data-display">
+    <div v-if="activeDimension === 'class'" class="data-display" ref="contentRef">
       <el-card class="navigation-card custom-card" shadow="never">
         <el-tabs v-model="classActiveTab" @tab-change="handleClassTabChange" class="navigation-tabs">
           <el-tab-pane label="本次考试学情" name="current-exam"></el-tab-pane>
@@ -279,7 +282,7 @@
     </div>
 
     <!-- 年级维度内容 -->
-    <div v-else class="data-display">
+    <div v-else class="data-display" ref="contentRef">
       <el-card class="navigation-card custom-card" shadow="never">
         <el-tabs v-model="gradeActiveTab" @tab-change="handleGradeTabChange" class="navigation-tabs">
           <el-tab-pane label="本次考试学情" name="current-exam"></el-tab-pane>
@@ -552,6 +555,7 @@ import {
   LegendComponent,
   TitleComponent
 } from 'echarts/components'
+import html2canvas from 'html2canvas'
 
 use([
   CanvasRenderer,
@@ -588,6 +592,9 @@ const classActiveTab = ref('current-exam')
 
 // 年级维度标签页
 const gradeActiveTab = ref('current-exam')
+
+// 内容引用，用于保存为图片
+const contentRef = ref<HTMLElement | null>(null)
 
 // 班级本次考试统计数据
 const classCurrentExamStats = ref({
@@ -659,6 +666,38 @@ function handleClassTabChange(tab: string) {
 
 function handleGradeTabChange(tab: string) {
   console.log('年级维度切换到标签:', tab)
+}
+
+// 保存为图片功能
+const saveAsImage = async () => {
+  if (!contentRef.value) {
+    ElMessage.error('无法找到要保存的内容')
+    return
+  }
+
+  try {
+    ElMessage.info('正在生成图片，请稍候...')
+
+    // 等待图表渲染完成
+    await new Promise(resolve => setTimeout(resolve, 500))
+
+    const canvas = await html2canvas(contentRef.value, {
+      useCORS: true,
+      scale: 2, // 提高图片质量
+      backgroundColor: '#f8f9fa'
+    })
+
+    const image = canvas.toDataURL('image/png')
+    const link = document.createElement('a')
+    link.href = image
+    link.download = `数据分析报告_${new Date().toISOString().slice(0, 10)}.png`
+    link.click()
+
+    ElMessage.success('图片保存成功！')
+  } catch (error) {
+    console.error('保存图片失败:', error)
+    ElMessage.error('图片保存失败，请稍后重试')
+  }
 }
 
 // 班级本次考试成绩分布图表
