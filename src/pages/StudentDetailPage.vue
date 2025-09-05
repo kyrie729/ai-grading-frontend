@@ -3,7 +3,7 @@
     <h1 class="page-title">学生学情（{{ studentName }}）</h1>
     <el-button @click="$router.back()" class="back-button">返回上一页</el-button>
 
-    <!-- 答题情况分析 -->
+    <!-- 答题情况分析与详细答题情况合并表格 -->
     <div class="section" v-show="activeTab === 'current' || activeTab === 'all'">
       <h2 class="section-title">
         答题情况分析
@@ -13,30 +13,16 @@
         </div>
       </h2>
 
-      <!-- 雷达图 -->
-      <div class="chart-container" style="margin-bottom: 20px;">
-        <v-chart :option="radarChartOption" :style="{ height: '400px', width: '100%' }" autoresize />
-      </div>
-
-      <!-- 柱状图 -->
-      <div class="chart-container">
-        <v-chart :option="barChartOption" :style="{ height: '400px', width: '100%' }" autoresize />
-      </div>
-    </div>
-
-    <!-- 详细答题情况 -->
-    <div class="section" v-show="activeTab === 'current' || activeTab === 'all'">
-      <h2 class="section-title">
-        详细答题情况
-        <div class="export-buttons" v-show="activeTab === 'current' || activeTab === 'all'">
-          <el-button size="small" @click="exportCurrentReport('pdf')" :loading="exportLoading.current === 'pdf'">导出PDF</el-button>
-          <el-button size="small" @click="exportCurrentReport('word')" :loading="exportLoading.current === 'word'">导出Word</el-button>
-        </div>
-      </h2>
+      <!-- 合并后的表格 -->
       <el-table :data="detailedAnswers" border style="width: 100%" :header-cell-style="{ background: '#e6f7ff', color: '#303133', fontWeight: '500' }">
         <el-table-column prop="questionId" label="题号" align="center" />
         <el-table-column prop="score" label="得分" align="center" />
         <el-table-column prop="maxScore" label="满分" align="center" />
+        <el-table-column label="得分率" align="center">
+          <template #default="{ row }">
+            {{ ((row.score / row.maxScore) * 100).toFixed(1) }}%
+          </template>
+        </el-table-column>
         <el-table-column prop="progress" label="进度" align="center">
           <template #default="{ row }">
             <el-progress :percentage="row.progress" :status="row.status" />
@@ -44,6 +30,14 @@
         </el-table-column>
         <el-table-column prop="comment" label="评语" align="center" />
       </el-table>
+
+      <!-- 图表展示 -->
+      <div class="chart-container" style="margin-top: 20px;">
+        <v-chart :option="radarChartOption" :style="{ height: '400px', width: '100%' }" autoresize />
+      </div>
+      <div class="chart-container">
+        <v-chart :option="barChartOption" :style="{ height: '400px', width: '100%' }" autoresize />
+      </div>
     </div>
 
     <!-- 成绩统计 -->
