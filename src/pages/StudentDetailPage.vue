@@ -891,7 +891,8 @@ const exportPeriodReport = async (format: 'pdf' | 'word') => {
 
 .back-button {
   margin-bottom: 24px;
-  align-self: flex-start;
+  align-self: flex-end; /* 改为右对齐 */
+  margin-right: calc((100% - 1300px) / 2); /* 与容器右侧对齐 */
 }
 
 .section {
