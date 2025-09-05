@@ -546,6 +546,9 @@ const exportCurrentReport = async (format: 'pdf' | 'word') => {
             table { border-collapse: collapse; width: 100%; margin: 10px 0; }
             th, td { border: 1px solid #ddd; padding: 8px; text-align: center; }
             th { background-color: #f2f2f2; }
+            .chart-container { margin: 20px 0; }
+            .progress-bar { background-color: #409eff; height: 10px; border-radius: 5px; }
+            .progress-container { width: 100%; background-color: #e4e7ed; border-radius: 5px; }
           </style>
         </head>
         <body>
@@ -554,16 +557,17 @@ const exportCurrentReport = async (format: 'pdf' | 'word') => {
           <p>生成时间：${new Date().toLocaleString('zh-CN')}</p>
     `
 
-    // 添加详细答题情况表格
-    const detailHeaders = ['题号', '得分', '满分', '进度', '评语']
+    // 添加合并后的答题情况表格（包含得分率）
+    const detailHeaders = ['题号', '得分', '满分', '得分率', '进度', '评语']
     const detailData = detailedAnswers.value.map(item => ({
       '题号': item.questionId,
       '得分': item.score,
       '满分': item.maxScore,
+      '得分率': ((item.score / item.maxScore) * 100).toFixed(1) + '%',
       '进度': item.progress + '%',
       '评语': item.comment
     }))
-    content += createHtmlTable(detailHeaders, detailData, '详细答题情况')
+    content += createHtmlTable(detailHeaders, detailData, '答题情况分析')
 
     content += `
         </body>
