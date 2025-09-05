@@ -873,9 +873,12 @@ const exportPeriodReport = async (format: 'pdf' | 'word') => {
 <style scoped>
 .student-detail-page {
   padding: 24px;
-  max-width: 1200px;
+  max-width: 1700px;
   margin: 0 auto;
   background-color: #f5f7fa;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
 .page-title {
@@ -883,10 +886,12 @@ const exportPeriodReport = async (format: 'pdf' | 'word') => {
   font-weight: 600;
   color: #303133;
   margin-bottom: 16px;
+  text-align: center;
 }
 
 .back-button {
   margin-bottom: 24px;
+  align-self: flex-start;
 }
 
 .section {
@@ -895,6 +900,11 @@ const exportPeriodReport = async (format: 'pdf' | 'word') => {
   border-radius: 8px;
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
   overflow: hidden;
+  width: 100%;
+  max-width: 1400px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
 .section-title {
@@ -906,6 +916,8 @@ const exportPeriodReport = async (format: 'pdf' | 'word') => {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  width: 100%;
+  max-width: 1300px;
 }
 
 .export-buttons {
@@ -919,6 +931,9 @@ const exportPeriodReport = async (format: 'pdf' | 'word') => {
   gap: 16px;
   padding: 16px 24px;
   background: #f0f2f5;
+  justify-content: center;
+  width: 100%;
+  max-width: 1300px;
 }
 
 .filter-item {
@@ -969,6 +984,8 @@ const exportPeriodReport = async (format: 'pdf' | 'word') => {
 
 .chart-container {
   padding: 20px;
+  width: 100%;
+  max-width: 1300px;
 }
 
 .no-data {
@@ -987,9 +1004,13 @@ const exportPeriodReport = async (format: 'pdf' | 'word') => {
 
 /* 新增的样式，来自Python文件 */
 .hqs-container {
-  max-width: 1200px;
-  padding-top: 30px;
+  max-width: 1300px;
+  padding: 40px 20px;
   font-family: "Microsoft YaHei", Arial, sans-serif;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
 .hqs-title {
@@ -1000,7 +1021,9 @@ const exportPeriodReport = async (format: 'pdf' | 'word') => {
 }
 
 .hqs-chart-container {
-  margin-bottom: 30px;
+  margin-bottom: 40px;
+  padding: 20px;
+  width: 100%;
 }
 
 .hqs-chart-title {
@@ -1015,6 +1038,7 @@ const exportPeriodReport = async (format: 'pdf' | 'word') => {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 20px;
+  width: 100%;
 }
 
 .hqs-chart-item {
@@ -1033,23 +1057,27 @@ const exportPeriodReport = async (format: 'pdf' | 'word') => {
 
 .hqs-stats-cards {
   display: flex;
-  gap: 20px;
-  margin-bottom: 30px;
+  gap: 30px;
+  margin-bottom: 40px;
   flex-wrap: wrap;
+  justify-content: center;
+  width: 100%;
 }
 
 .hqs-stat-card {
   flex: 1;
   background: white;
   border-radius: 16px;
-  padding: 20px;
+  padding: 30px;
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 30px;
   box-shadow: 0 8px 25px rgba(0,0,0,0.15);
   transition: all 0.3s ease;
   position: relative;
   overflow: hidden;
+  min-width: 300px;
+  max-width: 400px;
 }
 
 .hqs-stat-card::before {
@@ -1068,13 +1096,13 @@ const exportPeriodReport = async (format: 'pdf' | 'word') => {
 }
 
 .hqs-stat-icon-wrapper {
-  width: 60px;
-  height: 60px;
+  width: 70px;
+  height: 70px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 24px;
+  font-size: 28px;
   flex-shrink: 0;
 }
 
@@ -1113,16 +1141,16 @@ const exportPeriodReport = async (format: 'pdf' | 'word') => {
 }
 
 .hqs-stat-number {
-  font-size: 32px;
+  font-size: 36px;
   font-weight: bold;
-  margin: 5px 0;
+  margin: 8px 0;
   line-height: 1;
 }
 
 .hqs-stat-label {
-  font-size: 14px;
+  font-size: 16px;
   opacity: 0.9;
-  margin-top: 5px;
+  margin-top: 8px;
 }
 
 .hqs-decorative-element {
@@ -1147,7 +1175,7 @@ const exportPeriodReport = async (format: 'pdf' | 'word') => {
 .hqs-table th, .hqs-table td {
   text-align: center;
   border-bottom: 1px solid #eee;
-  padding: 12px 8px;
+  padding: 15px 10px;
 }
 
 .hqs-table th {
@@ -1229,21 +1257,23 @@ const exportPeriodReport = async (format: 'pdf' | 'word') => {
 }
 
 .hqs-cards-container {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 25px;
-    margin-top: 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 35px;
+    margin-top: 40px;
     align-items: stretch;
+    width: 100%;
 }
 
 .hqs-card {
   background: white;
   border-radius: 16px;
-  padding: 25px;
+  padding: 35px;
   box-shadow: 0 8px 25px rgba(0,0,0,0.15);
   transition: all 0.3s ease;
   position: relative;
   overflow: hidden;
+  width: 100%;
 }
 
 .hqs-card::before {
@@ -1262,13 +1292,14 @@ const exportPeriodReport = async (format: 'pdf' | 'word') => {
 }
 
 .hqs-card-title {
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 600;
-  margin-bottom: 15px;
+  margin-bottom: 20px;
   color: #667eea;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
+  justify-content: center;
 }
 
 .hqs-ul {
@@ -1277,10 +1308,11 @@ const exportPeriodReport = async (format: 'pdf' | 'word') => {
 }
 
 .hqs-li {
-  margin-bottom: 12px;
+  margin-bottom: 15px;
   position: relative;
-  padding-left: 25px;
-  line-height: 1.5;
+  padding-left: 30px;
+  line-height: 1.6;
+  font-size: 15px;
 }
 
 .hqs-li::before {
@@ -1341,23 +1373,6 @@ const exportPeriodReport = async (format: 'pdf' | 'word') => {
 
   .hqs-stat-card {
     min-width: auto;
-  }
-}
-
-@media (max-width: 768px) {
-  .filter-container {
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .filter-item {
-    width: 100%;
-  }
-
-  .el-date-editor,
-  .el-select,
-  .el-button {
-    width: 100%;
   }
 
   .section-title {
