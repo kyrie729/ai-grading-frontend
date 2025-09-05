@@ -1000,19 +1000,19 @@ const savePeriodAsImage = async () => {
 .filter-container {
   display: flex;
   flex-wrap: wrap;
-  gap: 16px;
-  padding: 16px 24px;
+  gap: 20px;
+  padding: 20px 30px;
   background: #f0f2f5;
   justify-content: center;
   width: 100%;
-  max-width: 1300px;
+  max-width: 1500px;
 }
 
 .filter-item {
   display: flex;
   align-items: center;
-  gap: 8px;
-  min-width: 200px;
+  gap: 12px;
+  min-width: 220px;
 }
 
 .filter-item label {
@@ -1023,7 +1023,19 @@ const savePeriodAsImage = async () => {
 .el-date-editor,
 .el-select,
 .el-button {
-  width: 180px;
+  width: 200px;
+}
+
+.el-select :deep(.el-input__wrapper) {
+  box-shadow: none;
+}
+
+.el-date-editor :deep(.el-input__wrapper) {
+  box-shadow: none;
+}
+
+.el-button {
+  box-shadow: none;
 }
 
 /* 操作链接样式 */
