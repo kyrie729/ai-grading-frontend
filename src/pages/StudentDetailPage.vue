@@ -13,30 +13,108 @@
         </div>
       </h2>
 
-      <!-- 合并后的表格 -->
-      <el-table :data="detailedAnswers" border style="width: 100%" :header-cell-style="{ background: '#e6f7ff', color: '#303133', fontWeight: '500' }">
-        <el-table-column prop="questionId" label="题号" align="center" />
-        <el-table-column prop="score" label="得分" align="center" />
-        <el-table-column prop="maxScore" label="满分" align="center" />
-        <el-table-column label="得分率" align="center">
-          <template #default="{ row }">
-            {{ ((row.score / row.maxScore) * 100).toFixed(1) }}%
-          </template>
-        </el-table-column>
-        <el-table-column prop="progress" label="进度" align="center">
-          <template #default="{ row }">
-            <el-progress :percentage="row.progress" :status="row.status" />
-          </template>
-        </el-table-column>
-        <el-table-column prop="comment" label="评语" align="center" />
-      </el-table>
+      <!-- 使用Python文件中的HTML模板替换原内容 -->
+      <div class="hqs-container">
+        <!-- 统计卡片 -->
+        <div class="hqs-stats-cards">
+          <div class="hqs-stat-card hqs-total">
+            <div class="hqs-stat-icon-wrapper">
+              <i class="fas fa-star"></i>
+            </div>
+            <div class="hqs-stat-content">
+              <div class="hqs-stat-number" id="totalScore">{{ totalScore }}</div>
+              <div class="hqs-stat-label">总得分</div>
+            </div>
+            <div class="hqs-decorative-element">
+              <i class="fas fa-trophy"></i>
+            </div>
+          </div>
+          <div class="hqs-stat-card hqs-scored">
+            <div class="hqs-stat-icon-wrapper">
+              <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="hqs-stat-content">
+              <div class="hqs-stat-number" id="fullScore">{{ fullScore }}</div>
+              <div class="hqs-stat-label">满分</div>
+            </div>
+            <div class="hqs-decorative-element">
+              <i class="fas fa-award"></i>
+            </div>
+          </div>
+          <div class="hqs-stat-card hqs-deducted">
+            <div class="hqs-stat-icon-wrapper">
+              <i class="fas fa-minus-circle"></i>
+            </div>
+            <div class="hqs-stat-content">
+              <div class="hqs-stat-number" id="deductedScore">{{ deductedScore }}</div>
+              <div class="hqs-stat-label">扣分</div>
+            </div>
+            <div class="hqs-decorative-element">
+              <i class="fas fa-exclamation-triangle"></i>
+            </div>
+          </div>
+        </div>
 
-      <!-- 图表展示 -->
-      <div class="chart-container" style="margin-top: 20px;">
-        <v-chart :option="radarChartOption" :style="{ height: '400px', width: '100%' }" autoresize />
-      </div>
-      <div class="chart-container">
-        <v-chart :option="barChartOption" :style="{ height: '400px', width: '100%' }" autoresize />
+        <div class="hqs-chart-container">
+          <!-- 图表展示 -->
+          <div class="hqs-chart-title">---------------------------- <i class="fas fa-chart-bar"></i> 答题情况分析 ----------------------------</div>
+          <div class="hqs-charts-wrapper">
+            <div class="hqs-chart-item" id="radarChart" ref="radarChartRef"></div>
+            <div class="hqs-chart-item" id="barChart" ref="barChartRef"></div>
+          </div>
+
+         <!-- 表格展示改卷结果 -->
+         <div class="hqs-chart-title">---------------------------- <i class="fas fa-table"></i> 详细答题情况 ----------------------------</div>
+          <table class="hqs-table">
+            <thead>
+              <tr>
+                <th><i class="fas fa-list-ol"></i> 题号</th>
+                <th><i class="fas fa-trophy"></i> 得分</th>
+                <th><i class="fas fa-star"></i> 满分</th>
+                <th><i class="fas fa-chart-line"></i> 进度</th>
+                <th><i class="fas fa-comment"></i> 评语</th>
+              </tr>
+            </thead>
+            <tbody id="resultTableBody">
+              <tr v-for="item in detailedAnswers" :key="item.questionId">
+                <td>{{ item.questionId }}</td>
+                <td :class="getScoreClass(item)">{{ item.score }}</td>
+                <td>{{ item.maxScore }}</td>
+                <td>
+                  <div class="hqs-progress-container">
+                    <div class="hqs-progress-bar" :class="getProgressClass(item)" :style="{ width: getProgressWidth(item) + '%' }"></div>
+                  </div>
+                  <div style="font-size: 12px; color: #666;">{{ getProgressWidth(item) }}%</div>
+                </td>
+                <td class="hqs-reason-cell" :data-full="item.comment">{{ item.comment }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 卡片展示分析结果 -->
+        <div class="hqs-cards-container">
+          <div class="hqs-card">
+            <div class="hqs-card-title"><i class="fas fa-exclamation-circle"></i> 薄弱点分析</div>
+            <ul class="hqs-ul">
+              <li class="hqs-li" v-for="(point, index) in weakPoints" :key="index">{{ point }}</li>
+            </ul>
+          </div>
+
+          <div class="hqs-card">
+            <div class="hqs-card-title"><i class="fas fa-lightbulb"></i> 提升建议</div>
+            <ul class="hqs-ul">
+              <li class="hqs-li" v-for="(area, index) in strengtheningAreas" :key="index">{{ area }}</li>
+            </ul>
+          </div>
+
+          <div class="hqs-card">
+            <div class="hqs-card-title"><i class="fas fa-tasks"></i> 学习建议</div>
+            <ul class="hqs-ul">
+              <li class="hqs-li" v-for="(suggestion, index) in learningSuggestions" :key="index">{{ suggestion }}</li>
+            </ul>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -151,7 +229,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import VChart from 'vue-echarts'
@@ -169,6 +247,12 @@ const exportLoading = ref({
   current: '',
   period: ''
 })
+
+// 图表引用
+const radarChartRef = ref<HTMLElement | null>(null)
+const barChartRef = ref<HTMLElement | null>(null)
+let radarChart: echarts.ECharts | null = null
+let barChart: echarts.ECharts | null = null
 
 // 监听路由查询参数变化
 watch(
@@ -225,6 +309,68 @@ const detailedAnswers = ref([
   { questionId: '五2', score: 6, maxScore: 6, progress: 100, status: 'success', comment: '解答正确。学生先计算100克以内的费用（100÷20=5段，5×1.2=6元），然后计算超出部...' },
   { questionId: '4', score: 4, maxScore: 4, progress: 100, status: 'success', comment: '解答正确。根据37×44=1628，学生正确推导出：3.7×44=162.8，37×0.44=16.28，162...' }
 ])
+
+// 薄弱点分析数据
+const weakPoints = ref([
+  '在解决实际问题时，对题意理解不够深入',
+  '计算过程中容易出现粗心错误',
+  '对于复杂应用题的解题思路不够清晰'
+])
+
+// 提升建议数据
+const strengtheningAreas = ref([
+  '加强对实际问题的分析能力训练',
+  '提高计算准确性，养成检查习惯',
+  '多做应用题，掌握解题方法和思路'
+])
+
+// 学习建议数据
+const learningSuggestions = ref([
+  '建议每天进行10-15分钟的计算练习',
+  '定期复习已学知识点，巩固基础',
+  '针对薄弱环节，多做一些专项练习题'
+])
+
+// 计算统计数据
+const totalScore = computed(() => {
+  return detailedAnswers.value.reduce((sum, item) => sum + item.score, 0)
+})
+
+const fullScore = computed(() => {
+  return detailedAnswers.value.reduce((sum, item) => sum + item.maxScore, 0)
+})
+
+const deductedScore = computed(() => {
+  return fullScore.value - totalScore.value
+})
+
+// 获取得分的样式类
+const getScoreClass = (item: any) => {
+  if (item.score === item.maxScore) {
+    return 'hqs-perfect-score'
+  } else if (item.score >= item.maxScore * 0.8) {
+    return 'hqs-partial-score'
+  } else {
+    return 'hqs-low-score'
+  }
+}
+
+// 获取进度条的样式类
+const getProgressClass = (item: any) => {
+  const percentage = (item.score / item.maxScore) * 100
+  if (percentage === 100) {
+    return 'hqs-perfect'
+  } else if (percentage >= 80) {
+    return 'hqs-good'
+  } else {
+    return 'hqs-poor'
+  }
+}
+
+// 获取进度条的宽度
+const getProgressWidth = (item: any) => {
+  return Math.floor((item.score / item.maxScore) * 100)
+}
 
 // 雷达图配置
 const radarChartOption = computed(() => {
@@ -471,6 +617,45 @@ const knowledgeChartOption = computed(() => {
     ]
   }
 })
+
+// 初始化图表
+const initCharts = () => {
+  if (radarChartRef.value && barChartRef.value) {
+    // 销毁已存在的图表实例
+    if (radarChart) {
+      echarts.dispose(radarChart);
+    }
+    if (barChart) {
+      echarts.dispose(barChart);
+    }
+
+    // 初始化雷达图
+    radarChart = echarts.init(radarChartRef.value);
+    radarChart.setOption(radarChartOption.value);
+
+    // 初始化柱状图
+    barChart = echarts.init(barChartRef.value);
+    barChart.setOption(barChartOption.value);
+  }
+};
+
+// 在组件挂载后初始化图表
+onMounted(() => {
+  // 等待DOM更新后再初始化图表
+  setTimeout(() => {
+    initCharts();
+  }, 100);
+
+  // 监听窗口大小变化，响应式调整图表
+  window.addEventListener('resize', () => {
+    if (radarChart) {
+      radarChart.resize();
+    }
+    if (barChart) {
+      barChart.resize();
+    }
+  });
+});
 
 // 成绩统计筛选条件
 const statSubject = ref('math')
@@ -798,6 +983,365 @@ const exportPeriodReport = async (format: 'pdf' | 'word') => {
 .no-data img {
   width: 120px;
   height: 120px;
+}
+
+/* 新增的样式，来自Python文件 */
+.hqs-container {
+  max-width: 1200px;
+  padding-top: 30px;
+  font-family: "Microsoft YaHei", Arial, sans-serif;
+}
+
+.hqs-title {
+  text-align: center;
+  color: #667eea;
+  margin-bottom: 30px;
+  font-size: 28px;
+}
+
+.hqs-chart-container {
+  margin-bottom: 30px;
+}
+
+.hqs-chart-title {
+  text-align: center;
+  color: #667eea;
+  margin-bottom: 20px;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.hqs-charts-wrapper {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.hqs-chart-item {
+  height: 400px;
+}
+
+@media (max-width: 768px) {
+  .hqs-charts-wrapper {
+    grid-template-columns: 1fr;
+  }
+
+  .hqs-chart-item {
+    height: 300px;
+  }
+}
+
+.hqs-stats-cards {
+  display: flex;
+  gap: 20px;
+  margin-bottom: 30px;
+  flex-wrap: wrap;
+}
+
+.hqs-stat-card {
+  flex: 1;
+  background: white;
+  border-radius: 16px;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.hqs-stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  background: rgba(255,255,255,0.3);
+}
+
+.hqs-stat-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 12px 35px rgba(0,0,0,0.25);
+}
+
+.hqs-stat-icon-wrapper {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  flex-shrink: 0;
+}
+
+.hqs-stat-card.hqs-total .hqs-stat-icon-wrapper {
+  background: rgba(255, 215, 0, 0.2);
+  color: #ffd700;
+}
+
+.hqs-stat-card.hqs-scored .hqs-stat-icon-wrapper {
+  background: rgba(76, 175, 80, 0.2);
+  color: #4caf50;
+}
+
+.hqs-stat-card.hqs-deducted .hqs-stat-icon-wrapper {
+  background: rgba(255, 82, 82, 0.2);
+  color: #ff5252;
+}
+
+.hqs-stat-content {
+  flex: 1;
+}
+
+.hqs-stat-card.hqs-total {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+}
+
+.hqs-stat-card.hqs-scored {
+  background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+  color: white;
+}
+
+.hqs-stat-card.hqs-deducted {
+  background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+  color: white;
+}
+
+.hqs-stat-number {
+  font-size: 32px;
+  font-weight: bold;
+  margin: 5px 0;
+  line-height: 1;
+}
+
+.hqs-stat-label {
+  font-size: 14px;
+  opacity: 0.9;
+  margin-top: 5px;
+}
+
+.hqs-decorative-element {
+  position: absolute;
+  opacity: 0.1;
+  font-size: 40px;
+  right: -10px;
+  bottom: -10px;
+}
+
+.hqs-table {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: white;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+  margin-bottom: 40px;
+  table-layout: fixed;
+}
+
+.hqs-table th, .hqs-table td {
+  text-align: center;
+  border-bottom: 1px solid #eee;
+  padding: 12px 8px;
+}
+
+.hqs-table th {
+  background: linear-gradient(180deg, #667eea, #764ba2);
+  color: white;
+  font-weight: 600;
+}
+
+.hqs-table td {
+  padding: 10px 5px;
+}
+
+.hqs-table th:nth-child(1), .hqs-table td:nth-child(1) { width: 10%; }
+.hqs-table th:nth-child(2), .hqs-table td:nth-child(2) { width: 10%; }
+.hqs-table th:nth-child(3), .hqs-table td:nth-child(3) { width: 10%; }
+.hqs-table th:nth-child(4), .hqs-table td:nth-child(4) { width: 10%; }
+.hqs-table th:nth-child(5), .hqs-table td:nth-child(5) { width: 60%; }
+
+.hqs-table tr:nth-child(even) {
+  background-color: #f8f9fa;
+}
+
+.hqs-table tr:hover {
+  background-color: #e3f2fd;
+  transition: background-color 0.3s ease;
+}
+
+.hqs-reason-cell {
+  max-width: 200px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  position: relative;
+}
+
+.hqs-reason-cell:hover::after {
+  content: attr(data-full);
+  position: absolute;
+  left: 0;
+  top: 100%;
+  background: #fff;
+  border: 1px solid #ccc;
+  padding: 12px;
+  z-index: 10;
+  width: 320px;
+  word-wrap: break-word;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.hqs-progress-container {
+  width: 100%;
+  height: 8px;
+  background-color: #e0e0e0;
+  border-radius: 4px;
+  overflow: hidden;
+  margin: 8px 0;
+}
+
+.hqs-progress-bar {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.3s ease;
+}
+
+.hqs-progress-bar.hqs-perfect {
+  background: linear-gradient(90deg, #4caf50, #8bc34a);
+}
+
+.hqs-progress-bar.hqs-good {
+  background: linear-gradient(90deg, #ff9800, #ffc107);
+}
+
+.hqs-progress-bar.hqs-poor {
+  background: linear-gradient(90deg, #f44336, #ff5722);
+}
+
+.hqs-cards-container {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 25px;
+    margin-top: 30px;
+    align-items: stretch;
+}
+
+.hqs-card {
+  background: white;
+  border-radius: 16px;
+  padding: 25px;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.hqs-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  background: linear-gradient(90deg, #667eea, #764ba2);
+}
+
+.hqs-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 12px 35px rgba(0,0,0,0.25);
+}
+
+.hqs-card-title {
+  font-size: 20px;
+  font-weight: 600;
+  margin-bottom: 15px;
+  color: #667eea;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.hqs-ul {
+  list-style-type: none;
+  padding-left: 0;
+}
+
+.hqs-li {
+  margin-bottom: 12px;
+  position: relative;
+  padding-left: 25px;
+  line-height: 1.5;
+}
+
+.hqs-li::before {
+  content: "•";
+  color: #764ba2;
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-size: 20px;
+}
+
+.hqs-footer {
+  text-align: center;
+  margin-top: 50px;
+  color: white;
+  font-size: 14px;
+  opacity: 0.9;
+}
+
+.hqs-perfect-score {
+  color: #4caf50;
+  font-weight: bold;
+}
+
+.hqs-partial-score {
+  color: #ff9800;
+  font-weight: bold;
+}
+
+.hqs-low-score {
+  color: #f44336;
+  font-weight: bold;
+}
+
+@media (max-width: 768px) {
+  .hqs-stats-cards {
+    flex-direction: column;
+  }
+
+  .hqs-cards-container {
+    grid-template-columns: 1fr;
+  }
+
+  .hqs-table th, .hqs-table td {
+    padding: 8px 4px;
+    font-size: 12px;
+  }
+
+  .hqs-reason-cell {
+    max-width: 100px;
+  }
+
+  .hqs-table th:nth-child(1), .hqs-table td:nth-child(1) { width: 15%; }
+  .hqs-table th:nth-child(2), .hqs-table td:nth-child(2) { width: 15%; }
+  .hqs-table th:nth-child(3), .hqs-table td:nth-child(3) { width: 15%; }
+  .hqs-table th:nth-child(4), .hqs-table td:nth-child(4) { width: 15%; }
+  .hqs-table th:nth-child(5), .hqs-table td:nth-child(5) { width: 50%; }
+
+  .hqs-stat-card {
+    min-width: auto;
+  }
 }
 
 @media (max-width: 768px) {
