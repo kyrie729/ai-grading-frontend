@@ -132,7 +132,7 @@ const mockSimilarQuestions: SimilarQuestion[] = [
 ]
 
 // 是否使用模拟数据
-const USE_MOCK_DATA = import.meta.env.VITE_USE_MOCK_DATA === 'true' || import.meta.env.DEV
+const USE_MOCK_DATA = import.meta.env.VITE_USE_MOCK_DATA === 'true' || import.meta.env.VITE_ENABLE_MOCK === 'true' || import.meta.env.DEV
 
 // 获取学生错题列表
 export const getErrorQuestions = (
@@ -147,7 +147,7 @@ export const getErrorQuestions = (
     return new Promise(resolve => {
       setTimeout(() => {
         let filteredErrors = mockErrorQuestions.filter(e => e.studentId === studentId)
-        
+
         if (params?.subject) {
           filteredErrors = filteredErrors.filter(e => e.question.subject === params.subject)
         }
@@ -157,12 +157,12 @@ export const getErrorQuestions = (
         if (params?.errorType) {
           filteredErrors = filteredErrors.filter(e => e.errorType === params.errorType)
         }
-        
+
         const page = params?.page || 1
         const pageSize = params?.pageSize || 10
         const start = (page - 1) * pageSize
         const end = start + pageSize
-        
+
         resolve({
           code: 200,
           success: true,
@@ -179,7 +179,7 @@ export const getErrorQuestions = (
       }, 300)
     })
   }
-  
+
   return request.get(`/api/error-questions/${studentId}`, { params })
 }
 
@@ -195,14 +195,14 @@ export const getSimilarQuestions = (
     return new Promise(resolve => {
       setTimeout(() => {
         let similarQuestions = mockSimilarQuestions.filter(s => s.originalQuestionId === questionId)
-        
+
         if (params?.difficulty) {
           similarQuestions = similarQuestions.filter(s => s.difficulty === params.difficulty)
         }
         if (params?.limit) {
           similarQuestions = similarQuestions.slice(0, params.limit)
         }
-        
+
         resolve({
           code: 200,
           success: true,
@@ -213,7 +213,7 @@ export const getSimilarQuestions = (
       }, 400)
     })
   }
-  
+
   return request.get(`/api/error-questions/${questionId}/similar`, { params })
 }
 
@@ -253,7 +253,7 @@ export const generateSimilarQuestions = (
           source: 'ai',
           createdAt: new Date()
         }))
-        
+
         resolve({
           code: 200,
           success: true,
@@ -264,7 +264,7 @@ export const generateSimilarQuestions = (
       }, 1500)
     })
   }
-  
+
   return request.post(`/api/error-questions/${questionId}/generate-similar`, params)
 }
 
@@ -304,7 +304,7 @@ export const getErrorAnalysis = (
             { date: '2024-03-03', errorCount: 1, correctRate: 0.8 }
           ]
         }
-        
+
         resolve({
           code: 200,
           success: true,
@@ -315,7 +315,7 @@ export const getErrorAnalysis = (
       }, 500)
     })
   }
-  
+
   return request.get(`/api/error-questions/${studentId}/analysis`, { params })
 }
 
@@ -350,7 +350,7 @@ export const createErrorPracticeSession = (
             timeSpent: 0
           }
         }
-        
+
         resolve({
           code: 200,
           success: true,
@@ -361,7 +361,7 @@ export const createErrorPracticeSession = (
       }, 800)
     })
   }
-  
+
   return request.post('/api/error-questions/practice', data)
 }
 
@@ -376,7 +376,7 @@ export const submitPracticeAnswer = (
     return new Promise(resolve => {
       setTimeout(() => {
         const isCorrect = Math.random() > 0.3 // 模拟70%的正确率
-        
+
         resolve({
           code: 200,
           success: true,
@@ -390,7 +390,7 @@ export const submitPracticeAnswer = (
       }, 200)
     })
   }
-  
+
   return request.post(`/api/error-questions/practice/${sessionId}/answer`, {
     questionId,
     answer,
@@ -415,7 +415,7 @@ export const completePracticeSession = (
       }, 300)
     })
   }
-  
+
   return request.put(`/api/error-questions/practice/${sessionId}/complete`)
 }
 
@@ -440,7 +440,7 @@ export const markErrorQuestionMastered = (
       }, 200)
     })
   }
-  
+
   return request.put(`/api/error-questions/${errorId}/mastered`)
 }
 
@@ -474,7 +474,7 @@ export const getKnowledgePointMastery = (
             recommendedActions: ['巩固练习']
           }
         ]
-        
+
         resolve({
           code: 200,
           success: true,
@@ -485,6 +485,6 @@ export const getKnowledgePointMastery = (
       }, 400)
     })
   }
-  
+
   return request.get(`/api/error-questions/${studentId}/mastery`, { params: { subject } })
 }

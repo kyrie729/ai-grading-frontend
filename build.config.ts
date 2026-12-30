@@ -3,6 +3,8 @@
  */
 
 import type { BuildOptions } from 'vite'
+import autoprefixer from 'autoprefixer'
+import cssnano from 'cssnano'
 
 /**
  * 获取构建配置
@@ -16,7 +18,7 @@ export function getBuildConfig(mode: string): BuildOptions {
     outDir: 'dist',
     assetsDir: 'assets',
     sourcemap: isDevelopment || isStaging,
-    
+
     // 生产环境优化
     rollupOptions: {
       output: {
@@ -24,7 +26,7 @@ export function getBuildConfig(mode: string): BuildOptions {
         assetFileNames: (assetInfo) => {
           const info = assetInfo.name?.split('.') || []
           let extType = info[info.length - 1]
-          
+
           // 根据文件类型分类
           if (/\.(mp4|webm|ogg|mp3|wav|flac|aac)(\?.*)?$/i.test(assetInfo.name || '')) {
             extType = 'media'
@@ -33,50 +35,50 @@ export function getBuildConfig(mode: string): BuildOptions {
           } else if (/\.(woff2?|eot|ttf|otf)(\?.*)?$/i.test(assetInfo.name || '')) {
             extType = 'fonts'
           }
-          
+
           return `assets/${extType}/[name]-[hash][extname]`
         },
-        
+
         // JS文件命名
         chunkFileNames: 'assets/js/[name]-[hash].js',
         entryFileNames: 'assets/js/[name]-[hash].js',
-        
+
         // 代码分割策略
         manualChunks: (id) => {
           // Vue核心库
           if (id.includes('vue') || id.includes('pinia') || id.includes('vue-router')) {
             return 'vue-vendor'
           }
-          
+
           // UI组件库
           if (id.includes('element-plus') || id.includes('@element-plus')) {
             return 'ui-vendor'
           }
-          
+
           // 图表库
           if (id.includes('echarts') || id.includes('vue-echarts')) {
             return 'chart-vendor'
           }
-          
+
           // 工具库
           if (id.includes('axios') || id.includes('lodash') || id.includes('dayjs')) {
             return 'utils-vendor'
           }
-          
+
           // 第三方库
           if (id.includes('node_modules')) {
             return 'vendor'
           }
         }
       },
-      
+
       // 外部依赖配置（如果需要CDN加载）
       external: isProduction ? [] : [],
-      
+
       // Rollup插件
       plugins: []
     },
-    
+
     // 代码压缩配置
     minify: isProduction ? 'terser' : false,
     terserOptions: isProduction ? {
@@ -96,22 +98,22 @@ export function getBuildConfig(mode: string): BuildOptions {
         comments: false
       }
     } : undefined,
-    
+
     // 启用压缩报告
     reportCompressedSize: isProduction,
-    
+
     // chunk大小警告限制
     chunkSizeWarningLimit: isProduction ? 500 : 1000,
-    
+
     // 资源内联限制
     assetsInlineLimit: 4096,
-    
+
     // CSS代码分割
     cssCodeSplit: true,
-    
+
     // 构建目标
     target: 'es2015',
-    
+
     // 清空输出目录
     emptyOutDir: true
   }
@@ -143,19 +145,19 @@ export function getOptimizeDepsConfig() {
  */
 export function getCssConfig(mode: string) {
   const isProduction = mode === 'production'
-  
+
   return {
     preprocessorOptions: {
       scss: {
         additionalData: `@use "@/styles/variables.scss" as *;`
       }
     },
-    
+
     // 生产环境CSS优化
     ...(isProduction && {
       postcss: {
         plugins: [
-          require('autoprefixer')({
+          autoprefixer({
             overrideBrowserslist: [
               '> 1%',
               'last 2 versions',
@@ -163,7 +165,7 @@ export function getCssConfig(mode: string) {
               'not ie 11'
             ]
           }),
-          require('cssnano')({
+          cssnano({
             preset: ['default', {
               discardComments: {
                 removeAll: true

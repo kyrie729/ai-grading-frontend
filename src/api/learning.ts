@@ -117,7 +117,7 @@ const mockLearningProgress: LearningProgress[] = [
 ]
 
 // 是否使用模拟数据
-const USE_MOCK_DATA = import.meta.env.VITE_USE_MOCK_DATA === 'true' || import.meta.env.DEV
+const USE_MOCK_DATA = import.meta.env.VITE_USE_MOCK_DATA === 'true' || import.meta.env.VITE_ENABLE_MOCK === 'true' || import.meta.env.DEV
 
 // 获取学习内容推荐
 export const getLearningRecommendations = (
@@ -128,11 +128,11 @@ export const getLearningRecommendations = (
     return new Promise(resolve => {
       setTimeout(() => {
         let recommendations = mockRecommendations.filter(r => r.studentId === studentId)
-        
+
         if (params?.subject) {
           recommendations = recommendations.filter(r => r.content.subject === params.subject)
         }
-        
+
         resolve({
           code: 200,
           success: true,
@@ -143,7 +143,7 @@ export const getLearningRecommendations = (
       }, 300)
     })
   }
-  
+
   return request.get(`/api/learning/recommendations/${studentId}`, { params })
 }
 
@@ -174,7 +174,7 @@ export const generateRecommendations = (
             viewed: false,
             completed: false
           }))
-        
+
         resolve({
           code: 200,
           success: true,
@@ -185,7 +185,7 @@ export const generateRecommendations = (
       }, 1500)
     })
   }
-  
+
   return request.post(`/api/learning/recommendations/${studentId}/generate`, params)
 }
 
@@ -201,7 +201,7 @@ export const getLearningContents = (
     return new Promise(resolve => {
       setTimeout(() => {
         let filteredContents = [...mockLearningContents]
-        
+
         if (params?.subject) {
           filteredContents = filteredContents.filter(c => c.subject === params.subject)
         }
@@ -211,12 +211,12 @@ export const getLearningContents = (
         if (params?.difficulty) {
           filteredContents = filteredContents.filter(c => c.difficulty === params.difficulty)
         }
-        
+
         const page = params?.page || 1
         const pageSize = params?.pageSize || 10
         const start = (page - 1) * pageSize
         const end = start + pageSize
-        
+
         resolve({
           code: 200,
           success: true,
@@ -233,7 +233,7 @@ export const getLearningContents = (
       }, 300)
     })
   }
-  
+
   return request.get('/api/learning/contents', { params })
 }
 
@@ -245,7 +245,7 @@ export const getLearningProgress = (
     return new Promise(resolve => {
       setTimeout(() => {
         const progress = mockLearningProgress.filter(p => p.studentId === studentId)
-        
+
         resolve({
           code: 200,
           success: true,
@@ -256,7 +256,7 @@ export const getLearningProgress = (
       }, 200)
     })
   }
-  
+
   return request.get(`/api/learning/progress/${studentId}`)
 }
 
@@ -290,7 +290,7 @@ export const updateLearningProgress = (
       }, 300)
     })
   }
-  
+
   return request.put(`/api/learning/progress/${progressId}`, data)
 }
 
@@ -315,7 +315,7 @@ export const markRecommendationViewed = (
       }, 200)
     })
   }
-  
+
   return request.put(`/api/learning/recommendations/${recommendationId}/viewed`)
 }
 
@@ -342,6 +342,6 @@ export const completeRecommendation = (
       }, 300)
     })
   }
-  
+
   return request.put(`/api/learning/recommendations/${recommendationId}/complete`, { rating, notes })
 }

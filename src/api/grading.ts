@@ -4,23 +4,23 @@
 
 import { http } from '@/utils/http'
 import { API_ENDPOINTS } from '@/constants/api'
-import type { 
-  GradingResult, 
-  GradingStandard, 
+import type {
+  GradingResult,
+  GradingStandard,
   GradingProgress,
   GradingStats,
-  Assignment 
+  Assignment
 } from '@/types'
-import { 
-  mockGradingStandards, 
-  mockGradingResults, 
-  mockGradingProgress, 
-  mockGradingStats 
+import {
+  mockGradingStandards,
+  mockGradingResults,
+  mockGradingProgress,
+  mockGradingStats
 } from '@/mock/grading'
 import { useGradingStore } from '@/stores/grading'
 
 // 是否使用模拟数据
-const USE_MOCK_DATA = import.meta.env.VITE_USE_MOCK_DATA === 'true' || import.meta.env.DEV
+const USE_MOCK_DATA = import.meta.env.VITE_USE_MOCK_DATA === 'true' || import.meta.env.VITE_ENABLE_MOCK === 'true' || import.meta.env.DEV
 
 // 存储通过扫描添加的批改结果
 let scannedGradingResults: GradingResult[] = []
@@ -34,38 +34,38 @@ export const addScannedGradingResult = (result: GradingResult) => {
 export interface GradingAPI {
   // 开始批改
   startGrading(assignmentId: string, standards: GradingStandard[]): Promise<void>
-  
+
   // 获取批改结果
   getGradingResults(assignmentId: string): Promise<GradingResult[]>
-  
+
   // 获取单个批改结果详情
   getGradingResultDetail(resultId: string): Promise<GradingResult>
-  
+
   // 更新批改结果
   updateGradingResult(resultId: string, updates: Partial<GradingResult>): Promise<GradingResult>
-  
+
   // 获取批改进度
   getGradingProgress(assignmentId: string): Promise<GradingProgress>
-  
+
   // 获取批改统计
   getGradingStats(assignmentId: string): Promise<GradingStats>
-  
+
   // 获取批改标准列表
   getGradingStandards(): Promise<GradingStandard[]>
-  
+
   // 创建批改标准
   createGradingStandard(standard: Omit<GradingStandard, 'id'>): Promise<GradingStandard>
-  
+
   // 更新批改标准
   updateGradingStandard(id: string, updates: Partial<GradingStandard>): Promise<GradingStandard>
-  
+
   // 删除批改标准
   deleteGradingStandard(id: string): Promise<void>
 }
 
 // 开始批改
 export const startGrading = async (
-  assignmentId: string, 
+  assignmentId: string,
   standards: GradingStandard[]
 ): Promise<void> => {
   return http.post(API_ENDPOINTS.GRADING.START(assignmentId), { standards })
@@ -83,7 +83,7 @@ export const getGradingResults = async (assignmentId: string): Promise<GradingRe
     const assignmentResults = scannedGradingResults.filter(result => result.assignmentId === assignmentId)
     return [...assignmentResults, ...storeResults, ...mockGradingResults]
   }
-  
+
   try {
     const response = await http.get(API_ENDPOINTS.GRADING.RESULTS(assignmentId))
     return response.data?.data || response.data
@@ -100,7 +100,7 @@ export const getGradingResultDetail = async (resultId: string): Promise<GradingR
 
 // 更新批改结果
 export const updateGradingResult = async (
-  resultId: string, 
+  resultId: string,
   updates: Partial<GradingResult>
 ): Promise<GradingResult> => {
   return http.put(API_ENDPOINTS.GRADING.UPDATE_RESULT(resultId), updates)
@@ -113,7 +113,7 @@ export const getGradingProgress = async (assignmentId: string): Promise<GradingP
     await new Promise(resolve => setTimeout(resolve, 200))
     return mockGradingProgress
   }
-  
+
   try {
     const response = await http.get(API_ENDPOINTS.GRADING.PROGRESS(assignmentId))
     return response.data?.data || response.data
@@ -130,7 +130,7 @@ export const getGradingStats = async (assignmentId: string): Promise<GradingStat
     await new Promise(resolve => setTimeout(resolve, 200))
     return mockGradingStats
   }
-  
+
   try {
     const response = await http.get(`${API_ENDPOINTS.GRADING.RESULTS(assignmentId)}/stats`)
     return response.data?.data || response.data
@@ -147,7 +147,7 @@ export const getGradingStandards = async (): Promise<GradingStandard[]> => {
     await new Promise(resolve => setTimeout(resolve, 500))
     return mockGradingStandards
   }
-  
+
   try {
     const response = await http.get(API_ENDPOINTS.GRADING.STANDARDS)
     return response.data?.data || response.data
@@ -166,7 +166,7 @@ export const createGradingStandard = async (
 
 // 更新批改标准
 export const updateGradingStandard = async (
-  id: string, 
+  id: string,
   updates: Partial<GradingStandard>
 ): Promise<GradingStandard> => {
   return http.put(`${API_ENDPOINTS.GRADING.STANDARDS}/${id}`, updates)
@@ -186,7 +186,7 @@ export const batchUpdateGradingResults = async (
 
 // 重新批改
 export const reGrading = async (
-  assignmentId: string, 
+  assignmentId: string,
   studentIds?: string[]
 ): Promise<void> => {
   return http.post(`${API_ENDPOINTS.GRADING.START(assignmentId)}/retry`, { studentIds })

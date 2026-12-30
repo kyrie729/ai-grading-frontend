@@ -3,7 +3,7 @@ import type { AnalyticsData, AnalyticsParams, ComparisonData } from '@/types'
 import { mockClasses, mockAssignmentTypes, mockAnalyticsData } from '@/mock/analytics'
 
 // 是否使用模拟数据
-const USE_MOCK_DATA = import.meta.env.VITE_USE_MOCK_DATA === 'true' || import.meta.env.DEV
+const USE_MOCK_DATA = import.meta.env.VITE_USE_MOCK_DATA === 'true' || import.meta.env.VITE_ENABLE_MOCK === 'true' || import.meta.env.DEV
 
 /**
  * 分析数据 API
@@ -18,7 +18,7 @@ export const analyticsAPI = {
       await new Promise(resolve => setTimeout(resolve, 500))
       return mockAnalyticsData as AnalyticsData
     }
-    
+
     try {
       const response = await request.get('/api/analytics/data', { params })
       return response.data
@@ -64,7 +64,7 @@ export const analyticsAPI = {
       await new Promise(resolve => setTimeout(resolve, 300))
       return mockClasses
     }
-    
+
     try {
       const response = await request.get('/api/analytics/classes')
       return response.data
@@ -82,7 +82,7 @@ export const analyticsAPI = {
       await new Promise(resolve => setTimeout(resolve, 300))
       return mockAssignmentTypes
     }
-    
+
     try {
       const response = await request.get('/api/analytics/assignment-types')
       return response.data

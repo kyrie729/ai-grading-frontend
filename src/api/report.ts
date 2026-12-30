@@ -2,26 +2,26 @@
  * 报告相关API接口
  */
 import request from '@/utils/request'
-import { 
+import {
   ReportFormat,
   ReportType,
   ReportStatus
 } from '@/types/report'
-import type { 
-  ReportInfo, 
-  ReportPreview, 
+import type {
+  ReportInfo,
+  ReportPreview,
   GenerateReportParams,
   CompleteReportData
 } from '@/types/report'
-import { 
-  mockReports, 
-  mockReportPreview, 
+import {
+  mockReports,
+  mockReportPreview,
   mockGenerateReportParams,
   mockCompleteReportData
 } from '@/mock/report'
 
 // 是否使用模拟数据
-const USE_MOCK_DATA = import.meta.env.VITE_USE_MOCK_DATA === 'true' || import.meta.env.DEV
+const USE_MOCK_DATA = import.meta.env.VITE_USE_MOCK_DATA === 'true' || import.meta.env.VITE_ENABLE_MOCK === 'true' || import.meta.env.DEV
 
 // 生成报告
 export function generateReport(params: GenerateReportParams): Promise<ReportInfo> {
@@ -52,7 +52,7 @@ export function generateReport(params: GenerateReportParams): Promise<ReportInfo
       }, 1000)
     })
   }
-  
+
   try {
     const response = request.post('/api/reports/generate', params)
     return response
@@ -72,7 +72,7 @@ export function getReportPreview(assignmentId: string, type: ReportType): Promis
       }, 200)
     })
   }
-  
+
   try {
     const response = request.get(`/api/reports/preview/${assignmentId}`, {
       params: { type }
@@ -102,7 +102,7 @@ export function getReportList(assignmentId?: string): Promise<ReportInfo[]> {
       }, 300)
     })
   }
-  
+
   try {
     const response = request.get('/api/reports', {
       params: { assignmentId }
@@ -132,7 +132,7 @@ export function downloadReport(reportId: string): Promise<Blob> {
 
 // 批量下载报告
 export function batchDownloadReports(reportIds: string[]): Promise<Blob> {
-  return request.post('/api/reports/batch-download', 
+  return request.post('/api/reports/batch-download',
     { reportIds },
     { responseType: 'blob' }
   )
@@ -148,7 +148,7 @@ export function deleteReport(reportId: string): Promise<void> {
       }, 500)
     })
   }
-  
+
   try {
     return request.delete(`/api/reports/${reportId}`)
   } catch (error) {
@@ -185,9 +185,9 @@ export function getCompleteReportData(assignmentId: string, studentId?: string):
       }, 500)
     })
   }
-  
+
   try {
-    const url = studentId 
+    const url = studentId
       ? `/api/reports/complete/${assignmentId}/${studentId}`
       : `/api/reports/complete/${assignmentId}`
     const response = request.get(url)
@@ -207,7 +207,7 @@ export function generateCompleteReport(params: GenerateReportParams): Promise<Co
       }, 2000)
     })
   }
-  
+
   try {
     const response = request.post('/api/reports/generate-complete', params)
     return response

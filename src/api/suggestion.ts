@@ -16,7 +16,7 @@ import {
 } from '@/mock/suggestion'
 
 // 是否使用模拟数据
-const USE_MOCK_DATA = import.meta.env.VITE_USE_MOCK_DATA === 'true' || import.meta.env.DEV
+const USE_MOCK_DATA = import.meta.env.VITE_USE_MOCK_DATA === 'true' || import.meta.env.VITE_ENABLE_MOCK === 'true' || import.meta.env.DEV
 
 // 获取建议列表
 export const getSuggestions = (
@@ -27,7 +27,7 @@ export const getSuggestions = (
     return new Promise(resolve => {
       setTimeout(() => {
         let filteredSuggestions = [...mockSuggestions]
-        
+
         // 应用筛选条件
         if (params.type) {
           filteredSuggestions = filteredSuggestions.filter(s => s.type === params.type)
@@ -38,14 +38,14 @@ export const getSuggestions = (
         if (params.targetAudience) {
           filteredSuggestions = filteredSuggestions.filter(s => s.targetAudience === params.targetAudience)
         }
-        
+
         const total = filteredSuggestions.length
         const page = params.page || 1
         const pageSize = params.pageSize || 10
         const start = (page - 1) * pageSize
         const end = start + pageSize
         const data = filteredSuggestions.slice(start, end)
-        
+
         resolve({
           code: 200,
           success: true,
@@ -62,7 +62,7 @@ export const getSuggestions = (
       }, 300)
     })
   }
-  
+
   try {
     const response = request.get('/api/suggestions', { params })
     return response
@@ -99,7 +99,7 @@ export const generateSuggestions = (
           createdAt: new Date().toISOString(),
           updatedAt: new Date().toISOString()
         }))
-        
+
         resolve({
           code: 200,
           success: true,
@@ -115,7 +115,7 @@ export const generateSuggestions = (
       }, 1000)
     })
   }
-  
+
   try {
     const response = request.post('/api/suggestions/generate', data)
     return response
@@ -152,7 +152,7 @@ export const getSuggestionById = (id: string): Promise<ApiResponse<Suggestion>> 
       }, 200)
     })
   }
-  
+
   try {
     const response = request.get(`/api/suggestions/${id}`)
     return response
@@ -194,7 +194,7 @@ export const editSuggestion = (data: SuggestionEditRequest): Promise<ApiResponse
       }, 300)
     })
   }
-  
+
   try {
     const response = request.put(`/api/suggestions/${data.id}`, data)
     return response
@@ -220,7 +220,7 @@ export const deleteSuggestion = (id: string): Promise<ApiResponse<void>> => {
       }, 200)
     })
   }
-  
+
   try {
     const response = request.delete(`/api/suggestions/${id}`)
     return response
@@ -246,7 +246,7 @@ export const deleteSuggestions = (ids: string[]): Promise<ApiResponse<void>> => 
       }, 300)
     })
   }
-  
+
   try {
     const response = request.delete('/api/suggestions/batch', { data: { ids } })
     return response
@@ -265,7 +265,7 @@ export const getParentReports = (
     return new Promise(resolve => {
       setTimeout(() => {
         let filteredReports = [...mockParentReports]
-        
+
         // 应用筛选条件
         if (params.studentId) {
           filteredReports = filteredReports.filter(r => r.studentId === params.studentId)
@@ -273,14 +273,14 @@ export const getParentReports = (
         if (params.classId) {
           filteredReports = filteredReports.filter(r => r.studentId.includes(params.classId!))
         }
-        
+
         const total = filteredReports.length
         const page = params.page || 1
         const pageSize = params.pageSize || 10
         const start = (page - 1) * pageSize
         const end = start + pageSize
         const data = filteredReports.slice(start, end)
-        
+
         resolve({
           code: 200,
           success: true,
@@ -297,7 +297,7 @@ export const getParentReports = (
       }, 300)
     })
   }
-  
+
   try {
     const response = request.get('/api/suggestions/parent-reports', { params })
     return response
@@ -344,7 +344,7 @@ export const generateParentReport = (data: {
           teacherComments: '请关注学生的学习情况',
           generatedAt: new Date().toISOString()
         }
-        
+
         resolve({
           code: 200,
           success: true,
@@ -355,7 +355,7 @@ export const generateParentReport = (data: {
       }, 1000)
     })
   }
-  
+
   try {
     const response = request.post('/api/suggestions/parent-reports/generate', data)
     return response
@@ -381,7 +381,7 @@ export const getSuggestionTags = (): Promise<ApiResponse<string[]>> => {
       }, 200)
     })
   }
-  
+
   try {
     const response = request.get('/api/suggestions/tags')
     return response
@@ -420,7 +420,7 @@ export const getSuggestionStats = (): Promise<
       }, 200)
     })
   }
-  
+
   try {
     const response = request.get('/api/suggestions/stats')
     return response

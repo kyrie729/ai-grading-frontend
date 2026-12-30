@@ -3,7 +3,7 @@ import type { Assignment, ProgressInfo, ApiResponse } from '@/types'
 import { mockAssignments, mockProgressInfo } from '@/mock/upload'
 
 // 是否使用模拟数据
-const USE_MOCK_DATA = import.meta.env.VITE_USE_MOCK_DATA === 'true' || import.meta.env.DEV
+const USE_MOCK_DATA = import.meta.env.VITE_USE_MOCK_DATA === 'true' || import.meta.env.VITE_ENABLE_MOCK === 'true' || import.meta.env.DEV
 
 // 上传文件
 export function uploadFiles(files: File[], type: string): Promise<ApiResponse<Assignment>> {
@@ -49,7 +49,7 @@ export function getUploadProgress(assignmentId: string): Promise<ApiResponse<Pro
       }, 200)
     })
   }
-  
+
   try {
     const response = request.get(`/upload/progress/${assignmentId}`)
     return response
@@ -81,7 +81,7 @@ export function getAssignments(): Promise<ApiResponse<Assignment[]>> {
       }, 300)
     })
   }
-  
+
   try {
     const response = request.get('/upload/assignments')
     return response

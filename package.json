@@ -8,10 +8,10 @@
   },
   "scripts": {
     "dev": "vite --mode development",
-    "build": "run-p type-check \"build-only {@}\" --",
-    "build:dev": "run-p type-check \"build-only --mode development {@}\" --",
-    "build:staging": "run-p type-check \"build-only --mode staging {@}\" --",
-    "build:prod": "run-p type-check \"build-only --mode production {@}\" --",
+    "build": "run-p type-check build-only",
+    "build:dev": "run-p type-check \"build-only:dev\"",
+    "build:staging": "run-p type-check \"build-only:staging\"",
+    "build:prod": "run-p type-check \"build-only:prod\"",
     "preview": "vite preview",
     "preview:staging": "vite preview --mode staging",
     "preview:prod": "vite preview --mode production",
@@ -19,7 +19,10 @@
     "test:unit:watch": "vitest",
     "test:coverage": "vitest --run --coverage",
     "test:ui": "vitest --ui",
-    "build-only": "vite build",
+    "build-only": "vite build --mode production",
+    "build-only:dev": "vite build --mode development",
+    "build-only:staging": "vite build --mode staging",
+    "build-only:prod": "vite build --mode production",
     "type-check": "vue-tsc --build",
     "lint": "eslint . --fix",
     "format": "prettier --write src/",
@@ -41,7 +44,8 @@
     "sass": "^1.89.2",
     "vue": "^3.5.18",
     "vue-echarts": "^7.0.3",
-    "vue-router": "^4.5.1"
+    "vue-router": "^4.5.1",
+    "vue-virtual-scroll-list": "^2.3.5"
   },
   "devDependencies": {
     "@tsconfig/node22": "^22.0.2",

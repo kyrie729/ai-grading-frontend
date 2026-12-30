@@ -8,8 +8,12 @@ import { getBuildConfig, getOptimizeDepsConfig, getCssConfig } from './build.con
 export default defineConfig(({ command, mode }) => {
   // 加载环境变量
   const env = loadEnv(mode, process.cwd(), '')
-  
+
+  // 部署基础路径（GitHub Pages 部署在 /<仓库名>/ 下）
+  const base = env.VITE_BASE_PATH || '/'
+
   return {
+    base,
     plugins: [
       vue(),
       // 只在开发环境启用devtools
@@ -41,13 +45,13 @@ export default defineConfig(({ command, mode }) => {
     },
     // 构建配置
     build: getBuildConfig(mode),
-    
+
     // CSS配置
     css: getCssConfig(mode),
-    
+
     // 依赖优化
     optimizeDeps: getOptimizeDepsConfig(),
-    
+
     // 定义全局常量
     define: {
       __VUE_OPTIONS_API__: false,
