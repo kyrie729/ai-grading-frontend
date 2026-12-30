@@ -939,12 +939,13 @@ const savePeriodAsImage = async () => {
 <style scoped>
 .student-detail-page {
   padding: 24px;
-  max-width: 1700px;
+  max-width: 100%;
   margin: 0 auto;
   background-color: #f5f7fa;
   display: flex;
   flex-direction: column;
   align-items: center;
+  box-sizing: border-box;
 }
 
 .page-title {
@@ -957,14 +958,14 @@ const savePeriodAsImage = async () => {
 
 .back-button {
   margin-bottom: 24px;
-  align-self: flex-end; /* 改为右对齐 */
-  margin-right: calc((100% - 1300px) / 2); /* 与容器右侧对齐 */
+  align-self: flex-end;
 }
 .combined-table-container {
   width: 100%;
   max-width: 1600px;
   padding: 0 20px;
   margin: 0 auto;
+  box-sizing: border-box;
 }
 .section {
   margin-bottom: 32px;
@@ -1013,17 +1014,20 @@ const savePeriodAsImage = async () => {
   align-items: center;
   gap: 12px;
   min-width: 220px;
+  flex: 1 1 220px;
 }
 
 .filter-item label {
   font-weight: 500;
   color: #606266;
+  white-space: nowrap;
 }
 
 .el-date-editor,
 .el-select,
 .el-button {
   width: 200px;
+  max-width: 100%;
 }
 
 .el-select :deep(.el-input__wrapper) {
@@ -1467,6 +1471,57 @@ const savePeriodAsImage = async () => {
 
   .export-buttons {
     align-self: flex-end;
+  }
+
+  .student-detail-page {
+    padding: 12px;
+  }
+
+  .combined-table-container {
+    padding: 0;
+  }
+
+  .chart-container {
+    padding: 8px;
+  }
+
+  .filter-container {
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px;
+    align-items: stretch;
+  }
+
+  .filter-item {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .el-date-editor,
+  .el-select,
+  .el-button {
+    width: 100%;
+  }
+
+  /* 表格列多，小屏允许横向滚动 */
+  .section :deep(.el-table) {
+    overflow-x: auto;
+  }
+
+  .hqs-table {
+    display: block;
+    overflow-x: auto;
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .student-detail-page {
+    padding: 8px;
+  }
+
+  .page-title {
+    font-size: 18px;
   }
 }
 </style>

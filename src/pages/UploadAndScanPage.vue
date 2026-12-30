@@ -1376,11 +1376,11 @@ onMounted(() => {
   margin: 0;
   background: linear-gradient(135deg, #f0f4f8 0%, #e6eef7 100%);
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  min-height: 100vh;
-  height: 100vh;
+  min-height: 100%;
   display: flex;
   flex-direction: column;
   overflow-x: hidden;
+  box-sizing: border-box;
 }
 
 /* 卡片样式 */
@@ -2072,7 +2072,7 @@ onMounted(() => {
 
   .feature-card {
     width: 100%;
-    max-width: 280px;
+    max-width: 100%;
     padding: 20px 15px;
   }
 

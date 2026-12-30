@@ -9,14 +9,14 @@
           <el-breadcrumb-item>AI批改</el-breadcrumb-item>
         </el-breadcrumb>
       </div>
-      
+
       <div class="header-actions">
         <el-button @click="goToUploadPage" class="ai-button small secondary">
           <el-icon><Back /></el-icon>
           返回上传
         </el-button>
-        
-        <el-button 
+
+        <el-button
           v-if="!isGrading && selectedAssignment"
           @click="showStandardsDialog = true"
           :disabled="!canStartGrading"
@@ -25,8 +25,8 @@
           <el-icon><Play /></el-icon>
           开始批改
         </el-button>
-        
-        <el-button 
+
+        <el-button
           v-if="isGrading"
           @click="stopGrading"
           class="ai-button large secondary"
@@ -34,7 +34,7 @@
           <el-icon><VideoPause /></el-icon>
           停止批改
         </el-button>
-        
+
         <el-button @click="refreshData" class="ai-button small secondary">
           <el-icon><Refresh /></el-icon>
           刷新
@@ -52,7 +52,7 @@
           </el-tag>
         </div>
       </template>
-      
+
       <el-select
         v-model="selectedAssignmentId"
         placeholder="请选择要批改的作业"
@@ -89,7 +89,7 @@
           </div>
         </div>
       </template>
-      
+
       <div class="progress-content">
         <ProgressBar
           :percentage="gradingProgress.progress"
@@ -97,7 +97,7 @@
           :show-text="true"
           :stroke-width="12"
         />
-        
+
         <div class="progress-info">
           <p v-if="gradingProgress.status === 'processing'">
             正在批改中，请稍候...
@@ -108,7 +108,7 @@
           <p v-else-if="gradingProgress.status === 'failed'" class="error-text">
             批改失败：{{ gradingProgress.errorMessage }}
           </p>
-          
+
           <div v-if="gradingProgress.startedAt" class="time-info">
             <span>开始时间: {{ formatTime(gradingProgress.startedAt) }}</span>
             <span v-if="gradingProgress.completedAt">
@@ -136,7 +136,7 @@
           </div>
         </div>
       </template>
-      
+
       <div class="results-content">
         <!-- 统计信息 -->
         <div class="stats-row" :class="{ 'mobile-stats': isMobile }">
@@ -145,7 +145,7 @@
           <el-statistic title="最低分" :value="gradingStats.lowestScore" suffix="分" />
           <el-statistic title="及格率" :value="gradingStats.passRate" suffix="%" />
         </div>
-        
+
         <!-- 结果列表 -->
         <DataTable
           :data="filteredGradingResults"
@@ -164,7 +164,7 @@
               </el-tag>
             </div>
           </template>
-          
+
           <template #actions="scope: any">
             <div class="action-buttons-row">
               <el-button size="small" @click="viewResult(scope.row)" class="ai-button small">
@@ -205,7 +205,7 @@
               />
             </el-select>
           </el-form-item>
-          
+
           <el-form-item label="总分设置">
             <el-input-number
               v-model="standardsForm.maxScore"
@@ -214,7 +214,7 @@
               style="width: 200px"
             />
           </el-form-item>
-          
+
           <el-form-item label="批改标准">
             <div class="criteria-list">
               <div
@@ -249,7 +249,7 @@
                   删除
                 </el-button>
               </div>
-              
+
               <el-button @click="addCriterion" class="ai-button small secondary">
                 <el-icon><Plus /></el-icon>
                 添加标准
@@ -258,7 +258,7 @@
           </el-form-item>
         </el-form>
       </div>
-      
+
       <template #footer>
         <el-button @click="showStandardsDialog = false" class="ai-button small secondary">取消</el-button>
         <el-button @click="startGradingProcess" class="ai-button small">开始批改</el-button>
@@ -276,7 +276,7 @@
       top="5vh"
     >
       <div v-if="currentResult" class="result-detail">
-        
+
         <div class="result-header">
           <div class="student-info">
             <el-avatar :size="48" class="student-avatar">
@@ -287,7 +287,7 @@
               <div class="student-id">学号: {{ currentResult.studentId }}</div>
             </div>
           </div>
-          
+
           <div class="score-summary">
             <div class="score-value">
               <span class="current-score">{{ currentResult.score || 0 }}</span>
@@ -300,9 +300,9 @@
             </div>
           </div>
         </div>
-        
+
         <el-divider />
-        
+
         <div class="result-content" :class="{ 'mobile-result-content': isMobile }">
           <div class="left-panel">
             <div class="image-section card">
@@ -324,7 +324,7 @@
               </div>
             </div>
           </div>
-          
+
           <div class="right-panel">
             <div class="feedback-section card">
               <div class="section-header">
@@ -345,7 +345,7 @@
                 </div>
               </div>
             </div>
-            
+
             <div class="score-section card">
               <div class="section-header">
                 <h4>分数详情</h4>
@@ -367,7 +367,7 @@
                   <span>修改时间:</span>
                   <span>{{ formatTime(currentResult.modifiedAt) }}</span>
                 </div>
-                
+
                 <div class="score-edit-row" v-if="isEditMode">
                   <span>调整分数:</span>
                   <div class="score-input">
@@ -385,12 +385,12 @@
           </div>
         </div>
       </div>
-      
+
       <template #footer>
         <div class="dialog-footer">
           <div class="navigation-buttons" v-if="filteredGradingResults.length > 1">
-            <el-button 
-              @click="goToPreviousResult" 
+            <el-button
+              @click="goToPreviousResult"
               :disabled="currentResultIndex <= 0"
               class="ai-button small secondary"
             >
@@ -399,46 +399,46 @@
             <span class="page-info">
               {{ currentResultIndex + 1 }} / {{ filteredGradingResults.length }}
             </span>
-            <el-button 
-              @click="goToNextResult" 
+            <el-button
+              @click="goToNextResult"
               :disabled="currentResultIndex >= filteredGradingResults.length - 1"
               class="ai-button small secondary"
             >
               下一页
             </el-button>
           </div>
-          
+
           <div class="action-buttons">
             <el-button @click="showResultDialog = false" class="ai-button small secondary">
               关闭
             </el-button>
-            <el-button 
-              v-if="!isEditMode" 
-              @click="regradeResult(currentResult!)" 
+            <el-button
+              v-if="!isEditMode"
+              @click="regradeResult(currentResult!)"
               class="ai-button small secondary"
               :loading="regrading"
             >
               <el-icon><Refresh /></el-icon>
               重新批改
             </el-button>
-            <el-button 
-              v-if="!isEditMode" 
-              @click="toggleEditMode" 
+            <el-button
+              v-if="!isEditMode"
+              @click="toggleEditMode"
               class="ai-button small"
             >
               <el-icon><Edit /></el-icon>
               编辑结果
             </el-button>
-            <el-button 
-              v-if="isEditMode" 
-              @click="toggleEditMode" 
+            <el-button
+              v-if="isEditMode"
+              @click="toggleEditMode"
               class="ai-button small secondary"
             >
               取消
             </el-button>
-            <el-button 
-              v-if="isEditMode" 
-              @click="saveResultChanges" 
+            <el-button
+              v-if="isEditMode"
+              @click="saveResultChanges"
               class="ai-button small"
             >
               <el-icon><Check /></el-icon>
@@ -463,7 +463,7 @@
               <el-radio label="feedback">批量评语</el-radio>
             </el-radio-group>
           </el-form-item>
-          
+
           <el-form-item v-if="batchEditForm.type === 'score'" label="分数调整">
             <el-input-number
               v-model="batchEditForm.scoreAdjustment"
@@ -472,7 +472,7 @@
             />
             <span class="help-text">正数为加分，负数为减分</span>
           </el-form-item>
-          
+
           <el-form-item v-if="batchEditForm.type === 'feedback'" label="追加评语">
             <el-input
               v-model="batchEditForm.additionalFeedback"
@@ -481,7 +481,7 @@
               placeholder="输入要追加的评语"
             />
           </el-form-item>
-          
+
           <el-form-item label="应用范围">
             <el-checkbox-group v-model="batchEditForm.selectedResults">
               <el-checkbox
@@ -495,7 +495,7 @@
           </el-form-item>
         </el-form>
       </div>
-      
+
       <template #footer>
         <el-button @click="showBatchEdit = false" class="ai-button small secondary">取消</el-button>
         <el-button @click="applyBatchEdit" class="ai-button small">应用修改</el-button>
@@ -557,12 +557,12 @@ const gradingStore = useGradingStore()
 const uploadStore = useUploadStore()
 const route = useRoute()
 const router = useRouter()
-const { 
-  isMobile, 
-  isTablet, 
+const {
+  isMobile,
+  isTablet,
   getResponsiveTableConfig,
   getResponsiveDialogConfig,
-  getResponsiveCardConfig 
+  getResponsiveCardConfig
 } = useResponsive()
 
 // 响应式数据
@@ -603,13 +603,13 @@ const selectedAssignment = computed(() => {
 })
 
 const availableAssignments = computed(() => {
-  return uploadStore.assignments.filter(a => 
+  return uploadStore.assignments.filter(a =>
     a.status === 'uploaded' || a.status === 'grading' || a.status === 'completed'
   )
 })
 
 const canStartGrading = computed(() => {
-  return selectedAssignment.value && 
+  return selectedAssignment.value &&
          selectedAssignment.value.status === 'uploaded' &&
          !gradingStore.isGrading
 })
@@ -694,10 +694,10 @@ const loadGradingData = async (assignmentId: string) => {
   try {
     // 保存现有的批改结果
     const existingResults = gradingStore.gradingResults.filter(result => result.assignmentId === assignmentId)
-    
+
     // 加载批改结果
     const results = await getGradingResults(assignmentId)
-    
+
     // 合并现有结果和新加载的结果，避免重复
     const mergedResults = [...existingResults]
     results.forEach(result => {
@@ -705,7 +705,7 @@ const loadGradingData = async (assignmentId: string) => {
         mergedResults.push(result)
       }
     })
-    
+
     gradingStore.gradingResults = mergedResults
 
     // 加载批改进度
@@ -773,13 +773,13 @@ const startGradingProcess = async () => {
     }]
 
     await startGrading(selectedAssignment.value.id, standards)
-    
+
     gradingStore.setGrading(true)
     gradingStore.setGradingStandards(standards)
-    
+
     showStandardsDialog.value = false
     ElMessage.success('批改已开始')
-    
+
     // 开始轮询进度
     startProgressPolling()
   } catch (error) {
@@ -799,7 +799,7 @@ const stopGrading = async () => {
     await stopGradingAPI(selectedAssignment.value.id)
     gradingStore.setGrading(false)
     stopProgressPolling()
-    
+
     ElMessage.success('批改已停止')
   } catch (error) {
     if (error !== 'cancel') {
@@ -826,7 +826,7 @@ const editResult = (result: GradingResult) => {
 // 导航到上一个结果
 const goToPreviousResult = () => {
   if (!currentResult.value || filteredGradingResults.value.length <= 1) return
-  
+
   const currentIndex = currentResultIndex.value
   if (currentIndex > 0) {
     const previousResult = filteredGradingResults.value[currentIndex - 1]
@@ -837,7 +837,7 @@ const goToPreviousResult = () => {
 // 导航到下一个结果
 const goToNextResult = () => {
   if (!currentResult.value || filteredGradingResults.value.length <= 1) return
-  
+
   const currentIndex = currentResultIndex.value
   if (currentIndex < filteredGradingResults.value.length - 1) {
     const nextResult = filteredGradingResults.value[currentIndex + 1]
@@ -865,11 +865,11 @@ const saveResultChanges = async () => {
     }
 
     const updatedResult = await updateGradingResult(editingResult.value.id, updates)
-    
+
     // 更新本地数据
     gradingStore.updateGradingResult(updatedResult.id, updatedResult)
     currentResult.value = updatedResult
-    
+
     isEditMode.value = false
     ElMessage.success('修改已保存')
   } catch (error) {
@@ -884,12 +884,12 @@ const regradeResult = async (result: GradingResult) => {
   try {
     regrading.value = true
     await reGrading(selectedAssignment.value.id, [result.studentId])
-    
+
     ElMessage.success('已提交重新批改请求')
-    
+
     // 关闭对话框
     showResultDialog.value = false
-    
+
     // 重新加载数据
     await loadGradingData(selectedAssignment.value.id)
   } catch (error) {
@@ -948,7 +948,7 @@ const applyBatchEdit = async () => {
 
     // TODO: 实现批量更新API
     // await batchUpdateGradingResults(updates)
-    
+
     showBatchEdit.value = false
     ElMessage.success('批量修改已应用')
   } catch (error) {
@@ -960,33 +960,33 @@ const applyBatchEdit = async () => {
 // WebSocket相关
 const setupWebSocket = (assignmentId: string) => {
   disconnectWebSocket()
-  
+
   wsConnection = useGradingWebSocket(assignmentId)
-  
+
   // 监听进度更新
   wsConnection.on('progress', (data: GradingProgress) => {
     gradingStore.updateGradingProgress(data)
   })
-  
+
   // 监听结果更新
   wsConnection.on('result', (data: GradingResult) => {
     gradingStore.addGradingResult(data)
   })
-  
+
   // 监听批改完成
   wsConnection.on('completed', () => {
     gradingStore.setGrading(false)
     stopProgressPolling()
     ElMessage.success('批改已完成！')
   })
-  
+
   // 监听批改失败
   wsConnection.on('failed', (data: { message: string }) => {
     gradingStore.setGrading(false)
     stopProgressPolling()
     ElMessage.error(`批改失败：${data.message}`)
   })
-  
+
   wsConnection.connect()
 }
 
@@ -1002,17 +1002,17 @@ let progressTimer: number | null = null
 
 const startProgressPolling = () => {
   stopProgressPolling()
-  
+
   progressTimer = window.setInterval(async () => {
     if (selectedAssignment.value && gradingStore.isGrading) {
       try {
         const progress = await getGradingProgress(selectedAssignment.value.id)
         gradingStore.updateGradingProgress(progress)
-        
+
         if (progress.status === 'completed' || progress.status === 'failed') {
           stopProgressPolling()
           gradingStore.setGrading(false)
-          
+
           if (progress.status === 'completed') {
             ElMessage.success('批改已完成！')
             await loadGradingData(selectedAssignment.value.id)
@@ -1097,7 +1097,7 @@ const goToUploadPage = () => {
 // 生命周期
 onMounted(async () => {
   await loadGradingStandards()
-  
+
   // 如果有上传的作业，默认选择第一个
   if (availableAssignments.value.length > 0) {
     // 检查是否有通过查询参数传递的作业ID
@@ -1109,7 +1109,7 @@ onMounted(async () => {
     }
     await onAssignmentChange(selectedAssignmentId.value)
   }
-  
+
   // 监听路由变化，确保在页面刷新或直接访问时能正确加载数据
   watch(() => route.query.id, async (newId) => {
     if (newId && typeof newId === 'string') {
@@ -1137,11 +1137,12 @@ watch(() => uploadStore.assignments, (newAssignments) => {
 <style scoped>
 .grading-page {
   padding: 24px;
-  max-width: 1200px;
+  max-width: 1400px;
   margin: 0 auto;
   background-color: #f5f7fa;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   min-height: 100vh;
+  box-sizing: border-box;
 }
 
 .page-header {
@@ -1579,77 +1580,85 @@ watch(() => uploadStore.assignments, (newAssignments) => {
 /* 响应式设计 */
 @media (max-width: 768px) {
   .grading-page {
-    padding: 16px;
+    padding: 12px;
+    max-width: 100%;
   }
-  
+
   .page-header {
     flex-direction: column;
     align-items: stretch;
     gap: 12px;
   }
-  
+
   .header-actions {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
     justify-content: center;
   }
-  
+
   .header-actions .el-button {
     flex: 1;
     min-width: 120px;
+    margin-left: 0 !important;
   }
-  
+
+  .stats-row {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 12px;
+    padding: 12px;
+  }
+
   .page-title {
     font-size: 20px;
   }
-  
+
   .assignment-selector,
   .progress-section,
   .results-section {
     margin-bottom: 16px;
   }
-  
+
   .card-header {
     flex-direction: column;
     align-items: flex-start;
     gap: 8px;
     padding: 16px;
   }
-  
+
   .progress-stats,
   .result-actions {
     flex-wrap: wrap;
     gap: 4px;
   }
-  
+
   .progress-stats .el-tag,
   .result-actions .el-button {
     font-size: 12px;
   }
-  
+
   .criterion-item {
     flex-direction: column;
     align-items: stretch;
     gap: 8px;
   }
-  
+
   .criterion-item .el-input,
   .criterion-item .el-input-number {
     width: 100% !important;
   }
-  
+
   /* 操作按钮在移动端保持一行 */
   .action-buttons-row {
     flex-wrap: nowrap;
     gap: 4px;
   }
-  
+
   /* 表格操作列样式 */
   :deep(.el-table__body-wrapper .el-table__body tr td:last-child) {
     padding: 4px;
   }
-  
+
   /* 新增的响应式样式 */
   .result-header {
     flex-direction: column;
@@ -1657,7 +1666,7 @@ watch(() => uploadStore.assignments, (newAssignments) => {
     gap: 16px;
     padding: 16px;
   }
-  
+
   .score-summary {
     text-align: left;
     width: 100%;
@@ -1665,33 +1674,33 @@ watch(() => uploadStore.assignments, (newAssignments) => {
     justify-content: space-between;
     align-items: center;
   }
-  
+
   .result-content {
     grid-template-columns: 1fr;
     gap: 16px;
     padding: 16px;
   }
-  
+
   .card {
     padding: 16px;
   }
-  
+
   .section-header h4 {
     font-size: 16px;
   }
-  
+
   .current-score {
     font-size: 28px;
   }
-  
+
   .dialog-footer {
     flex-direction: column;
   }
-  
+
   .dialog-footer .el-button {
     width: 100%;
   }
-  
+
   .navigation-buttons {
     width: 100%;
     justify-content: center;
@@ -1702,11 +1711,35 @@ watch(() => uploadStore.assignments, (newAssignments) => {
 @media (min-width: 769px) and (max-width: 992px) {
   .grading-page {
     padding: 16px;
+    max-width: 100%;
   }
-  
+
   .stats-row {
     grid-template-columns: repeat(2, 1fr);
     gap: 16px;
+  }
+}
+
+/* 超小屏适配 */
+@media (max-width: 480px) {
+  .grading-page {
+    padding: 8px;
+  }
+
+  .page-title {
+    font-size: 18px;
+  }
+
+  .header-actions .el-button {
+    min-width: 90px;
+  }
+
+  .stats-row {
+    grid-template-columns: 1fr !important;
+  }
+
+  .card-header {
+    padding: 12px;
   }
 }
 </style>

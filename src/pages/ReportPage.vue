@@ -984,12 +984,13 @@ onMounted(() => {
 
 <style scoped>
 .report-page {
-  padding: 32px;
-  max-width: 1400px;
+  padding: 20px;
+  max-width: 1600px;
   margin: 0 auto;
   background-color: #f5f7fa;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   min-height: 100vh;
+  box-sizing: border-box;
 }
 
 /* 页面头部 */
@@ -1319,26 +1320,50 @@ onMounted(() => {
 
 @media (max-width: 768px) {
   .report-page {
-    padding: 20px;
+    padding: 12px;
+    max-width: 100%;
+  }
+
+  .report-list {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
   }
 
   .page-header {
     flex-direction: column;
-    gap: 20px;
+    gap: 16px;
     align-items: stretch;
-    padding: 20px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+
+  .header-content h1 {
+    font-size: 20px;
+  }
+
+  .header-content p {
+    font-size: 14px;
+    margin-top: 8px;
   }
 
   .header-actions {
+    flex-wrap: wrap;
     justify-content: flex-start;
+    gap: 8px;
   }
 
   .custom-card {
-    padding: 20px;
+    padding: 16px;
+    margin-bottom: 16px;
+    border-radius: 12px;
+  }
+
+  .filter-section {
+    padding: 16px;
   }
 
   .ai-button {
-    padding: 12px 20px;
+    padding: 10px 16px;
   }
 
   .ai-button.small {

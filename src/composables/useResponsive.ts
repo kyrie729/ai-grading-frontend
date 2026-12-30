@@ -25,10 +25,10 @@ export function useResponsive() {
   const currentBreakpoint = computed<Breakpoint>(() => {
     const width = windowWidth.value
     if (width < BREAKPOINTS.xs) return 'xs'
-    if (width < BREAKPOINTS.sm) return 'sm'
-    if (width < BREAKPOINTS.md) return 'md'
-    if (width < BREAKPOINTS.lg) return 'lg'
-    return 'xl'
+    if (width >= BREAKPOINTS.lg) return 'xl'
+    if (width >= BREAKPOINTS.md) return 'lg'
+    if (width >= BREAKPOINTS.sm) return 'md'
+    return 'sm'
   })
 
   // 响应式状态
@@ -104,7 +104,7 @@ export function useResponsive() {
     // 窗口尺寸
     windowWidth,
     windowHeight,
-    
+
     // 断点状态
     currentBreakpoint,
     isMobile,
@@ -112,7 +112,7 @@ export function useResponsive() {
     isDesktop,
     isSmallScreen,
     isLargeScreen,
-    
+
     // 响应式工具函数
     getResponsiveSpan,
     getResponsiveGutter,

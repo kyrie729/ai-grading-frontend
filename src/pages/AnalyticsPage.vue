@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="analytics-page">
     <!-- 页面标题和操作栏 -->
     <div class="page-header">
@@ -43,7 +43,7 @@
       <!-- 本次考试学情 -->
       <div v-if="classActiveTab === 'current-exam'" class="tab-content">
         <el-row :gutter="24" class="summary-cards">
-          <el-col :span="6">
+          <el-col :span="6" :xs="24" :sm="12" :md="12" :lg="6">
             <el-card class="stat-card custom-card" shadow="never">
               <template #header>
                 <div class="card-header">
@@ -57,7 +57,7 @@
             </el-card>
           </el-col>
 
-          <el-col :span="6">
+          <el-col :span="6" :xs="24" :sm="12" :md="12" :lg="6">
             <el-card class="stat-card custom-card" shadow="never">
               <template #header>
                 <div class="card-header">
@@ -71,7 +71,7 @@
             </el-card>
           </el-col>
 
-          <el-col :span="6">
+          <el-col :span="6" :xs="24" :sm="12" :md="12" :lg="6">
             <el-card class="stat-card custom-card" shadow="never">
               <template #header>
                 <div class="card-header">
@@ -85,7 +85,7 @@
             </el-card>
           </el-col>
 
-          <el-col :span="6">
+          <el-col :span="6" :xs="24" :sm="12" :md="12" :lg="6">
             <el-card class="stat-card custom-card" shadow="never">
               <template #header>
                 <div class="card-header">
@@ -101,7 +101,7 @@
         </el-row>
 
         <el-row :gutter="24">
-          <el-col :span="16">
+          <el-col :span="16" :xs="24" :sm="24" :md="24" :lg="16">
             <el-card class="section-card custom-card" shadow="never">
               <template #header>
                 <div class="section-header">
@@ -131,7 +131,7 @@
             </el-card>
           </el-col>
 
-          <el-col :span="8">
+          <el-col :span="8" :xs="24" :sm="24" :md="24" :lg="8">
             <el-card class="section-card custom-card" shadow="never">
               <template #header>
                 <div class="section-header">
@@ -146,7 +146,7 @@
         </el-row>
 
         <el-row :gutter="24">
-          <el-col :span="12">
+          <el-col :span="12" :xs="24" :sm="24" :md="12" :lg="12">
             <el-card class="section-card custom-card" shadow="never">
               <template #header>
                 <div class="section-header">
@@ -159,7 +159,7 @@
             </el-card>
           </el-col>
 
-          <el-col :span="12">
+          <el-col :span="12" :xs="24" :sm="24" :md="12" :lg="12">
             <el-card class="section-card custom-card" shadow="never">
               <template #header>
                 <div class="section-header">
@@ -177,7 +177,7 @@
       <!-- 最近阶段考试学情 -->
       <div v-else class="tab-content">
         <el-row :gutter="24" class="summary-cards">
-          <el-col :span="6">
+          <el-col :span="6" :xs="24" :sm="12" :md="12" :lg="6">
             <el-card class="stat-card custom-card" shadow="never">
               <template #header>
                 <div class="card-header">
@@ -191,7 +191,7 @@
             </el-card>
           </el-col>
 
-          <el-col :span="6">
+          <el-col :span="6" :xs="24" :sm="12" :md="12" :lg="6">
             <el-card class="stat-card custom-card" shadow="never">
               <template #header>
                 <div class="card-header">
@@ -207,7 +207,7 @@
             </el-card>
           </el-col>
 
-          <el-col :span="6">
+          <el-col :span="6" :xs="24" :sm="12" :md="12" :lg="6">
             <el-card class="stat-card custom-card" shadow="never">
               <template #header>
                 <div class="card-header">
@@ -221,7 +221,7 @@
             </el-card>
           </el-col>
 
-          <el-col :span="6">
+          <el-col :span="6" :xs="24" :sm="12" :md="12" :lg="6">
             <el-card class="stat-card custom-card" shadow="never">
               <template #header>
                 <div class="card-header">
@@ -237,7 +237,7 @@
         </el-row>
 
         <el-row :gutter="24">
-          <el-col :span="24">
+          <el-col :span="24" :xs="24" :sm="24" :md="24" :lg="24">
             <el-card class="section-card custom-card" shadow="never">
               <template #header>
                 <div class="section-header">
@@ -252,7 +252,7 @@
         </el-row>
 
         <el-row :gutter="24">
-          <el-col :span="12">
+          <el-col :span="12" :xs="24" :sm="24" :md="12" :lg="12">
             <el-card class="section-card custom-card" shadow="never">
               <template #header>
                 <div class="section-header">
@@ -265,7 +265,7 @@
             </el-card>
           </el-col>
 
-          <el-col :span="12">
+          <el-col :span="12" :xs="24" :sm="24" :md="12" :lg="12">
             <el-card class="section-card custom-card" shadow="never">
               <template #header>
                 <div class="section-header">
@@ -293,7 +293,7 @@
       <!-- 本次考试学情 -->
       <div v-if="gradeActiveTab === 'current-exam'" class="tab-content">
         <el-row :gutter="24" class="summary-cards">
-          <el-col :span="6">
+          <el-col :span="6" :xs="24" :sm="12" :md="12" :lg="6">
             <el-card class="stat-card custom-card" shadow="never">
               <template #header>
                 <div class="card-header">
@@ -307,7 +307,7 @@
             </el-card>
           </el-col>
 
-          <el-col :span="6">
+          <el-col :span="6" :xs="24" :sm="12" :md="12" :lg="6">
             <el-card class="stat-card custom-card" shadow="never">
               <template #header>
                 <div class="card-header">
@@ -321,7 +321,7 @@
             </el-card>
           </el-col>
 
-          <el-col :span="6">
+          <el-col :span="6" :xs="24" :sm="12" :md="12" :lg="6">
             <el-card class="stat-card custom-card" shadow="never">
               <template #header>
                 <div class="card-header">
@@ -335,7 +335,7 @@
             </el-card>
           </el-col>
 
-          <el-col :span="6">
+          <el-col :span="6" :xs="24" :sm="12" :md="12" :lg="6">
             <el-card class="stat-card custom-card" shadow="never">
               <template #header>
                 <div class="card-header">
@@ -351,7 +351,7 @@
         </el-row>
 
         <el-row :gutter="24">
-          <el-col :span="16">
+          <el-col :span="16" :xs="24" :sm="24" :md="24" :lg="16">
             <el-card class="section-card custom-card" shadow="never">
               <template #header>
                 <div class="section-header">
@@ -387,7 +387,7 @@
             </el-card>
           </el-col>
 
-          <el-col :span="8">
+          <el-col :span="8" :xs="24" :sm="24" :md="24" :lg="8">
             <el-card class="section-card custom-card" shadow="never">
               <template #header>
                 <div class="section-header">
@@ -402,7 +402,7 @@
         </el-row>
 
         <el-row :gutter="24">
-          <el-col :span="12">
+          <el-col :span="12" :xs="24" :sm="24" :md="12" :lg="12">
             <el-card class="section-card custom-card" shadow="never">
               <template #header>
                 <div class="section-header">
@@ -415,7 +415,7 @@
             </el-card>
           </el-col>
 
-          <el-col :span="12">
+          <el-col :span="12" :xs="24" :sm="24" :md="12" :lg="12">
             <el-card class="section-card custom-card" shadow="never">
               <template #header>
                 <div class="section-header">
@@ -433,7 +433,7 @@
       <!-- 最近阶段考试学情 -->
       <div v-else class="tab-content">
         <el-row :gutter="24" class="summary-cards">
-          <el-col :span="6">
+          <el-col :span="6" :xs="24" :sm="12" :md="12" :lg="6">
             <el-card class="stat-card custom-card" shadow="never">
               <template #header>
                 <div class="card-header">
@@ -447,7 +447,7 @@
             </el-card>
           </el-col>
 
-          <el-col :span="6">
+          <el-col :span="6" :xs="24" :sm="12" :md="12" :lg="6">
             <el-card class="stat-card custom-card" shadow="never">
               <template #header>
                 <div class="card-header">
@@ -463,7 +463,7 @@
             </el-card>
           </el-col>
 
-          <el-col :span="6">
+          <el-col :span="6" :xs="24" :sm="12" :md="12" :lg="6">
             <el-card class="stat-card custom-card" shadow="never">
               <template #header>
                 <div class="card-header">
@@ -477,7 +477,7 @@
             </el-card>
           </el-col>
 
-          <el-col :span="6">
+          <el-col :span="6" :xs="24" :sm="12" :md="12" :lg="6">
             <el-card class="stat-card custom-card" shadow="never">
               <template #header>
                 <div class="card-header">
@@ -493,7 +493,7 @@
         </el-row>
 
         <el-row :gutter="24">
-          <el-col :span="24">
+          <el-col :span="24" :xs="24" :sm="24" :md="24" :lg="24">
             <el-card class="section-card custom-card" shadow="never">
               <template #header>
                 <div class="section-header">
@@ -508,7 +508,7 @@
         </el-row>
 
         <el-row :gutter="24">
-          <el-col :span="12">
+          <el-col :span="12" :xs="24" :sm="24" :md="12" :lg="12">
             <el-card class="section-card custom-card" shadow="never">
               <template #header>
                 <div class="section-header">
@@ -521,7 +521,7 @@
             </el-card>
           </el-col>
 
-          <el-col :span="12">
+          <el-col :span="12" :xs="24" :sm="24" :md="12" :lg="12">
             <el-card class="section-card custom-card" shadow="never">
               <template #header>
                 <div class="section-header">
@@ -1578,6 +1578,14 @@ onMounted(() => {
 
   :deep(.el-table) {
     overflow-x: auto;
+  }
+
+  :deep(.el-table__inner-wrapper) {
+    overflow-x: auto;
+  }
+
+  .chart-wrapper {
+    height: 240px !important;
   }
 }
 

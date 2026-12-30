@@ -115,6 +115,11 @@ function handleSelect(key: string) {
   flex-direction: column;
 }
 
+.el-header {
+  height: 60px;
+  min-height: 60px;
+}
+
 .header {
   background-color: #fff;
   border-bottom: 1px solid #e4e7ed;
@@ -153,11 +158,14 @@ function handleSelect(key: string) {
   font-size: 16px;
 }
 
+/* 桌面端：空间不足时菜单可横向滚动，避免撑破头部 */
 .header-center {
   flex: 1;
+  min-width: 0;
   display: flex;
   justify-content: center;
-  margin: 0 20px; /* 添加左右边距 */
+  margin: 0 20px;
+  overflow: hidden;
 }
 
 .header-menu {
@@ -167,6 +175,8 @@ function handleSelect(key: string) {
   flex-wrap: nowrap;
   width: auto;
   justify-content: center;
+  overflow-x: auto;
+  overflow-y: hidden;
 }
 
 .header-menu :deep(.el-menu-item) {
@@ -176,6 +186,8 @@ function handleSelect(key: string) {
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .header-right {
@@ -216,33 +228,120 @@ function handleSelect(key: string) {
 
 /* 移动端适配 */
 @media (max-width: 768px) {
-  .header-content {
-    padding: 0 12px;
+  .main-layout {
+    height: 100vh;
+    height: 100dvh;
   }
 
-  .user-info {
-    padding: 4px 8px;
-  }
-
-  .header-menu {
-    overflow-x: auto;
-    justify-content: flex-start;
-  }
-
-  .header-menu :deep(.el-menu-item) {
-    padding: 0 10px;
-    height: 50px;
-    line-height: 50px;
-    flex-shrink: 0;
-    min-width: max-content;
+  .el-header {
+    height: auto;
+    min-height: 0;
+    padding: 0;
   }
 
   .mobile-header {
-    height: 50px !important;
+    height: auto !important;
+  }
+
+  /* 头部两行布局：第一行 Logo + 用户，第二行可横向滚动的菜单 */
+  .header-content {
+    flex-wrap: wrap;
+    align-items: center;
+    padding: 0;
+    height: auto;
+  }
+
+  .header-left {
+    order: 1;
+    flex: 1;
+    margin: 0;
+    padding: 8px 12px;
+    min-width: 0;
+  }
+
+  .header-right {
+    order: 2;
+    margin: 0;
+    padding: 8px 8px;
   }
 
   .title {
     font-size: 16px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .mobile-title {
+    font-size: 16px;
+  }
+
+  .username {
+    display: none;
+  }
+
+  .user-info {
+    padding: 4px 6px;
+  }
+
+  .header-center {
+    order: 3;
+    flex: 0 0 100%;
+    width: 100%;
+    margin: 0;
+    border-top: 1px solid #ebeef5;
+  }
+
+  .header-menu {
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .header-menu::-webkit-scrollbar {
+    display: none;
+  }
+
+  .header-menu :deep(.el-menu-item) {
+    padding: 0 12px;
+    height: 44px;
+    line-height: 44px;
+    flex-shrink: 0;
+    font-size: 13px;
+    min-width: max-content;
+  }
+
+  .header-menu :deep(.el-menu-item .el-icon) {
+    margin-right: 4px;
+    font-size: 15px;
+  }
+}
+
+/* 平板适配 */
+@media (min-width: 769px) and (max-width: 992px) {
+  .header-content {
+    padding: 0 8px;
+  }
+
+  .main-content {
+    padding: 16px;
+  }
+
+  .title {
+    font-size: 17px;
+  }
+
+  .header-menu :deep(.el-menu-item) {
+    padding: 0 8px;
+    font-size: 12px;
+  }
+
+  .header-menu :deep(.el-menu-item .el-icon) {
+    font-size: 14px;
+    margin-right: 2px;
   }
 
   .username {
@@ -251,36 +350,11 @@ function handleSelect(key: string) {
 
   .header-left,
   .header-right {
-    margin: 0 10px;
+    margin: 0 8px;
   }
 
   .header-center {
-    margin: 0 10px;
-  }
-}
-
-/* 平板适配 */
-@media (min-width: 769px) and (max-width: 992px) {
-  .header-content {
-    padding: 0 16px;
-  }
-
-  .main-content {
-    padding: 16px;
-  }
-
-  .header-menu :deep(.el-menu-item) {
-    padding: 0 10px;
-    font-size: 13px;
-  }
-
-  .header-left,
-  .header-right {
-    margin: 0 15px;
-  }
-
-  .header-center {
-    margin: 0 15px;
+    margin: 0 8px;
   }
 }
 

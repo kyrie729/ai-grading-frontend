@@ -111,7 +111,8 @@ const assignmentStats = ref([
   { index: 5, studentName: '学生A', correctRate: '25.62%', averageScore: '8.42', highestScore: '95', lowestScore: '60', gradeRank: '12', classRank: '2', errorCount: 85 },
   { index: 6, studentName: '学生B', correctRate: '75.12%', averageScore: '9.22', highestScore: '100', lowestScore: '80', gradeRank: '3', classRank: '1', errorCount: 25 },
   { index: 7, studentName: '学生C', correctRate: '45.32%', averageScore: '7.15', highestScore: '90', lowestScore: '50', gradeRank: '15', classRank: '4', errorCount: 54 },
-  { index: 8, studentName: '学生D', correctRate: '30.27%', averageScore: '6.33', highestScore: '88', lowestScore: '42', gradeRank: '20', classRank: '6', errorCount: 72 }
+  { index: 8, studentName: '学生D', correctRate: '30.27%', averageScore: '6.33', highestScore: '88', lowestScore: '42', gradeRank: '20', classRank: '6', errorCount: 72 },
+
 ])
 // ... existing code ...
 
@@ -156,8 +157,8 @@ const viewPeriodDetail = (row: any) => {
 
 <style scoped>
 .statistics-page {
-  padding: 32px;
-  max-width: 2000px;
+  padding: 24px;
+  max-width: 100%;
   margin: 0 auto;
   background-color: #f5f7fa;
 }
@@ -175,8 +176,8 @@ const viewPeriodDetail = (row: any) => {
 }
 
 .section-title {
-  padding: 20px 30px;
-  font-size: 22px;
+  padding: 16px 24px;
+  font-size: 20px;
   font-weight: 600;
   color: #303133;
   border-bottom: 2px solid #e4e7ed;
@@ -185,8 +186,8 @@ const viewPeriodDetail = (row: any) => {
 .filter-container {
   display: flex;
   flex-wrap: wrap;
-  gap: 20px;
-  padding: 20px 30px;
+  gap: 16px;
+  padding: 16px 24px;
   background: #f0f2f5;
 }
 
@@ -194,20 +195,23 @@ const viewPeriodDetail = (row: any) => {
   display: flex;
   align-items: center;
   gap: 12px;
-  min-width: 240px;
+  min-width: 220px;
+  flex: 1 1 220px;
 }
 
 .filter-item label {
   font-weight: 500;
   color: #606266;
-  font-size: 16px;
+  font-size: 14px;
+  white-space: nowrap;
 }
 
 .el-date-editor,
 .el-select,
 .el-button {
-  width: 200px;
-  font-size: 16px;
+  width: 180px;
+  max-width: 100%;
+  font-size: 14px;
 }
 
 /* 操作链接样式 */
@@ -226,17 +230,18 @@ const viewPeriodDetail = (row: any) => {
   background-color: #e6f7ff;
   color: #303133;
   font-weight: 600;
-  font-size: 16px;
-  padding: 12px 0;
+  font-size: 14px;
+  padding: 10px 0;
 }
 
 .el-table td {
-  padding: 12px 0;
+  padding: 10px 0;
 }
 
 .el-table .cell {
-  font-size: 16px;
+  font-size: 14px;
   text-align: center;
+  word-break: break-word;
 }
 
 /* 按钮图标 */
@@ -272,52 +277,54 @@ const viewPeriodDetail = (row: any) => {
 @media (min-width: 1200px) {
   .statistics-page {
     max-width: 1600px;
-    padding: 40px;
+    padding: 32px;
   }
 
   .section-title {
-    font-size: 24px;
-    padding: 24px 32px;
+    font-size: 22px;
+    padding: 20px 28px;
   }
 
   .filter-container {
-    padding: 24px 32px;
+    padding: 20px 28px;
   }
 
   .el-table th {
-    font-size: 18px;
-    padding: 16px 0;
+    font-size: 15px;
+    padding: 12px 0;
   }
 
   .el-table .cell {
-    font-size: 18px;
-  }
-
-  .action-button {
-    padding: 10px 20px;
-    font-size: 16px;
-    min-height: 36px;
+    font-size: 15px;
   }
 
   :deep(.el-table__body-wrapper) .el-table__body td {
-    height: 55px;
+    height: 50px;
   }
 
   :deep(.el-table__header-wrapper) .el-table__header th {
-    height: 55px;
+    height: 50px;
   }
 }
 
 @media (max-width: 768px) {
   .statistics-page {
-    padding: 16px;
-    transform: scale(1);
+    padding: 12px;
   }
 
   .section {
-    margin-bottom: 24px;
+    margin-bottom: 20px;
     border-radius: 8px;
     box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+    overflow-x: auto;
+  }
+
+  /* 表格列较多，小屏允许横向滚动，避免挤压变形 */
+  .section :deep(.el-table) {
+    overflow-x: auto;
+  }
+
+  .section :deep(.el-table__inner-wrapper) {
     overflow-x: auto;
   }
 
@@ -364,7 +371,7 @@ const viewPeriodDetail = (row: any) => {
 
   :deep(.el-table__body-wrapper) .el-table__body td {
     height: 40px;
-  }npm install html2canvas
+  }
 
   :deep(.el-table__header-wrapper) .el-table__header th {
     height: 40px;

@@ -8,10 +8,10 @@ const { setViewport, optimizeScrolling, preventDoubleClickZoom } = useMobileOpti
 onMounted(() => {
   // 设置移动端视口
   setViewport()
-  
+
   // 优化滚动
   optimizeScrolling()
-  
+
   // 防止双击缩放
   preventDoubleClickZoom()
 })
@@ -28,6 +28,12 @@ onMounted(() => {
   box-sizing: border-box;
 }
 
+html,
+body {
+  width: 100%;
+  overflow-x: hidden;
+}
+
 body {
   font-family:
     -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans',
@@ -39,8 +45,44 @@ body {
 }
 
 #app {
+  width: 100%;
   height: 100vh;
+  height: 100dvh;
   overflow: hidden;
+}
+
+/* 页面级响应式覆盖：确保各业务页面在小屏不再横向溢出 */
+@media (max-width: 768px) {
+  .report-page,
+  .grading-page,
+  .analytics-page,
+  .statistics-page,
+  .smart-learning-page,
+  .student-detail-page,
+  .upload-and-scan-page {
+    padding: 12px !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    transform: none !important;
+    box-sizing: border-box;
+  }
+
+  .el-pagination {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+}
+
+@media (max-width: 480px) {
+  .report-page,
+  .grading-page,
+  .analytics-page,
+  .statistics-page,
+  .smart-learning-page,
+  .student-detail-page,
+  .upload-and-scan-page {
+    padding: 8px !important;
+  }
 }
 
 /* 移动端优化 */
@@ -49,40 +91,40 @@ body {
     font-size: 14px;
     line-height: 1.4;
   }
-  
+
   /* 优化触摸滚动 */
   .mobile-scroll {
     -webkit-overflow-scrolling: touch;
     overflow-scrolling: touch;
   }
-  
+
   /* 优化按钮点击区域 */
   .el-button {
     min-height: 44px;
     min-width: 44px;
   }
-  
+
   /* 优化输入框 */
   .el-input__inner {
     min-height: 44px;
   }
-  
+
   /* 优化表格 */
   .el-table {
     font-size: 12px;
   }
-  
+
   .el-table .el-table__cell {
     padding: 8px 4px;
   }
-  
+
   /* 优化对话框 */
   .el-dialog {
     margin: 0 !important;
     max-height: 100vh;
     overflow-y: auto;
   }
-  
+
   .el-dialog__body {
     max-height: calc(100vh - 120px);
     overflow-y: auto;
@@ -94,11 +136,11 @@ body {
   body {
     font-size: 15px;
   }
-  
+
   .el-button {
     min-height: 40px;
   }
-  
+
   .el-input__inner {
     min-height: 40px;
   }

@@ -197,7 +197,7 @@ onMounted(() => {
 
 @media (max-width: 768px) {
   .smart-learning-page {
-    padding: 16px;
+    padding: 12px;
   }
 
   .page-header {
@@ -207,12 +207,27 @@ onMounted(() => {
     padding: 16px;
   }
 
+  .header-left h1 {
+    font-size: 20px;
+  }
+
+  .header-left p {
+    font-size: 14px;
+  }
+
   .header-stats {
+    flex-wrap: wrap;
+    justify-content: center;
     gap: 24px;
   }
 
   .stat-number {
     font-size: 24px;
+  }
+
+  /* 标签页多时允许横向滚动 */
+  .content-tabs :deep(.el-tabs__nav-wrap) {
+    overflow-x: auto;
   }
 
   .content-tabs :deep(.el-tabs__item) {
@@ -229,6 +244,20 @@ onMounted(() => {
 
   .content-tabs :deep(.el-tabs__nav-scroll) {
     overflow-x: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .smart-learning-page {
+    padding: 8px;
+  }
+
+  .header-stats {
+    gap: 16px;
+  }
+
+  .content-tabs :deep(.el-tab-pane) {
+    padding: 12px;
   }
 }
 </style>
