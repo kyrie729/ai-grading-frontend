@@ -43,33 +43,8 @@ export function getBuildConfig(mode: string): BuildOptions {
         chunkFileNames: 'assets/js/[name]-[hash].js',
         entryFileNames: 'assets/js/[name]-[hash].js',
 
-        // 代码分割策略
-        manualChunks: (id) => {
-          // Vue核心库
-          if (id.includes('vue') || id.includes('pinia') || id.includes('vue-router')) {
-            return 'vue-vendor'
-          }
-
-          // UI组件库
-          if (id.includes('element-plus') || id.includes('@element-plus')) {
-            return 'ui-vendor'
-          }
-
-          // 图表库
-          if (id.includes('echarts') || id.includes('vue-echarts')) {
-            return 'chart-vendor'
-          }
-
-          // 工具库
-          if (id.includes('axios') || id.includes('lodash') || id.includes('dayjs')) {
-            return 'utils-vendor'
-          }
-
-          // 第三方库
-          if (id.includes('node_modules')) {
-            return 'vendor'
-          }
-        }
+        // 代码分割策略交由 Rollup 自动处理，避免手动分包导致的循环依赖初始化顺序问题
+        manualChunks: undefined
       },
 
       // 外部依赖配置（如果需要CDN加载）
