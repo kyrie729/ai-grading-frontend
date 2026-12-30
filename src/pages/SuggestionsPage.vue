@@ -6,7 +6,7 @@
         <h1>智能学习助手</h1>
         <p>基于你的作业和试卷批改情况，为你提供个性化学习支持</p>
       </div>
-      
+
     </div>
 
     <!-- 功能标签页 -->
@@ -224,6 +224,11 @@ onMounted(() => {
 
   .content-tabs :deep(.el-tab-pane) {
     padding: 16px;
+    overflow-x: auto;
+  }
+
+  .content-tabs :deep(.el-tabs__nav-scroll) {
+    overflow-x: auto;
   }
 }
 </style>

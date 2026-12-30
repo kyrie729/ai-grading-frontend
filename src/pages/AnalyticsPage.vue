@@ -1575,6 +1575,10 @@ onMounted(() => {
   .stat-value {
     font-size: 24px;
   }
+
+  :deep(.el-table) {
+    overflow-x: auto;
+  }
 }
 
 @media (max-width: 480px) {

@@ -1268,6 +1268,14 @@ onMounted(() => {
 
 /* 响应式设计 */
 @media (max-width: 1200px) {
+  .report-list {
+    overflow-x: auto;
+  }
+
+  .report-table {
+    min-width: 900px;
+  }
+
   :deep(.el-table-column:last-child) {
     width: 100px !important;
   }
